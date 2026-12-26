@@ -1,0 +1,14 @@
+[run]
+branch=true
+parallel=true
+concurrency=multiprocessing
+source=.
+omit=
+	# tests
+	*tests/*
+	# virtual env
+	*venv/*
+	# migrations (that's arguable!)
+	*migrations/*
+	# django manage
+	manage.py

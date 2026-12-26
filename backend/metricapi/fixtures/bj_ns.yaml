@@ -1,0 +1,9 @@
+-   model: metricapi.Metric
+    fields:
+        name: NS de l'extension nationale .BJ
+        slug: bj_ns_stat
+        metric_type: object
+        min_frequency: day
+
+
+

@@ -1,0 +1,17 @@
+-   model: metricapi.Metric
+    fields:
+        name: Répartition du parc Internet fixe par débit
+        comment: Cet indicateur présente le nombre d’abonnés internet fixe par débit. Il s’agit des débit suivants (  )
+        slug: fixed_internet_division_by_speed
+        metric_type: list-of-label-number
+        min_frequency: day
+        category: 18
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_internet_division_by_speed"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value": [{"label": "30Mb", "value": 3}]
+        }

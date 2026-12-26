@@ -1,0 +1,40 @@
+-   model: metricapi.Metric
+    fields:
+        name: Coût mensuel d’un abonnement à Internet par BLR pour le grand public
+        slug: monthly_blr_cost_public
+        metric_type: object
+        min_frequency: month
+        comment: "Capacité en kbps, Validité en jours"
+        structure: {"Type de débit": "str", "Capacité": "int", "Validité": "int", "Fournisseur": "str", "Prix": "float"}
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["monthly_blr_cost_public"]
+        frequency: month
+        frequency_value: 2021-06-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"Type de débit": "Partagé", "Capacité": 1024, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 15640},
+              {"Type de débit": "Partagé", "Capacité": 1024, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 13000},
+              {"Type de débit": "Partagé", "Capacité": 1536, "Validité": 30, "Fournisseur": "UNIVERCELL", "Prix": 15000},
+              {"Type de débit": "Partagé", "Capacité": 2048, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 26060},
+              {"Type de débit": "Partagé", "Capacité": 2048, "Validité": 30, "Fournisseur": "OTI", "Prix": 10500},
+              {"Type de débit": "Partagé", "Capacité": 2048, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 25000},
+              {"Type de débit": "Partagé", "Capacité": 2048, "Validité": 30, "Fournisseur": "ABC CORPORATION", "Prix": 30000},
+              {"Type de débit": "Partagé", "Capacité": 3072, "Validité": 30, "Fournisseur": "UNIVERCELL", "Prix": 20000},
+              {"Type de débit": "Partagé", "Capacité": 4096, "Validité": 30, "Fournisseur": "SUD TELECOMS", "Prix": 19900},
+              {"Type de débit": "Partagé", "Capacité": 5120, "Validité": 30, "Fournisseur": "OTI", "Prix": 33898},
+              {"Type de débit": "Partagé", "Capacité": 5120, "Validité": 30, "Fournisseur": "UNIVERCELL", "Prix": 30000},
+              {"Type de débit": "Partagé", "Capacité": 5120, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 56250},
+              {"Type de débit": "Partagé", "Capacité": 5120, "Validité": 30, "Fournisseur": "ABC CORPORATION", "Prix": 105000},
+              {"Type de débit": "Partagé", "Capacité": 6144, "Validité": 30, "Fournisseur": "UNIVERCELL", "Prix": 45000},
+              {"Type de débit": "Partagé", "Capacité": 6144, "Validité": 30, "Fournisseur": "SUD TELECOMS", "Prix": 25500},
+              {"Type de débit": "Partagé", "Capacité": 8192, "Validité": 30, "Fournisseur": "SUD TELECOMS", "Prix": 36000},
+              {"Type de débit": "Partagé", "Capacité": 10240, "Validité": 30, "Fournisseur": "OTI", "Prix": 68145},
+              {"Type de débit": "Partagé", "Capacité": 10240, "Validité": 30, "Fournisseur": "UNIVERCELL", "Prix": 67250},
+              {"Type de débit": "Partagé", "Capacité": 10240, "Validité": 30, "Fournisseur": "ABC CORPORATION", "Prix": 180000},
+              {"Type de débit": "Partagé", "Capacité": 10240, "Validité": 30, "Fournisseur": "SUD TELECOMS", "Prix": 50000},
+              ]
+        }

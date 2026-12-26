@@ -1,0 +1,28 @@
+-   model: metricapi.Metric
+    fields:
+        name: Evolution du parc d’abonnés Internet fixe par technologie
+        comment: Cet indicateur présente le nombre d’abonnés internet fixe par technologie. Il s’agit des technologies suivantes (fibre Optique,ADSL)
+        slug: fixed_line_internet_subscription_grow_by_technology
+        metric_type: object
+        min_frequency: day
+        category: 18
+        structure: {"technology": "str","provider": "str", "subscriber_count": "int",  }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_line_internet_subscription_grow_by_technology"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value": [{"technology": "TECHNO 1","provider": "MTN", "subscriber_count":1200}, {"technology": "TECHNO 1","provider": "MOOV", "subscriber_count":2000,  }, {"technology": "TECHNO 2","provider": "MOOV", "subscriber_count":3000,  }, {"technology": "TECHNO 2","provider": "MTN", "subscriber_count":3520,  } ]
+        }
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_line_internet_subscription_grow_by_technology"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value": [{"technology": "TECHNO","provider": "MTN", "subscriber_count":10000,  }]
+        }

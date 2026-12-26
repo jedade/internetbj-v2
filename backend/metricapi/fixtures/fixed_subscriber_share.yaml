@@ -1,0 +1,132 @@
+-   model: metricapi.Metric
+    fields:
+        name: Parc d’abonnées Fixe (BTS)
+        slug: fixed_subscriber_share
+        metric_type: list-of-label-number
+        min_frequency: day
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_subscriber_share"]
+        frequency: year
+        frequency_value: 2012-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "Réseau filaire", "value": 60345},
+               {"label": "Réseau CDMA", "value": 96370},
+              ]
+        }
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_subscriber_share"]
+        frequency: year
+        frequency_value: 2013-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "Réseau filaire", "value": 58168},
+               {"label": "Réseau CDMA", "value": 101275},
+              ]
+        }
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_subscriber_share"]
+        frequency: year
+        frequency_value: 2014-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "Réseau filaire", "value": 57435},
+               {"label": "Réseau CDMA", "value": 138227},
+              ]
+        }
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_subscriber_share"]
+        frequency: year
+        frequency_value: 2015-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "Réseau filaire", "value": 57987},
+               {"label": "Réseau CDMA", "value": 136679},
+              ]
+        }
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_subscriber_share"]
+        frequency: year
+        frequency_value: 2016-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "Réseau filaire", "value": 56907},
+               {"label": "Réseau CDMA", "value": 67976},
+              ]
+        }
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_subscriber_share"]
+        frequency: year
+        frequency_value: 2017-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "Réseau filaire", "value": 55401},
+               {"label": "Réseau CDMA", "value": 0},
+              ]
+        }
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_subscriber_share"]
+        frequency: year
+        frequency_value: 2018-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "Réseau filaire", "value": 48508},
+               {"label": "Réseau CDMA", "value": 0},
+              ]
+        }
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_subscriber_share"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "Réseau filaire", "value": 35917},
+               {"label": "Réseau CDMA", "value": 0},
+              ]
+        }
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_subscriber_share"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "Réseau filaire", "value": 32386},
+               {"label": "Réseau CDMA", "value": 0},
+              ]
+        }
+

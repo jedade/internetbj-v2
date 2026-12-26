@@ -1,0 +1,59 @@
+-   model: metricapi.Metric
+    fields:
+        name: Ip asn
+        slug: ip_asn
+        metric_type: object
+        min_frequency: month
+        structure: {"ipaddr": "str", "cidr": "str", "ip_date": "date", "ip_status": "str", "asn_date": "date", "asn_num":"str", "asn_status": "str", "owner": "str"}
+
+
+-   model: metricapi.Metric
+    fields:
+        name: Stat ipv4
+        slug: stat_ipv4
+        metric_type: object
+        structure: {"assigned_count": int, "allocated_count": int, "ip_count": int}
+        min_frequency: month
+        category: 27
+
+-   model: metricapi.Metric
+    fields:
+        name: Stat ipv6
+        comment: Cet indicateur permet de suivre l’évolution des allocations des adresses IPV6 dans le cyberespace béninois
+        slug: stat_ipv6
+        metric_type: object
+        structure: {"assigned_count": int, "allocated_count": int, "ip_count": int}
+        min_frequency: month
+        category: 27
+
+
+-   model: metricapi.Metric
+    fields:
+        name: Données des adresses IPv4 dans le cyber espace du Bénin
+        comment: Cet indicateur permet de suivre l’évolution des allocations des adresses IPV4 dans le cyberespace béninois.
+        slug: ipv4_data
+        metric_type: object
+        structure: {"bloc_ip": str, "cidr_ip": str, "status_ip": str, "afrinic_created_at": str, "asn_ip": str}
+        min_frequency: month
+        category: 27
+
+
+-   model: metricapi.Metric
+    fields:
+        name: Données des adresses IPv6 dans le cyber espace du Bénin
+        slug: ipv6_data
+        metric_type: object
+        structure: {"bloc_ip": str, "cidr_ip": str, "status_ip": str, "afrinic_created_at": str, "asn_ip": str}
+        min_frequency: month
+        category: 27
+
+
+-   model: metricapi.Metric
+    pk: 24
+    fields:
+        name: Données des asn dans le cyber espace du Bénin
+        slug: asn_data
+        metric_type: object
+        min_frequency: month
+        category: 26
+        structure: {"ipaddr": "str", "cidr": "str", "ip_date": "date", "ip_status": "str", "asn_date": "date", "asn_num":"str", "asn_status": "str", "owner": "str"}

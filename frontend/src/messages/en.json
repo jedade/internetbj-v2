@@ -1,0 +1,768 @@
+{
+  "navigation": {
+    "dashboard": "Dashboard",
+    "measures": "Measures",
+    "analyses": "Analyses",
+    "about": "About",
+    "history": "History",
+    "documentation": "Documentation",
+    "logout": "Logout",
+    "indicators": "Indicators",
+    "map": "Map"
+  },
+  "header": {
+    "login": "Login",
+    "language": {
+      "french": "Français",
+      "english": "English"
+    }
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "email": "Email",
+    "username": "Username",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "Don't have an account yet?",
+    "hasAccount": "Already have an account?",
+    "registerHere": "Register here",
+    "loginHere": "Login here",
+    "registrationSuccess": "Registration successful!",
+    "accountCreated": "Account created successfully!",
+    "verificationEmailSent": "A verification email has been sent to your email address. Please click on the link in the email to activate your account.",
+    "onceActivated": "Once your account is activated, you will be able to log in with your credentials.",
+    "goToLogin": "Go to login",
+    "close": "Close",
+    "submit": "Log in",
+    "submitRegister": "Register",
+    "loading": "Loading...",
+    "errors": {
+      "invalidCredentials": "Invalid credentials",
+      "registrationFailed": "Registration failed",
+      "networkError": "Connection error"
+    },
+    "mfa": {
+      "title": "Sign-in check",
+      "sent": "A 6-digit code has just been sent to {email}. It is valid for {minutes} minutes.",
+      "label": "Code received by email",
+      "submit": "Confirm",
+      "invalid": "Wrong or expired code.",
+      "resend": "Send a new code",
+      "resent": "A new code has been sent.",
+      "back": "Back"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "loading": "Loading metrics...",
+    "error": "Error loading metrics",
+    "internetUsers": {
+      "title": "Number of internet users in Benin",
+      "description": "14.4 million inhabitants"
+    },
+    "domains": {
+      "title": "Number of active .Bj domains",
+      "since": "Since"
+    },
+    "ipAddresses": {
+      "title": "IP Addresses",
+      "ipv4": "IPv4",
+      "ipv6": "IPv6",
+      "yourIpv4": "Your IPv4 address",
+      "copyIp": "Copy IP address"
+    },
+    "penetration": {
+      "title": "Internet penetration",
+      "rate": "Internet penetration rate in Benin",
+      "fixed": "Fixed internet",
+      "mobile": "Mobile internet"
+    },
+    "mobileCost": {
+      "title": "Cost of mobile data gigabyte"
+    },
+    "mobileSpeed": {
+      "title": "Average mobile connection speed"
+    },
+    "populationShare": "{pct} of the population · {period}",
+    "ipv6Blocks": "IPv6 (/32 blocks)",
+    "source": "Source: {source}",
+    "allIndicators": "See all indicators"
+  },
+  "measures": {
+    "title": "Measures",
+    "statistics": {
+      "averagePing": "Average latency",
+      "averageDownload": "Average download",
+      "totalTests": "Tests performed",
+      "bestDownload": "Best download",
+      "bestPing": "Best ping"
+    },
+    "history": {
+      "title": "Performance test history",
+      "clearHistory": "Clear history",
+      "loading": "Loading history...",
+      "noTests": "No tests performed yet",
+      "startFirstTest": "Run your first speed test to see the history here",
+      "tableHeaders": {
+        "dateTime": "Date/Time",
+        "ping": "Ping",
+        "download": "Download",
+        "upload": "Upload",
+        "location": "Location",
+        "operator": "Operator",
+        "actions": "Actions"
+      },
+      "deleteTest": "Delete this test",
+      "deleteTestConfirm": "Delete this test?",
+      "clearHistoryConfirm": "Are you sure you want to delete all history?",
+      "showingRecent": "Showing 10 most recent tests out of {count} total"
+    },
+    "speedTest": {
+      "title": "Speed test",
+      "interfaceTitle": "Speed Test",
+      "start": "Start test",
+      "startButton": "Test your connection speed",
+      "stopButton": "Stop test",
+      "download": "Download",
+      "upload": "Upload",
+      "ping": "Ping",
+      "jitter": "Jitter",
+      "server": "Server",
+      "serverSelection": "Automatic server selection...",
+      "location": "Location...",
+      "share": "Share",
+      "shareResults": "Share results",
+      "copyLink": "Copy link",
+      "shareOn": "Share on",
+      "facebook": "Facebook",
+      "twitter": "Twitter",
+      "whatsapp": "WhatsApp",
+      "linkCopied": "Link copied!",
+      "generating": "Generating...",
+      "shareableLink": "Shareable link",
+      "expiresOn": "Expires on",
+      "messages": {
+        "ready": "Ready to test",
+        "initializing": "Initializing...",
+        "serverSelection": "Selecting optimal server...",
+        "testingServer": "Testing server {name}... ({ping}ms)",
+        "serverSelected": "Server selected: {name} ({ping}ms)",
+        "latencyTest": "Latency test to {name}...",
+        "latencyProgress": "Latency test... {current}/{total} ({ping}ms)",
+        "downloadTest": "Download test...",
+        "downloadProgress": "Download {label}... {speed} Mbps",
+        "uploadTest": "Upload test...",
+        "uploadProgress": "Upload {label}... {speed} Mbps",
+        "complete": "Test complete!",
+        "cancelled": "Test cancelled",
+        "error": "Error: {message}",
+        "unknownError": "Unknown error"
+      },
+      "phases": {
+        "download": "DOWNLOAD",
+        "upload": "UPLOAD",
+        "ping": "LATENCY",
+        "server": "SERVER",
+        "serverSelection": "Server",
+        "testInProgress": "Test in progress...",
+        "phaseProgress": "{progress}% - Phase {phase}"
+      }
+    },
+    "types": {
+      "title": "Types of measurement",
+      "intro": "Test your connection. Each measurement, anonymous, feeds the map of Internet quality in Benin.",
+      "available": "Available",
+      "soon": "Coming soon",
+      "current": "Current test",
+      "items": {
+        "speed": {
+          "name": "Speed and latency",
+          "desc": "Download, upload, ping and jitter of your connection."
+        },
+        "dns": {
+          "name": "DNS",
+          "desc": "Does your resolver check DNSSEC signatures? Is encrypted DNS (DoH) reachable?"
+        },
+        "ipv6": {
+          "name": "IPv6",
+          "desc": "Are your connection and your operator ready for IPv6?"
+        },
+        "rpki": {
+          "name": "Routing security",
+          "desc": "Does your operator reject invalid routes (RPKI)?"
+        },
+        "web": {
+          "name": "Website and domain",
+          "desc": "HTTPS, DNSSEC, IPv6 and email protection (SPF, DMARC) of a website or .bj domain."
+        },
+        "access": {
+          "name": "Access to sites and apps",
+          "desc": "Detect blocking of a website, social network or messaging app."
+        }
+      }
+    },
+    "location": {
+      "title": "Where are you measuring from?",
+      "why": "Your municipality places your measurement on the map. Your exact position is never published (rounded to ~1 km; only per-municipality averages are shown).",
+      "precise": "Locate me precisely",
+      "locating": "Locating…",
+      "choose": "Choose my municipality",
+      "chooseLabel": "Municipality",
+      "gps": "Device position",
+      "manual": "Chosen municipality",
+      "ip": "Approximate (IP address)",
+      "accuracy": "± {m} m",
+      "change": "Change",
+      "forget": "Forget",
+      "none": "Position not set: the measurement will be placed from your IP address, often inaccurate.",
+      "denied": "Location refused. Choose your municipality from the list.",
+      "unavailable": "Position unavailable on this device. Choose your municipality.",
+      "outside": "You seem to be outside Benin: the measurement will be saved but not placed on the map.",
+      "unknownCommune": "municipality not found"
+    },
+    "map": {
+      "title": "Measurement map by municipality",
+      "subtitle": "Median of the measurements sent by visitors. Tap a municipality for details.",
+      "kind": "Measurement",
+      "period": "Period",
+      "operator": "Operator",
+      "allOperators": "All",
+      "days30": "30 days",
+      "days90": "90 days",
+      "days365": "12 months",
+      "days0": "All time",
+      "legendSpeed": "Median download speed",
+      "legendShare": "Share of positive results",
+      "noData": "No measurement",
+      "tooFew": "Fewer than {n} measurements",
+      "national": "Benin",
+      "measures": "{count, plural, =0 {no measurement} one {# measurement} other {# measurements}}",
+      "located": "{located} located measurements · {gps} % from a precise position",
+      "download": "Download",
+      "upload": "Upload",
+      "ping": "Latency",
+      "share": "Yes",
+      "byOperator": "By operator",
+      "lastMeasure": "Latest measurement: {date}",
+      "testHere": "Run a test",
+      "selectCommune": "Tap a municipality on the map",
+      "hint": "Grey municipalities do not have enough measurements yet. Every test counts!",
+      "source": "Municipal boundaries: geoBoundaries (public domain).",
+      "department": "Department: {name}",
+      "openFull": "See the full map"
+    },
+    "net": {
+      "run": "Run the test",
+      "running": "Testing…",
+      "again": "Run again",
+      "sent": "Result sent · {commune}",
+      "sentNoCommune": "Result sent",
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "Unknown",
+      "ipv6": {
+        "title": "Does your connection have IPv6?",
+        "has": "IPv6 address",
+        "prefers": "Protocol preferred by your browser",
+        "explain": "IPv6 is the new version of the Internet protocol. In Benin, only {pct} of users have it."
+      },
+      "rpki": {
+        "title": "Does your operator filter invalid routes?",
+        "valid": "Control site (valid route)",
+        "invalid": "Site with an invalid route (RPKI)",
+        "protected": "Protected: invalid route announcements are rejected",
+        "notProtected": "Not protected: an invalid route is still reachable",
+        "inconclusive": "Inconclusive (control site unreachable)",
+        "explain": "Cloudflare test (isbgpsafeyet.com): a site is announced with a deliberately invalid route. If it is reachable, your operator does not apply RPKI validation."
+      },
+      "dns": {
+        "title": "Your DNS resolver",
+        "dnssec": "DNSSEC validation",
+        "doh": "Encrypted DNS (DoH) reachable",
+        "validating": "Your resolver rejects forged DNS answers",
+        "notValidating": "Your resolver does not check DNSSEC signatures",
+        "resolvers": "Public resolvers",
+        "reachable": "reachable",
+        "blocked": "unreachable",
+        "explain": "DNSSEC protects against forged DNS answers. The test tries a deliberately mis-signed domain: a validating resolver refuses it."
+      }
+    }
+  },
+  "about": {
+    "title": "About",
+    "description": {
+      "intro": "is a project led by the Benin Chapter of Internet Society.",
+      "introBold": "Internet.bj",
+      "goal": "The goal of the project is to establish a community platform for monitoring the evolution of the Internet in Benin, penetration indices, cost variations, network coverage, accessibility, routing security, and various technological metrics for assessing network quality.",
+      "help": "This project will help researchers, decision-makers, economic operators, and user communities understand trends in Internet health and activities through research, analysis, and data visualization.",
+      "parts": "The Internet.bj project is divided into two parts: Internet data breakdown and Internet measurement suite.",
+      "dataVentilation": "The data breakdown highlights key figures related to Internet use and development in Benin.",
+      "measurements": "The Internet measurement suite offers Internet users a set of measurements to run for evaluating the Internet on aspects such as performance, security, and censorship."
+    },
+    "partners": {
+      "title": "ISOC Partners",
+      "internetSociety": "Internet Society",
+      "internetSocietyFoundation": "Internet Society Foundation",
+      "afrinic": "AFRINIC",
+      "icann": "ICANN"
+    },
+    "banner": "Internet.bj Banner"
+  },
+  "analyses": {
+    "title": "Analyses",
+    "loading": "Loading analyses...",
+    "error": "Error loading analyses",
+    "page": {
+      "title": "Analyses and Dashboards",
+      "subtitle": "Explore data and visualizations of the Internet in Benin",
+      "loading": "Loading analyses...",
+      "loadError": "Loading error",
+      "loadErrorDescription": "Unable to load analyses. Please try again later.",
+      "available": "Available analyses",
+      "status": "Data status",
+      "visualizations": "Visualizations",
+      "defaultDescription": "Analysis of Internet data in Benin",
+      "viewAnalysis": "View analysis",
+      "noAnalyses": "No analyses available",
+      "comingSoon": "Analyses will be available soon.",
+      "idLabel": "ID: {id}"
+    },
+    "detail": {
+      "loading": "Loading...",
+      "loadingAnalysis": "Loading analysis...",
+      "notFound": "Analysis not found",
+      "notFoundDescription": "The requested analysis does not exist or is no longer available.",
+      "backToAnalyses": "Back to analyses",
+      "defaultTitle": "Analysis"
+    },
+    "submenu": {
+      "title": "Analyses",
+      "loading": "Loading analyses...",
+      "error": "Error: {error}",
+      "noAnalyses": "No analyses available"
+    }
+  },
+  "share": {
+    "title": "Speed Test Results",
+    "subtitle": "InternetBJ Share",
+    "modal": {
+      "title": "Share my results",
+      "generatingImage": "Generating image...",
+      "creatingLink": "Creating shareable link...",
+      "shareableLink": "Shareable link:",
+      "copyLink": "Copy link",
+      "linkGenerating": "The shareable link is being generated. Please wait a few moments.",
+      "linkCopied": "Link copied!",
+      "uploadError": "Error creating link",
+      "captureNotReady": "Capture element is not ready. Please wait a moment.",
+      "imageGenerationError": "An error occurred while generating the image. Please try again.",
+      "copyError": "Error copying link",
+      "server": "Server:",
+      "shareText": "My Internet speed test 🚀\n📥 Download: {download} Mbps\n📤 Upload: {upload} Mbps\n📡 Ping: {ping}ms\n\nTested with InternetBJ"
+    },
+    "expired": "Share expired",
+    "notFound": "Share not found",
+    "error": "Error",
+    "loading": "Loading results...",
+    "backToHome": "Back to home",
+    "expiresOn": "Expires on",
+    "invalidId": "Invalid share ID",
+    "shareExpired": "This share has expired",
+    "shareNotFound": "Share not found",
+    "loadError": "Error loading",
+    "connectionError": "Connection error",
+    "server": "Server:"
+  },
+  "activation": {
+    "loading": "Activating...",
+    "pleaseWait": "Please wait while we activate your account.",
+    "success": "Account activated!",
+    "successMessage": "Your account has been successfully activated! You can now log in.",
+    "error": "Activation error",
+    "invalidLink": "Invalid activation link. Required parameters are missing.",
+    "linkExpired": "The activation link is invalid or has expired. Please request a new link.",
+    "linkNotFound": "Activation link not found. Please check your email.",
+    "alreadyActivated": "This account is already activated. You can log in directly.",
+    "unknownError": "An error occurred while activating your account.",
+    "goToLogin": "Go to login",
+    "backToHome": "Back to home",
+    "supportMessage": "If the problem persists, please contact support or request a new activation link.",
+    "logoAlt": "Internet.bj Logo"
+  },
+  "welcome": {
+    "title": "Welcome to internet.bj",
+    "description": "A project led by the <strong>Benin Chapter of Internet Society.</strong>",
+    "subtitle": "Test your internet connection performance...",
+    "launchTest": "Launch test",
+    "bannerAlt": "Internet.bj Banner"
+  },
+  "superset": {
+    "dashboard": "Superset Dashboard",
+    "placeholder": {
+      "title": "Superset Dashboard",
+      "dashboardLabel": "Dashboard {id}",
+      "configRequired": "Required configuration:",
+      "supersetUrl": "Superset URL: {url}",
+      "dashboardId": "Dashboard ID: {id}",
+      "authTokenRequired": "Authentication token required",
+      "corsRequired": "CORS configuration required",
+      "openInSuperset": "Open in Superset"
+    },
+    "error": {
+      "title": "Superset Error",
+      "loadError": "Error loading Superset dashboard",
+      "checks": "Checks to perform:",
+      "check1": "The dashboard must be published and configured for embedding in Superset",
+      "check2": "The guest token must have permissions to access the dashboard",
+      "check3": "The \"Public\" role in Superset must have the necessary permissions",
+      "check4": "The dashboard ID must be correct",
+      "retry": "Retry",
+      "openInSuperset": "Open in Superset"
+    }
+  },
+  "charts": {
+    "loading": "Loading data...",
+    "noData": "No data available",
+    "simulatedData": "Simulated data",
+    "chartOf": "Chart of {title}",
+    "mobileCost": {
+      "title": "Cost of 1 GB mobile internet",
+      "currency": "FCFA"
+    }
+  },
+  "protected": {
+    "verifying": "Verifying authentication...",
+    "restricted": "Restricted access",
+    "mustLogin": "You must be logged in to access this section.",
+    "login": "Log in",
+    "noAccount": "Don't have an account yet?",
+    "createAccount": "Create account",
+    "sectionAnalyses": "Analyses Section",
+    "sectionDescription": "Access detailed dashboards and advanced analyses of Internet data in Benin."
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "search": "Search",
+    "filter": "Filter",
+    "noData": "No data available"
+  },
+  "indicators": {
+    "title": "Indicators",
+    "subtitle": "The data catalogue: every series, theme by theme, with its sources. Browse, compare, download.",
+    "latest": "Latest data",
+    "year": "Year",
+    "yearHint": "Values known at 31 December of the selected year",
+    "keyFigures": "Key figures",
+    "explore": "Explore all indicators",
+    "exploreShort": "Explore",
+    "themes": "Themes",
+    "indicatorsCount": "{count, plural, =0 {no indicator} one {# indicator} other {# indicators}}",
+    "search": "Search an indicator",
+    "noResult": "No indicator matches.",
+    "selectIndicator": "Pick a theme, then an indicator.",
+    "period": "Period",
+    "from": "From",
+    "to": "To",
+    "allPeriod": "Whole period",
+    "source": "Source",
+    "unit": "Unit",
+    "lastValue": "Latest value",
+    "vsPrevious": "year on year",
+    "stale": "Latest available data: {period}",
+    "chart": "Chart",
+    "table": "Table",
+    "download": "Download",
+    "dimension": "Breakdown",
+    "value": "Value",
+    "periodCol": "Period",
+    "note": "Note",
+    "tooMany": "{count} series: showing the latest period. The table holds the full detail.",
+    "health": {
+      "title": "Overall health of the Internet in Benin",
+      "intro": "Each indicator is compared with thresholds (or an international reference) and rated Good, Fair or Poor.",
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor",
+      "unknown": "No data",
+      "indicator": "Indicator",
+      "reference": "Reference",
+      "status": "Status",
+      "rule": "Rule: ≥ {good} Good, ≥ {fair} Fair",
+      "ruleLower": "Rule: ≤ {good} Good, ≤ {fair} Fair"
+    },
+    "error": "Unable to load indicators.",
+    "backToOverview": "Overview",
+    "logScale": "Logarithmic scale",
+    "healthDetails": "Rating details, indicator by indicator ({count})",
+    "stats": "{metrics} indicators · {themes} themes · {domains} areas",
+    "exportAll": "Download everything",
+    "dashboardLink": "Summary and overall state: see the dashboard"
+  },
+  "timeline": {
+    "title": "History of the Internet in Benin",
+    "intro": "From the first connection in 1995 to today: the milestones that shaped Benin's Internet, each with its source.",
+    "book": "Read the book “Histoire de l'Internet au Bénin” (French)",
+    "stats": {
+      "milestones": "milestones",
+      "highlights": "highlights",
+      "years": "years of history"
+    },
+    "curve": {
+      "title": "One curve, many milestones",
+      "caption": "Share of the population using the Internet. Dots mark the timeline highlights.",
+      "point": "Highlight"
+    },
+    "filters": {
+      "all": "All",
+      "highlights": "Highlights only",
+      "label": "Filter by category"
+    },
+    "decade": "{decade}s",
+    "source": "Source",
+    "sources": "Sources",
+    "seeIndicator": "See the indicator",
+    "highlight": "Highlight",
+    "empty": "No milestone for this filter.",
+    "error": "Could not load the timeline.",
+    "count": "{count, plural, one {# milestone} other {# milestones}}",
+    "categories": {
+      "connectivite": "Connectivity and infrastructure",
+      "marche": "Market and operators",
+      "regulation": "Regulation and institutions",
+      "communaute": "Community",
+      "securite": "Security and resilience",
+      "usages": "Usage and figures"
+    }
+  },
+  "overview": {
+    "title": "Benin at a glance",
+    "subtitle": "The state of the Internet in Benin at a glance. Each area groups several indicators: open it for the details.",
+    "global": "Overall state",
+    "score": "{score} / 100",
+    "counts": "{good} good · {fair} fair · {poor} weak",
+    "notRated": "Not rated",
+    "details": "See details",
+    "footnote": "Each figure is the latest value published by its source. An area's state sums up the indicators that have a reference threshold.",
+    "domains": "Areas and themes",
+    "themesCount": "{count, plural, one {# theme} other {# themes}}",
+    "pillars": {
+      "acces": {
+        "name": "Access and usage",
+        "description": "Who is connected, how, and how much data is used."
+      },
+      "prix-qualite": {
+        "name": "Price and quality",
+        "description": "What the Internet costs and the speeds people actually get."
+      },
+      "infrastructures": {
+        "name": "Infrastructure and resources",
+        "description": "International bandwidth, cables, exchange points, IP addresses and .bj."
+      },
+      "securite": {
+        "name": "Security and resilience",
+        "description": "Network resilience, IPv6, routing security, DNSSEC and cybersecurity."
+      },
+      "marche": {
+        "name": "Market and services",
+        "description": "Mobile telephony, mobile money, operators and revenue."
+      }
+    },
+    "summary": {
+      "acces": "{a_uniq_mi} mobile Internet users, {a_uniq_mi_pen} of the population, and {fixe_total} fixed Internet subscriptions.",
+      "prix-qualite": "The Internet costs {pulse_cost} of average income. Average speed: {pulse_dl_mobile} on mobile, {pulse_dl_fixe} on fixed lines.",
+      "infrastructures": "{a_bp} of international bandwidth, {pdb_ixp} Internet exchange point(s) and {afr_ipv4} IPv4 addresses.",
+      "securite": "Resilience index at {iri}, IPv6 used by {pulse_ipv6} of users, {cyb_inc} incidents handled by bjCSIRT.",
+      "marche": "{m_total} active SIM cards, {sfm_actifs} active mobile money accounts and {a_fai} Internet service providers."
+    }
+  },
+  "myConnection": {
+    "title": "Your connection",
+    "subtitle": "What we can see of your Internet access, compared with the rest of Benin. Nothing is stored unless you run a test.",
+    "operator": "Your operator",
+    "unknownOperator": "Operator not recognised",
+    "outsideBenin": "Connection from abroad",
+    "network": "Network {asn}",
+    "ipv6": "IPv6",
+    "ipv6Yes": "Yes",
+    "ipv6No": "No",
+    "ipv6Checking": "Checking…",
+    "ipv6YesDesc": "You are among the {pct} of Beninese users on IPv6.",
+    "ipv6NoDesc": "Like most people: only {pct} of Beninese users are on IPv6.",
+    "speed": "Your latest speed",
+    "noTest": "No test yet",
+    "noTestDesc": "Run a test to compare yourself with the national average.",
+    "runTest": "Test my connection",
+    "vsNational": "compared with the average {kind} speed in Benin ({national}).",
+    "kindMobile": "mobile",
+    "kindFixe": "fixed",
+    "testedOn": "Tested on {date}",
+    "operatorStats": "{operator} in figures",
+    "operatorSubs": "{kind} Internet subscriptions",
+    "operatorShare": "{share} of the market · {period}",
+    "operatorNoData": "No published figures for this operator yet.",
+    "seeOperator": "See the indicators"
+  },
+  "journey": {
+    "title": "How far we've come",
+    "subtitle": "Since the first connection in 1995: the share of Beninese people online and the highlights of the history of the Internet in Benin.",
+    "latest": "Latest milestones",
+    "seeHistory": "Full history",
+    "dataCatalog": "All the data"
+  },
+  "mapPage": {
+    "title": "Internet quality map",
+    "intro": "Measurements sent by visitors, municipality by municipality: speed, IPv6, routing security and DNS. The more tests, the more accurate the map.",
+    "cta": "Contribute: test my connection"
+  },
+  "docsPage": {
+    "title": "Documentation",
+    "intro": "Internet.bj brings together public data on the Internet in Benin, from the first connection in 1995 to today, and measurements made by visitors. This page explains where the figures come from, how to read them and how to reuse them.",
+    "toc": "Contents",
+    "sections": {
+      "pages": {
+        "title": "The platform's pages",
+        "items": [
+          [
+            "Dashboard",
+            "The summary: your connection, the state of the Internet in Benin at a glance, the map and how far we've come since 1995."
+          ],
+          [
+            "Indicators",
+            "The data catalogue: every series by area and theme, with its sources, to browse, compare and download."
+          ],
+          [
+            "Map",
+            "Quality measured by visitors, municipality by municipality (speed, IPv6, routing, DNS)."
+          ],
+          [
+            "Measures",
+            "Tests to run from your connection. Each anonymous test feeds the map."
+          ],
+          [
+            "History",
+            "The timeline of milestones of the Internet in Benin, each with its source."
+          ],
+          [
+            "Analyses",
+            "Detailed dashboards (Superset)."
+          ]
+        ]
+      },
+      "indicators": {
+        "title": "Indicators",
+        "p1": "Every indicator has an official or recognised source, shown under its chart and in downloaded files: ARCEP Benin, AFRINIC, PeeringDB, Internet Society Pulse, World Bank / ITU, ASIN / bjCSIRT, DataReportal, UN, e-Governance Academy.",
+        "p2": "Automatic updates: AFRINIC and PeeringDB every Monday, Internet Society Pulse on the 2nd of each month, World Bank on the 3rd. ARCEP dashboards and annual reports are added by the team when published.",
+        "p3": "Indicators are grouped into 5 areas (access and usage, price and quality, infrastructure, security and resilience, market and services), then by theme. Within a theme, the main indicators come first; details (by operator, ISP, technology…) are folded.",
+        "p4": "Two sources may give different figures for the same notion (e.g. Internet users according to ARCEP or DataReportal): their methods differ. The source is always shown."
+      },
+      "health": {
+        "title": "Reading the state: Good, Fair, Weak",
+        "p1": "Indicators with a reference threshold get a state. By default a value out of 100 is Good from 67, Fair from 34 to 66 and Weak below; when an official reference exists (ITU tiers, UN groups, African average), it applies instead.",
+        "p2": "An area's state and the overall state sum up these indicators: Good = 2, Fair = 1, Weak = 0, averaged out of 100 with the same thresholds. An area with no rated indicator is “Not rated”.",
+        "p3": "States always come with an icon and a label, never colour alone."
+      },
+      "measures": {
+        "title": "Measurements",
+        "items": [
+          [
+            "Speed and latency",
+            "Download, upload, ping and jitter."
+          ],
+          [
+            "IPv6",
+            "Does your connection have an IPv6 address?"
+          ],
+          [
+            "Routing security",
+            "Does your operator reject invalid routes (RPKI)? Cloudflare test."
+          ],
+          [
+            "DNS",
+            "Does your resolver validate DNSSEC? Is encrypted DNS (DoH) reachable?"
+          ]
+        ],
+        "p1": "Location: you can allow your device position (most precise) or choose your municipality. Otherwise the measurement is placed from your IP address, which is often inaccurate (ISP city) and flagged as approximate.",
+        "p2": "Current limit: the speed test measures to an international server; a test server in Benin is planned for more representative values."
+      },
+      "privacy": {
+        "title": "Privacy",
+        "items": [
+          "Your IP address is not stored: only an encrypted fingerprint is used to limit abuse (60 measurements per hour).",
+          "Your position is rounded to about 1 km and never published.",
+          "No individual measurement is published: the map shows per-municipality medians, from 3 measurements.",
+          "An anonymous identifier is kept in your browser to link your own tests; clear the site data to erase it.",
+          "Outlier measurements can be excluded from statistics by the team."
+        ]
+      },
+      "map": {
+        "title": "Reading the map",
+        "p1": "Each municipality is coloured by the median of the measurements over the chosen period (light to dark blue). Hatched municipalities have fewer than 3 measurements; grey ones have none. Tap a municipality to see details by operator.",
+        "p2": "Municipal boundaries: geoBoundaries (public domain), 77 municipalities and 12 departments."
+      },
+      "api": {
+        "title": "Open data and API",
+        "p1": "All public data can be downloaded as CSV, Excel or JSON from the Indicators page (one indicator, a theme or the whole catalogue). It is also available through a public API, no key required:",
+        "p2": "Please cite Internet.bj (ISOC Benin) and the original source of each indicator when you reuse this data."
+      },
+      "contribute": {
+        "title": "Contribute",
+        "items": [
+          "Run tests from different places and operators: every measurement improves the map.",
+          "Report wrong data or suggest a new source through the About page.",
+          "Technical documentation (installation, deployment, adding an indicator or a measurement) is in the project repositories."
+        ]
+      },
+      "glossary": {
+        "title": "Glossary",
+        "items": [
+          [
+            "ASN",
+            "Autonomous System Number: identifier of a network on the Internet (operator, ISP, institution)."
+          ],
+          [
+            "DNSSEC",
+            "Signatures protecting DNS answers against forgery."
+          ],
+          [
+            "DoH",
+            "DNS over HTTPS: encrypted DNS queries."
+          ],
+          [
+            "FTTH",
+            "Fibre to the home."
+          ],
+          [
+            "IPv6",
+            "New version of the Internet protocol, with an almost unlimited address space."
+          ],
+          [
+            "IXP",
+            "Internet exchange point: where networks interconnect locally (BENIN-IX, COTIX)."
+          ],
+          [
+            "RPKI / ROV",
+            "Signing route announcements and validating their origin, against traffic hijacking."
+          ],
+          [
+            "Median",
+            "The value splitting measurements into two halves; less sensitive to extremes than the average."
+          ]
+        ]
+      }
+    }
+  }
+}

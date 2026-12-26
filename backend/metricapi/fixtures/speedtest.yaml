@@ -1,0 +1,8 @@
+- model: metricapi.Metric
+  fields:
+    name: Données de speedtest
+    slug: speedtests
+    metric_type: object
+    min_frequency: day
+    allow_arbitrary_write: true
+    structure: { "ping": "number", "jitter": "number", "download": "number", "upload": "number", "server": { "id": "str", "name": "str", "country": "str", "city": "str", "host": "str", "ping": "number", "distance": "number" }, "client": { "ip": "str", "isp": "str", "country": "str", "city": "str", "lat": "number", "lon": "number" } }

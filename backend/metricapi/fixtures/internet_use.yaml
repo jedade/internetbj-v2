@@ -1,0 +1,9 @@
+-   model: metricapi.Metric
+    fields:
+        name: Les chiffres d’utilisation de l’Internet mobile au Bénin
+        comment: Cet indicateur permet d’afficher le nombre de connexions mobile au Bénin
+        slug: internet_use
+        metric_type: object
+        min_frequency: day
+        category: 5
+        structure: {"provider": "str", "technology": "str", "subscriber_count": "int"}

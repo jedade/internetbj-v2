@@ -1,0 +1,18 @@
+
+-   model: metricapi.Metric
+    fields:
+        name: Liste des ports ouverts
+        slug: open_ports
+        metric_type: object
+        min_frequency: month
+        structure: {"ip": str, "ports": list}
+
+
+-   model: metricapi.Metric
+    fields:
+        name: Résultats massscan
+        slug: masscan_results
+        metric_type: object
+        min_frequency: month
+        structure: {}
+

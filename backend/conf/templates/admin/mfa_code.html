@@ -1,0 +1,36 @@
+{% extends 'unfold/layouts/unauthenticated.html' %}
+{% load i18n unfold %}
+
+{% block title %}Code de connexion | {{ site_title }}{% endblock %}
+
+{% block content %}
+    {% include "unfold/helpers/unauthenticated_title.html" with title=site_title subtitle="Vérification en deux étapes" %}
+
+    {% if error %}
+        <div class="flex flex-col gap-4 mb-8 *:mb-0">
+            {% include "unfold/helpers/messages/error.html" with error=error %}
+        </div>
+    {% endif %}
+
+    {% if email_hint %}
+        <p class="mb-6 text-sm">
+            Un code à 6 chiffres vient d'être envoyé à <strong>{{ email_hint }}</strong>{% if minutes %}. Il est valable {{ minutes }} minutes{% endif %}.
+        </p>
+        <form method="post" id="login-form" autocomplete="off">
+            {% csrf_token %}
+            {% include "unfold/helpers/field.html" with field=form.mfa_code %}
+            <div class="flex flex-col gap-3 mt-6">
+                {% component "unfold/components/button.html" with submit=1 variant="primary" class="w-full" %}
+                    Valider <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                {% endcomponent %}
+            </div>
+        </form>
+    {% endif %}
+
+    <div class="mt-6">
+        {% url 'admin:login' as login_url %}
+        {% component "unfold/components/button.html" with href=login_url variant="secondary" class="w-full" %}
+            Recommencer la connexion
+        {% endcomponent %}
+    </div>
+{% endblock %}

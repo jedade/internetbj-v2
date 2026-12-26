@@ -1,0 +1,153 @@
+-   model: metricapi.Metric
+    fields:
+        name: Parc d’abonnées Opérateurs FAI
+        slug: subscriber_share_internet_providers
+        metric_type: list-of-label-number
+        min_frequency: day
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["subscriber_share_internet_providers"]
+        frequency: year
+        frequency_value: 2014-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "BENIN TELECOMS SERVICES", "value": 43756},
+               {"label": "ISOCEL TELECOMS", "value": 2666},
+               {"label": "OTI", "value": 96370},
+               {"label": "CANAL BOX", "value": 435},
+               {"label": "ALINK TELECOMS", "value": 0},
+               {"label": "SUD TELECOM SOLUTIONS", "value": 0},
+               {"label": "UNIVERCELL SA", "value": 0},
+               {"label": "JENY SAS", "value": 0},
+               {"label": "FIRSNET", "value": 0},
+               {"label": "ABC CORPORATION SARL", "value": 0},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["subscriber_share_internet_providers"]
+        frequency: year
+        frequency_value: 2015-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "BENIN TELECOMS SERVICES", "value": 73168},
+               {"label": "ISOCEL TELECOMS", "value": 677},
+               {"label": "OTI", "value": 677},
+               {"label": "CANAL BOX", "value": 0},
+               {"label": "ALINK TELECOMS", "value": 0},
+               {"label": "SUD TELECOM SOLUTIONS", "value": 0},
+               {"label": "UNIVERCELL SA", "value": 0},
+               {"label": "JENY SAS", "value": 0},
+               {"label": "FIRSNET", "value": 0},
+               {"label": "ABC CORPORATION SARL", "value": 0},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["subscriber_share_internet_providers"]
+        frequency: year
+        frequency_value: 2016-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "BENIN TELECOMS SERVICES", "value": 19230},
+               {"label": "ISOCEL TELECOMS", "value": 2934},
+               {"label": "OTI", "value": 522},
+               {"label": "CANAL BOX", "value": 135},
+               {"label": "ALINK TELECOMS", "value": 41},
+               {"label": "SUD TELECOM SOLUTIONS", "value": 0},
+               {"label": "UNIVERCELL SA", "value": 0},
+               {"label": "JENY SAS", "value": 0},
+               {"label": "FIRSNET", "value": 0},
+               {"label": "ABC CORPORATION SARL", "value": 0},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["subscriber_share_internet_providers"]
+        frequency: year
+        frequency_value: 2017-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "BENIN TELECOMS SERVICES", "value": 24350},
+               {"label": "ISOCEL TELECOMS", "value": 2538},
+               {"label": "OTI", "value": 868},
+               {"label": "CANAL BOX", "value": 165},
+               {"label": "ALINK TELECOMS", "value": 18},
+               {"label": "SUD TELECOM SOLUTIONS", "value": 17},
+               {"label": "UNIVERCELL SA", "value": 249},
+               {"label": "JENY SAS", "value": 348},
+               {"label": "FIRSNET", "value": 20},
+               {"label": "ABC CORPORATION SARL", "value": 42},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["subscriber_share_internet_providers"]
+        frequency: year
+        frequency_value: 2018-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "BENIN TELECOMS SERVICES", "value": 23025},
+               {"label": "ISOCEL TELECOMS", "value": 2388},
+               {"label": "OTI", "value": 892},
+               {"label": "CANAL BOX", "value": 175},
+               {"label": "ALINK TELECOMS", "value": 24},
+               {"label": "SUD TELECOM SOLUTIONS", "value": 52},
+               {"label": "UNIVERCELL SA", "value": 33},
+               {"label": "JENY SAS", "value": 463},
+               {"label": "FIRSNET", "value": 19},
+               {"label": "ABC CORPORATION SARL", "value": 41},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["subscriber_share_internet_providers"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "BENIN TELECOMS SERVICES", "value": 21380},
+               {"label": "ISOCEL TELECOMS", "value": 2322},
+               {"label": "OTI", "value": 1002},
+               {"label": "CANAL BOX", "value": 150},
+               {"label": "ALINK TELECOMS", "value": 13},
+               {"label": "SUD TELECOM SOLUTIONS", "value": 77},
+               {"label": "UNIVERCELL SA", "value": 27},
+               {"label": "JENY SAS", "value": 461},
+               {"label": "FIRSNET", "value": 25},
+               {"label": "ABC CORPORATION SARL", "value": 32},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["subscriber_share_internet_providers"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "BENIN TELECOMS SERVICES", "value": 25858},
+               {"label": "ISOCEL TELECOMS", "value": 2482},
+               {"label": "OTI", "value": 904},
+              {"label": "CANAL BOX", "value": 150},
+              {"label": "ALINK TELECOMS", "value": 13},
+               {"label": "SUD TELECOM SOLUTIONS", "value": 34},
+               {"label": "UNIVERCELL SA", "value": 134},
+               {"label": "JENY SAS", "value": 509},
+               {"label": "FIRSNET", "value": 29},
+               {"label": "ABC CORPORATION SARL", "value": 31},
+              ]
+        }

@@ -1,0 +1,214 @@
+-   model: metricapi.Category
+    pk: 1
+    fields:
+        name: Usage d'Internet
+
+-   model: metricapi.Category
+    pk: 2
+    fields:
+        name: Nombres d'utilisateurs d'Internet au Bénin
+        parent: 1
+
+-   model: metricapi.Category
+    pk: 3
+    fields:
+        name: Durée moyenne quotidienne d’utilisation de l’Internet au Bénin par un internaute Béninois
+        parent: 1
+
+-   model: metricapi.Category
+    pk: 4
+    fields:
+        name: Les différents usages
+        parent: 1
+
+-   model: metricapi.Category
+    pk: 5
+    fields:
+        name: Utilisation de l’Internet mobile au Bénin
+        parent: 1
+
+-   model: metricapi.Category
+    pk: 6
+    fields:
+        name: Les sites web les plus visités au Bénin
+        parent: 1
+
+-   model: metricapi.Category
+    pk: 7
+    fields:
+        name: Utilisation des Réseaux Sociaux
+
+-   model: metricapi.Category
+    pk: 8
+    fields:
+        name: Nombre d’utilisateurs sur les Réseaux Sociaux
+        parent: 7
+
+
+-   model: metricapi.Category
+    pk: 9
+    fields:
+        name: Coûts d’accès Internet
+
+
+-   model: metricapi.Category
+    pk: 10
+    fields:
+        name: Coûts d’accès à Internet en fonction du type d’accès et la technologie
+        parent: 9
+
+#
+-   model: metricapi.Category
+    pk: 11
+    fields:
+        name: Coût des licences
+
+
+-   model: metricapi.Category
+    pk: 12
+    fields:
+        name: Coût des licences d’exploitation de service d’accès à Internet
+        parent: 11
+
+#
+-   model: metricapi.Category
+    pk: 13
+    fields:
+        name: Pénétration d'Internet
+
+-   model: metricapi.Category
+    pk: 14
+    fields:
+        name: Pénétration d’Internet au niveau national au Bénin
+        parent: 13
+
+-   model: metricapi.Category
+    pk: 15
+    fields:
+        name: Débits d’Accès Internet Mobile et Fixe
+
+
+-   model: metricapi.Category
+    pk: 16
+    fields:
+        name: Débits d’accès à Internet Fixe et Mobile au Bénin
+        parent: 15
+
+-   model: metricapi.Category
+    pk: 17
+    fields:
+        name: Modes d’Accès à Internet
+
+-   model: metricapi.Category
+    pk: 18
+    fields:
+        name: Infrastructures d’accès à Internet au Bénin
+        parent: 17
+
+-   model: metricapi.Category
+    pk: 19
+    fields:
+        name: Mode d’accès à Internet au Bénin
+        parent: 17
+
+-   model: metricapi.Category
+    pk: 20
+    fields:
+        name: Qualité du Réseau Internet Mobile
+
+
+-   model: metricapi.Category
+    pk: 21
+    fields:
+        name: Qualité du réseau Internet mobile 3G
+        parent: 20
+
+-   model: metricapi.Category
+    pk: 22
+    fields:
+        name: Qualité du réseau Internet mobile 4G
+        parent: 20
+
+-   model: metricapi.Category
+    pk: 23
+    fields:
+        name: ccTLD.BJ
+
+-   model: metricapi.Category
+    pk: 24
+    fields:
+        name: Service et Résilience du domaine de premier niveau du Bénin
+        parent: 23
+
+-   model: metricapi.Category
+    pk: 25
+    fields:
+        name: Ressources Critiques
+
+-   model: metricapi.Category
+    pk: 26
+    fields:
+        name: Les organisations gestionnaire des ressources critiques de l’Internet au Bénin
+        parent: 25
+
+-   model: metricapi.Category
+    pk: 27
+    fields:
+        name: Les ressources critiques de l’Internet au Bénin
+        parent: 25
+
+-   model: metricapi.Category
+    pk: 28
+    fields:
+        name: Trafic en temps réel du point d’échanges Internet du Bénin (BENIN-IX)
+        parent: 25
+
+-   model: metricapi.Category
+    pk: 29
+    fields:
+        name: Cyberespace Béninois
+
+-   model: metricapi.Category
+    pk: 30
+    fields:
+        name: Sécurité et menaces du CybereSpace Béninois
+        parent: 29
+
+-   model: metricapi.Category
+    pk: 31
+    fields:
+        name: Censure
+
+-   model: metricapi.Category
+    pk: 32
+    fields:
+        name: Censure, coupure et blocage de l’Internet au Bénin
+        parent: 31
+
+-   model: metricapi.Category
+    pk: 33
+    fields:
+        name: Coût de la coupure d'Internet au Bénin
+        parent: 31
+
+-   model: metricapi.Category
+    pk: 34
+    fields:
+        name: Marché de l’Internet au Bénin
+
+-   model: metricapi.Category
+    pk: 35
+    fields:
+        name: Marché et de l’Internet mobile et Fixe au Bénin
+        parent: 34
+
+-   model: metricapi.Category
+    pk: 36
+    fields:
+        name: Mesures de l’Internet au Bénin
+
+-   model: metricapi.Category
+    pk: 37
+    fields:
+        name: Réaliser des mesures de l’Internet
+        parent: 36

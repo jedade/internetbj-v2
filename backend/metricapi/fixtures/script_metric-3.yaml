@@ -1,0 +1,13 @@
+-   model: metricapi.Metric
+    fields:
+        name: Routing sec
+        slug: routing_sec
+        metric_type: object
+        structure: {"ip": "str","cidr": "str","num_asn": "str","ro": "str","rpki": "str",}
+
+-   model: metricapi.Metric
+    fields:
+        name: Routing sec stat
+        slug: routing_sec_stat
+        metric_type: object
+        min_frequency: {"ip_tested_count": "int", "true_ro_count": "int", "true_rpki_count": "int"}

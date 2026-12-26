@@ -1,0 +1,369 @@
+[
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2015-03-31",
+      "data": {
+        "value": [
+          {"operator": "BÉNIN TÉLÉCOM", "subscriber_count": 43395},
+          {"operator": "ISOCEL", "subscriber_count": 2489},
+          {"operator": "OTI", "subscriber_count": 950},
+          {"operator": "Alink", "subscriber_count": 0},
+          {"operator": "CANALBOX", "subscriber_count": 0}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2015-06-30",
+      "data": {
+        "value": [
+          {"operator": "BÉNIN TÉLÉCOM", "subscriber_count": 73168},
+          {"operator": "ISOCEL", "subscriber_count": 2592},
+          {"operator": "OTI", "subscriber_count": 859},
+          {"operator": "Alink", "subscriber_count": 0},
+          {"operator": "CANALBOX", "subscriber_count": 0}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2015-09-30",
+      "data": {
+        "value": [
+          {"operator": "BÉNIN TÉLÉCOM", "subscriber_count": 12703},
+          {"operator": "ISOCEL", "subscriber_count": 2597},
+          {"operator": "OTI", "subscriber_count": 836},
+          {"operator": "Alink", "subscriber_count": 0},
+          {"operator": "CANALBOX", "subscriber_count": 0}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2015-12-31",
+      "data": {
+        "value": [
+          {"operator": "BÉNIN TÉLÉCOM", "subscriber_count": 15329},
+          {"operator": "ISOCEL", "subscriber_count": 677},
+          {"operator": "OTI", "subscriber_count": 739},
+          {"operator": "Alink", "subscriber_count": 0},
+          {"operator": "CANALBOX", "subscriber_count": 0}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2016-03-31",
+      "data": {
+        "value": [
+          {"operator": "BÉNIN TÉLÉCOM", "subscriber_count": 16655},
+          {"operator": "ISOCEL", "subscriber_count": 3139},
+          {"operator": "OTI", "subscriber_count": 533},
+          {"operator": "Alink", "subscriber_count": 41},
+          {"operator": "CANALBOX", "subscriber_count": 145}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2022-06-30",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 13761},
+          {"operator": "ISOCEL", "subscriber_count": 3074},
+          {"operator": "OTI", "subscriber_count": 997},
+          {"operator": "FirstNet", "subscriber_count": 77},
+          {"operator": "Jeny", "subscriber_count": 225},
+          {"operator": "SUD TELECOMS", "subscriber_count": 65},
+          {"operator": "DATANEO", "subscriber_count": 0},
+          {"operator": "ABC Corporation", "subscriber_count": 20},
+          {"operator": "EUPHORBIA", "subscriber_count": 0}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2022-09-30",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 14871},
+          {"operator": "ISOCEL", "subscriber_count": 2873},
+          {"operator": "OTI", "subscriber_count": 1064},
+          {"operator": "FirstNet", "subscriber_count": 76},
+          {"operator": "Jeny", "subscriber_count": 239},
+          {"operator": "SUD TELECOMS", "subscriber_count": 65},
+          {"operator": "DATANEO", "subscriber_count": 0},
+          {"operator": "ABC Corporation", "subscriber_count": 22},
+          {"operator": "EUPHORBIA", "subscriber_count": 0}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2022-12-31",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 15710},
+          {"operator": "ISOCEL", "subscriber_count": 3716},
+          {"operator": "OTI", "subscriber_count": 1162},
+          {"operator": "FirstNet", "subscriber_count": 75},
+          {"operator": "Jeny", "subscriber_count": 257},
+          {"operator": "SUD TELECOMS", "subscriber_count": 104},
+          {"operator": "DATANEO", "subscriber_count": 0},
+          {"operator": "ABC Corporation", "subscriber_count": 38},
+          {"operator": "EUPHORBIA", "subscriber_count": 0}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2023-03-31",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 19154},
+          {"operator": "ISOCEL", "subscriber_count": 3822},
+          {"operator": "OTI", "subscriber_count": 1164},
+          {"operator": "FirstNet", "subscriber_count": 69},
+          {"operator": "Jeny", "subscriber_count": 259},
+          {"operator": "SUD TELECOMS", "subscriber_count": 134},
+          {"operator": "DATANEO", "subscriber_count": 6},
+          {"operator": "ABC Corporation", "subscriber_count": 33},
+          {"operator": "EUPHORBIA", "subscriber_count": 0}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2023-06-30",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 13719},
+          {"operator": "ISOCEL", "subscriber_count": 4102},
+          {"operator": "OTI", "subscriber_count": 1102},
+          {"operator": "FirstNet", "subscriber_count": 69},
+          {"operator": "Jeny", "subscriber_count": 259},
+          {"operator": "SUD TELECOMS", "subscriber_count": 135},
+          {"operator": "DATANEO", "subscriber_count": 6},
+          {"operator": "ABC Corporation", "subscriber_count": 28},
+          {"operator": "EUPHORBIA", "subscriber_count": 214}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2023-09-30",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 15513},
+          {"operator": "ISOCEL", "subscriber_count": 4867},
+          {"operator": "OTI", "subscriber_count": 1109},
+          {"operator": "FirstNet", "subscriber_count": 64},
+          {"operator": "Jeny", "subscriber_count": 164},
+          {"operator": "SUD TELECOMS", "subscriber_count": 93},
+          {"operator": "DATANEO", "subscriber_count": 6},
+          {"operator": "ABC Corporation", "subscriber_count": 27},
+          {"operator": "EUPHORBIA", "subscriber_count": 219}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2023-12-31",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 17393},
+          {"operator": "ISOCEL", "subscriber_count": 5021},
+          {"operator": "OTI", "subscriber_count": 1128},
+          {"operator": "FirstNet", "subscriber_count": 71},
+          {"operator": "Jeny", "subscriber_count": 165},
+          {"operator": "SUD TELECOMS", "subscriber_count": 77},
+          {"operator": "DATANEO", "subscriber_count": 6},
+          {"operator": "ABC Corporation", "subscriber_count": 26},
+          {"operator": "EUPHORBIA", "subscriber_count": 226}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2024-03-31",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 19498},
+          {"operator": "ISOCEL", "subscriber_count": 5209},
+          {"operator": "OTI", "subscriber_count": 1129},
+          {"operator": "FirstNet", "subscriber_count": 71},
+          {"operator": "Jeny", "subscriber_count": 165},
+          {"operator": "SUD TELECOMS", "subscriber_count": 78},
+          {"operator": "DATANEO", "subscriber_count": 6},
+          {"operator": "ABC Corporation", "subscriber_count": 26},
+          {"operator": "EUPHORBIA", "subscriber_count": 232}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2024-06-30",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 22093},
+          {"operator": "ISOCEL", "subscriber_count": 5012},
+          {"operator": "OTI", "subscriber_count": 1136},
+          {"operator": "FirstNet", "subscriber_count": 66},
+          {"operator": "Jeny", "subscriber_count": 165},
+          {"operator": "SUD TELECOMS", "subscriber_count": 80},
+          {"operator": "DATANEO", "subscriber_count": 6},
+          {"operator": "ABC Corporation", "subscriber_count": 26},
+          {"operator": "EUPHORBIA", "subscriber_count": 232}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2024-09-30",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 25528},
+          {"operator": "ISOCEL", "subscriber_count": 5296},
+          {"operator": "OTI", "subscriber_count": 1085},
+          {"operator": "FirstNet", "subscriber_count": 66},
+          {"operator": "Jeny", "subscriber_count": 165},
+          {"operator": "SUD TELECOMS", "subscriber_count": 80},
+          {"operator": "DATANEO", "subscriber_count": 6},
+          {"operator": "ABC Corporation", "subscriber_count": 26},
+          {"operator": "EUPHORBIA", "subscriber_count": 232}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2024-12-31",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 30554},
+          {"operator": "ISOCEL", "subscriber_count": 5578},
+          {"operator": "OTI", "subscriber_count": 1074},
+          {"operator": "FirstNet", "subscriber_count": 66},
+          {"operator": "Jeny", "subscriber_count": 203},
+          {"operator": "SUD TELECOMS", "subscriber_count": 77},
+          {"operator": "DATANEO", "subscriber_count": 6},
+          {"operator": "ABC Corporation", "subscriber_count": 26},
+          {"operator": "EUPHORBIA", "subscriber_count": 232},
+          {"operator": "AD SOLUTIONS", "subscriber_count": 2311}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2025-03-31",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 36475},
+          {"operator": "ISOCEL", "subscriber_count": 5640},
+          {"operator": "OTI", "subscriber_count": 831},
+          {"operator": "FirstNet", "subscriber_count": 67},
+          {"operator": "Jeny", "subscriber_count": 63},
+          {"operator": "SUD TELECOMS", "subscriber_count": 47},
+          {"operator": "DATANEO", "subscriber_count": 6},
+          {"operator": "ABC Corporation", "subscriber_count": 59},
+          {"operator": "EUPHORBIA", "subscriber_count": 195},
+          {"operator": "AD SOLUTIONS", "subscriber_count": 2417},
+          {"operator": "SIPI-BENIN", "subscriber_count": 485}
+        ]
+      }
+    }
+  },
+  {
+    "model": "metricapi.MetricValue",
+    "fields": {
+      "metric": "fixed_line_internet_subscription_by_operator",
+      "frequency": "quarter",
+      "frequency_value": "2025-06-30",
+      "data": {
+        "value": [
+          {"operator": "SBIN", "subscriber_count": 42383},
+          {"operator": "ISOCEL", "subscriber_count": 5909},
+          {"operator": "OTI", "subscriber_count": 601},
+          {"operator": "FirstNet", "subscriber_count": 64},
+          {"operator": "Jeny", "subscriber_count": 115},
+          {"operator": "SUD TELECOMS", "subscriber_count": 47},
+          {"operator": "DATANEO", "subscriber_count": 6},
+          {"operator": "ABC Corporation", "subscriber_count": 63},
+          {"operator": "EUPHORBIA", "subscriber_count": 187},
+          {"operator": "AD SOLUTIONS", "subscriber_count": 2611},
+          {"operator": "SIPI-BENIN", "subscriber_count": 506},
+          {"operator": "WURA PLUS", "subscriber_count": 48},
+          {"operator": "GVA BENIN", "subscriber_count": 1646},
+          {"operator": "STARLINK", "subscriber_count": 1013}
+        ]
+      }
+    }
+  }
+]
+

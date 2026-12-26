@@ -1,0 +1,17 @@
+-   model: metricapi.Metric
+    fields:
+        name: Signature du .BJ en DNSSEC
+        slug: bj_signature
+        metric_type: boolean
+        min_frequency: day
+        category: 27
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["bj_signature"]
+        frequency: year
+        frequency_value: 2021-12-20T14:22:57+00:00
+        data: {
+            "value": false
+        }
+

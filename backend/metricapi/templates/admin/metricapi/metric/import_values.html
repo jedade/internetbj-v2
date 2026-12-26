@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  {% if report %}
+    <h2>Prévisualisation : {{ filename }}</h2>
+    <p>{{ report.summary }}</p>
+    <ul>
+      <li>Indicateurs créés : <strong>{{ report.metrics_created|length }}</strong>{% if report.metrics_created %} ({{ report.metrics_created|join:", "|truncatechars:400 }}){% endif %}</li>
+      <li>Indicateurs complétés : <strong>{{ report.metrics_completed|length }}</strong></li>
+      <li>Thèmes créés : <strong>{{ report.categories_created|length }}</strong>{% if report.categories_created %} ({{ report.categories_created|join:", " }}){% endif %}</li>
+      <li>Valeurs créées : <strong>{{ report.values_created }}</strong> · mises à jour : <strong>{{ report.values_updated }}</strong> · inchangées : {{ report.values_unchanged }}</li>
+    </ul>
+    {% if errors %}
+      <h3 style="color:#ba2121">Lignes rejetées ({{ report.errors|length }})</h3>
+      <table><thead><tr><th>Ligne</th><th>Raison</th></tr></thead><tbody>
+        {% for line, msg in errors %}<tr><td>{{ line }}</td><td>{{ msg }}</td></tr>{% endfor %}
+      </tbody></table>
+      <p>Les lignes rejetées seront ignorées ; les autres seront importées.</p>
+    {% endif %}
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="confirm" value="1">
+      <input type="submit" class="default" value="Confirmer l'import">
+      <a href="{% url 'admin:metricapi_metric_import_values' %}" class="button" style="margin-left:1em">Annuler</a>
+    </form>
+  {% else %}
+    <p>Le fichier est d'abord <strong>simulé</strong> : rien n'est enregistré avant votre confirmation.
+       Un même fichier peut être réimporté sans créer de doublons.
+       Un export « format long » depuis la liste des indicateurs est réimportable tel quel.</p>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      {{ form.as_p }}
+      <input type="submit" class="default" value="Prévisualiser">
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

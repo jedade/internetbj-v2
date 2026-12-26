@@ -1,0 +1,224 @@
+# Configuration de départ des indicateurs Internet.bj (appliquée par : manage.py configurer_indicateurs)
+#
+# - themes : thèmes affichés dans le catalogue, dans l'ordre.
+# - metrics : réglages par indicateur (slug). Seuls les champs écrits ici sont appliqués ;
+#   relancer la commande RÉÉCRIT ces champs (les autres réglages faits dans l'admin sont conservés).
+# - Santé : higher_is_better (true = plus haut est mieux), good / fair = seuils inclus.
+#   Convention internetbj : score ou % ≥ 67 = Bon, 34–66 = Moyen, < 34 = Faible, sauf référence explicite.
+# - featured: N  → chiffre clé, affiché dans l'ordre N.
+# - pillar (thèmes) : grand domaine du catalogue (voir PILLARS dans metricapi/constants.py).
+# - groups : sous-groupes repliés sous les indicateurs principaux d'un thème (« Par opérateur »…).
+#   Les indicateurs des thèmes configurés qui ne figurent dans aucun groupe sont des indicateurs principaux.
+
+themes:
+  - {slug: acces-usage, pillar: acces, name: "Accès et usage", order: 1, description: "Qui utilise Internet au Bénin, combien d'abonnés et quelle couverture."}
+  - {slug: internet-mobile, pillar: acces, name: "Internet mobile", order: 2, description: "Abonnements Internet mobile par opérateur et par technologie (ARCEP)."}
+  - {slug: internet-fixe, pillar: acces, name: "Internet fixe et fibre", order: 3, description: "Abonnements fixes par FAI et par technologie, essor de la fibre."}
+  - {slug: trafic-consommation, pillar: acces, name: "Trafic et consommation", order: 4, description: "Volume de données mobiles échangées et consommation par abonnement."}
+  - {slug: prix, pillar: prix-qualite, name: "Prix et accessibilité", order: 5, description: "Coût de l'accès à Internet et revenus par abonné."}
+  - {slug: qualite-debits, pillar: prix-qualite, name: "Qualité de service et débits", order: 6, description: "Débits mesurés et qualité de service."}
+  - {slug: infrastructures, pillar: infrastructures, name: "Infrastructures et interconnexion", order: 7, description: "Bande passante internationale, câbles sous-marins, points d'échange, ressources IP."}
+  - {slug: resilience-routage, pillar: securite, name: "Résilience, routage et DNS", order: 8, description: "Indice de résilience, IPv6, sécurité du routage (RPKI, MANRS), DNSSEC, coupures."}
+  - {slug: cybersecurite, pillar: securite, name: "Cybersécurité", order: 9, description: "Vulnérabilités, incidents et conformité (ASIN / bjCSIRT), indices internationaux."}
+  - {slug: mobile-money, pillar: marche, name: "Mobile money", order: 10, description: "Services financiers mobiles : comptes, usages, parts de marché."}
+  - {slug: nommage, pillar: infrastructures, name: "Nommage .bj", order: 11, description: "Noms de domaine sous l'extension nationale .bj."}
+  - {slug: telephonie-mobile, pillar: marche, name: "Téléphonie mobile", order: 12, description: "Contexte : cartes SIM, technologies, trafic voix et SMS."}
+  - {slug: marche-revenus, pillar: marche, name: "Marché et revenus", order: 13, description: "Revenus et marché de gros."}
+
+# Thèmes créés par l'import du classeur (onglets) : supprimés s'ils sont vides après la configuration
+obsolete_themes: ["Synthèse annuelle", "Internet fixe", "Internet fixe – FAI", "Internet fixe – technologie", "Trafic data",
+  "Téléphonie mobile", "Revenus data", "Infrastructures", "Ressources IP", "Pulse", "Tarifs", "Cybersécurité",
+  "Accès et usage", "Qualité de service et débits", "Infrastructures et interconnexion", "Résilience, routage et DNS",
+  "Mobile money"]
+
+groups:
+  "Par opérateur": [mi_mtn, mi_moov, mi_celtiis, mi_glo, mi_libercom, td_mtn, td_moov, td_celtiis, m_mtn, m_moov, m_celtiis,
+    sfm_pdm_mtn, sfm_pdm_moov, sfm_pdm_celtiis, rev_data_mtn, rev_data_moov]
+  "Par fournisseur d'accès (FAI)": [fixe_sbin, fixe_isocel, fixe_autres, fai_sbin, fai_gva_benin, fai_ad_solutions, fai_isocel,
+    fai_starlink, fai_sipi_benin, fai_oti, fai_euphorbia, fai_jeny_sas, fai_sud_telecoms, fai_firstnet, fai_abc_corporation,
+    fai_wura_plus, fai_dataneo]
+  "Par technologie": [mi_2g, mi_3g, mi_4g, a_4g_share, m_2g, m_3g, m_4g, tech_total, tech_ftth, tech_cdma, tech_adsl, tech_blr,
+    tech_rnis, tech_wimax, tech_rtc, fixe_part_ftth, fixe_part_sat]
+  "Transactions": [sfm_p2p_val, sfm_march_val, sfm_intl_in, sfm_agents, sfm_marchands]
+  "Détail PeeringDB et AFRINIC": [pdb_ixp_members, pdb_ixp_capacity, pdb_networks, pdb_facilities, afrinic_asn, afrinic_ipv4, afrinic_ipv6]
+  "Détail du routage": [pulse_roa_v4, pulse_roa_v6, pulse_rov, pulse_ipv6_mois]
+  "DataReportal (Kepios, GSMA, plateformes)": [dr_users, dr_users_pen, dr_social, dr_social_pen, dr_reach, dr_mobile, dr_mobile_pen]
+  "Classements internationaux": [idi_score, egdi_score]
+  "Séries annuelles et autres sources": [a_total, a_uniq_mob, a_uniq_mob_pen, a_abo_early, pop, a_mobile, a_fixe, a_ftth, wb_bbfixe,
+    a_trafic, wb_mobile, wb_telfixe, a_sfm, bj_dt, mi_pen_lb, mi_femmes, sfm_dormants]
+
+metrics:
+  # ---------------------------------------------------------------- Accès et usage
+  wb_users: {theme: acces-usage, order: 1, featured: 1, name: "Personnes utilisant Internet", health: {higher_is_better: true, good: 67, fair: 40, reference: "Moyenne africaine : 40 %"}}
+  a_uniq_mi: {theme: acces-usage, order: 2, featured: 2}
+  a_uniq_mi_pen: {theme: acces-usage, order: 3, health: {higher_is_better: true, good: 67, fair: 34}}
+  pen_globale: {theme: acces-usage, order: 4}
+  a_pen: {theme: acces-usage, order: 5}
+  a_pen_mob: {theme: acces-usage, order: 6}
+  a_total: {theme: acces-usage, order: 7}
+  a_uniq_mob: {theme: acces-usage, order: 8}
+  a_uniq_mob_pen: {theme: acces-usage, order: 9}
+  pulse_cov4g: {theme: acces-usage, order: 10, chart: kpi, health: {higher_is_better: true, good: 67, fair: 34}}
+  pulse_cov5g: {theme: acces-usage, order: 11, chart: kpi}
+  a_abo_early: {theme: acces-usage, order: 12, chart: bar}
+  pop: {theme: acces-usage, order: 13}
+
+  dr_users: {theme: acces-usage, order: 20, chart: bar}
+  dr_users_pen: {theme: acces-usage, order: 21, chart: bar}
+  dr_social: {theme: acces-usage, order: 22, chart: bar}
+  dr_social_pen: {theme: acces-usage, order: 23, chart: bar}
+  dr_reach: {theme: acces-usage, order: 24, chart: bar, dimension_label: "Plateforme", headline: "Facebook"}
+  dr_mobile: {theme: acces-usage, order: 25, chart: bar}
+  dr_mobile_pen: {theme: acces-usage, order: 26, chart: bar}
+  idi_score: {theme: acces-usage, order: 30, chart: bar, health: {higher_is_better: true, good: 67, fair: 34, reference: "Moyenne africaine 2024 : 50,3"}}
+  egdi_score: {theme: acces-usage, order: 31, chart: bar, health: {higher_is_better: true, good: 0.75, fair: 0.5, reference: "Groupes ONU : ≥ 0,75 très élevé, ≥ 0,5 élevé"}}
+
+  # ---------------------------------------------------------------- Internet mobile
+  mi_total: {theme: internet-mobile, order: 1, featured: 3, name: "Abonnements Internet mobile actifs (cartes SIM)"}
+  mi_mtn: {theme: internet-mobile, order: 2, name: "Internet mobile – MTN (Spacetel)"}
+  mi_moov: {theme: internet-mobile, order: 3, name: "Internet mobile – Moov (Etisalat / Moov Africa)"}
+  mi_celtiis: {theme: internet-mobile, order: 4, name: "Internet mobile – Celtiis (SBIN)"}
+  mi_glo: {theme: internet-mobile, order: 5, name: "Internet mobile – Glo Mobile (sorti du marché)"}
+  mi_libercom: {theme: internet-mobile, order: 6, name: "Internet mobile – Libercom (sorti du marché)"}
+  mi_2g: {theme: internet-mobile, order: 7, chart: stacked}
+  mi_3g: {theme: internet-mobile, order: 8, chart: stacked}
+  mi_4g: {theme: internet-mobile, order: 9, chart: stacked}
+  a_4g_share: {theme: internet-mobile, order: 10, chart: bar}
+  mi_pen: {theme: internet-mobile, order: 11}
+  mi_pen_lb: {theme: internet-mobile, order: 12}
+  mi_femmes: {theme: internet-mobile, order: 13}
+  a_mobile: {theme: internet-mobile, order: 14, chart: bar}
+
+  # ---------------------------------------------------------------- Internet fixe
+  fixe_total: {theme: internet-fixe, order: 1, featured: 4}
+  fixe_pen: {theme: internet-fixe, order: 2, health: {higher_is_better: true, good: 67, fair: 34}}
+  fixe_ftth: {theme: internet-fixe, order: 3, featured: 5, name: "Abonnements fibre (FTTH)"}
+  fixe_part_ftth: {theme: internet-fixe, order: 4}
+  fixe_part_sat: {theme: internet-fixe, order: 5}
+  fixe_sbin: {theme: internet-fixe, order: 6, name: "Abonnements fixe – Bénin Télécoms puis SBIN"}
+  fixe_isocel: {theme: internet-fixe, order: 7, name: "Abonnements fixe – ISOCEL"}
+  fixe_autres: {theme: internet-fixe, order: 8, name: "Abonnements fixe – autres FAI (calculé)"}
+  a_fixe: {theme: internet-fixe, order: 9, chart: bar}
+  a_ftth: {theme: internet-fixe, order: 10, chart: bar}
+  wb_bbfixe: {theme: internet-fixe, order: 11}
+  fai_sbin: {theme: internet-fixe, order: 20, name: "FAI – SBIN"}
+  fai_gva_benin: {theme: internet-fixe, order: 21, name: "FAI – GVA Bénin"}
+  fai_ad_solutions: {theme: internet-fixe, order: 22, name: "FAI – AD Solutions"}
+  fai_isocel: {theme: internet-fixe, order: 23, name: "FAI – ISOCEL"}
+  fai_starlink: {theme: internet-fixe, order: 24, name: "FAI – Starlink"}
+  fai_sipi_benin: {theme: internet-fixe, order: 25, name: "FAI – SIPI-Bénin"}
+  fai_oti: {theme: internet-fixe, order: 26, name: "FAI – OTI"}
+  fai_euphorbia: {theme: internet-fixe, order: 27, name: "FAI – Euphorbia"}
+  fai_jeny_sas: {theme: internet-fixe, order: 28, name: "FAI – Jeny SAS"}
+  fai_sud_telecoms: {theme: internet-fixe, order: 29, name: "FAI – Sud Telecoms"}
+  fai_firstnet: {theme: internet-fixe, order: 30, name: "FAI – FirstNet"}
+  fai_abc_corporation: {theme: internet-fixe, order: 31, name: "FAI – ABC Corporation"}
+  fai_wura_plus: {theme: internet-fixe, order: 32, name: "FAI – Wura Plus"}
+  fai_dataneo: {theme: internet-fixe, order: 33, name: "FAI – Dataneo"}
+  tech_total: {theme: internet-fixe, order: 40, name: "Parc fixe par technologie – total", chart: bar}
+  tech_ftth: {theme: internet-fixe, order: 41, name: "Parc fixe par technologie – FTTH (fibre)", chart: stacked}
+  tech_cdma: {theme: internet-fixe, order: 42, name: "Parc fixe par technologie – CDMA puis LTE fixe", chart: stacked}
+  tech_adsl: {theme: internet-fixe, order: 43, name: "Parc fixe par technologie – ADSL", chart: stacked}
+  tech_blr: {theme: internet-fixe, order: 44, name: "Parc fixe par technologie – BLR", chart: stacked}
+  tech_rnis: {theme: internet-fixe, order: 45, name: "Parc fixe par technologie – RNIS et liaisons louées", chart: stacked}
+  tech_wimax: {theme: internet-fixe, order: 46, name: "Parc fixe par technologie – WiMAX", chart: stacked}
+  tech_rtc: {theme: internet-fixe, order: 47, name: "Parc fixe par technologie – RTC (bas débit)", chart: stacked}
+
+  # ---------------------------------------------------------------- Trafic
+  td_total: {theme: trafic-consommation, order: 1, featured: 6, chart: bar}
+  td_go_abo_mois: {theme: trafic-consommation, order: 2, featured: 7}
+  td_mtn: {theme: trafic-consommation, order: 3, name: "Trafic data – MTN (Spacetel)"}
+  td_moov: {theme: trafic-consommation, order: 4, name: "Trafic data – Moov"}
+  td_celtiis: {theme: trafic-consommation, order: 5, name: "Trafic data – Celtiis"}
+  a_trafic: {theme: trafic-consommation, order: 6, chart: bar}
+
+  # ---------------------------------------------------------------- Prix
+  pulse_cost: {theme: prix, order: 1, featured: 8, chart: bar, name: "Coût de l'Internet en % du revenu moyen", health: {higher_is_better: false, good: 2, fair: 5, reference: "Cible ONU (Commission Broadband) : 2 %"}}
+  prix_go_5000: {theme: prix, order: 2, chart: kpi}
+  a_arpu: {theme: prix, order: 3, chart: bar}
+
+  # ---------------------------------------------------------------- Qualité
+  pulse_dl_fixe: {theme: qualite-debits, order: 1, chart: kpi, health: {higher_is_better: true, good: 100, fair: 25, reference: "Bon ≥ 100 Mbit/s"}}
+  dr_speed_fixe: {theme: qualite-debits, order: 3, chart: bar, health: {higher_is_better: true, good: 100, fair: 25}}
+  dr_speed_mobile: {theme: qualite-debits, order: 4, chart: kpi}
+  pulse_dl_mobile: {theme: qualite-debits, order: 2, chart: kpi, health: {higher_is_better: true, good: 50, fair: 20, reference: "Bon ≥ 50 Mbit/s"}}
+
+  # ---------------------------------------------------------------- Infrastructures
+  a_bp: {theme: infrastructures, order: 1, featured: 9}
+  cable_capacite: {theme: infrastructures, order: 2, chart: bar, name: "Capacité des câbles sous-marins", headline: "Total"}
+  cable_utilise: {theme: infrastructures, order: 3, chart: bar, name: "Capacité utilisée des câbles sous-marins", headline: "Total"}
+  cable_taux_util: {theme: infrastructures, order: 4, chart: kpi, health: {higher_is_better: false, good: 60, fair: 80, reference: "Marge confortable si ≤ 60 %"}}
+  ixp_members: {theme: infrastructures, order: 5, chart: bar}
+  pulse_ixp_reach: {theme: infrastructures, order: 6, chart: kpi, health: {higher_is_better: true, good: 67, fair: 34}}
+  pulse_local_content: {theme: infrastructures, order: 7, chart: kpi, health: {higher_is_better: true, good: 67, fair: 37, reference: "Moyenne africaine : 37 %"}}
+  pulse_networks: {theme: infrastructures, order: 8, chart: kpi}
+  pdb_ixp: {theme: infrastructures, order: 16, chart: kpi}
+  pdb_ixp_members: {theme: infrastructures, order: 17, chart: bar, dimension_label: "Point d'échange"}
+  pdb_ixp_capacity: {theme: infrastructures, order: 18, chart: bar, dimension_label: "Point d'échange"}
+  pdb_networks: {theme: infrastructures, order: 19, chart: kpi}
+  pdb_facilities: {theme: infrastructures, order: 20, chart: kpi}
+  a_fai: {theme: infrastructures, order: 9, chart: bar}
+  a_gros: {theme: marche-revenus, order: 4, chart: bar}
+  afr_asn: {theme: infrastructures, order: 10}
+  afr_ipv4: {theme: infrastructures, order: 11}
+  afr_ipv6: {theme: infrastructures, order: 12}
+  afrinic_asn: {theme: infrastructures, order: 13, chart: table, name: "Ressources AFRINIC – numéros de réseau (ASN)", dimension_label: "Ressource"}
+  afrinic_ipv4: {theme: infrastructures, order: 14, chart: table, name: "Ressources AFRINIC – blocs IPv4", dimension_label: "Bloc"}
+  afrinic_ipv6: {theme: infrastructures, order: 15, chart: table, name: "Ressources AFRINIC – blocs IPv6", dimension_label: "Bloc"}
+
+  # ---------------------------------------------------------------- Résilience
+  iri: {theme: resilience-routage, order: 1, featured: 10, chart: bar, name: "Indice de résilience de l'Internet (IRI)", dimension_label: "Composant", headline: "Indice global", health: {higher_is_better: true, good: 67, fair: 34, reference: "Afrique : 46"}}
+  pulse_ipv6: {theme: resilience-routage, order: 2, health: {higher_is_better: true, good: 67, fair: 34, reference: "Moyenne africaine : 6,9 %"}}
+  pulse_ipv6_mois: {theme: resilience-routage, order: 3, featured: 11, name: "Adoption d'IPv6 (mensuel)"}
+  pulse_roa_v4: {theme: resilience-routage, order: 4, chart: kpi, health: {higher_is_better: true, good: 67, fair: 34}}
+  pulse_roa_v6: {theme: resilience-routage, order: 5, chart: kpi}
+  pulse_rov: {theme: resilience-routage, order: 6, chart: kpi, health: {higher_is_better: true, good: 67, fair: 34}}
+  pulse_manrs: {theme: resilience-routage, order: 7, chart: kpi, health: {higher_is_better: true, good: 67, fair: 34}}
+  pulse_dnssec_val: {theme: resilience-routage, order: 8, chart: kpi, health: {higher_is_better: true, good: 67, fair: 34, reference: "Moyenne africaine : 62 %"}}
+  shutdowns_12m: {theme: resilience-routage, order: 9, chart: kpi, health: {higher_is_better: false, good: 0, fair: 1, reference: "2 épisodes en 2019"}}
+  wb_secure: {theme: resilience-routage, order: 10}
+
+  # ---------------------------------------------------------------- Cybersécurité
+  cyb_vuln: {theme: cybersecurite, order: 1, featured: 12, chart: bar}
+  cyb_inc: {theme: cybersecurite, order: 2, chart: bar}
+  cyb2025: {theme: cybersecurite, order: 3, chart: table, name: "Cybersécurité : l'année 2025 en détail", unit: "", dimension_label: "Indicateur"}
+  gci_score: {theme: cybersecurite, order: 4, chart: bar, health: {higher_is_better: true, good: 85, fair: 55, reference: "Paliers UIT : ≥ 95 Tier 1, ≥ 85 Tier 2, ≥ 55 Tier 3"}}
+  ncsi_score: {theme: cybersecurite, order: 5, chart: kpi, health: {higher_is_better: true, good: 67, fair: 34}}
+  pssie_conformite: {theme: cybersecurite, order: 6, chart: kpi, health: {higher_is_better: true, good: 67, fair: 34}}
+
+  # ---------------------------------------------------------------- Mobile money
+  sfm_actifs: {theme: mobile-money, order: 1}
+  sfm_pen: {theme: mobile-money, order: 2}
+  sfm_activite: {theme: mobile-money, order: 3}
+  sfm_dormants: {theme: mobile-money, order: 4}
+  sfm_pdm_mtn: {theme: mobile-money, order: 5}
+  sfm_pdm_moov: {theme: mobile-money, order: 6}
+  sfm_pdm_celtiis: {theme: mobile-money, order: 7}
+  sfm_agents: {theme: mobile-money, order: 8}
+  sfm_marchands: {theme: mobile-money, order: 9}
+  sfm_p2p_val: {theme: mobile-money, order: 10, chart: bar}
+  sfm_march_val: {theme: mobile-money, order: 11, chart: bar}
+  sfm_intl_in: {theme: mobile-money, order: 12, chart: bar}
+  a_sfm: {theme: mobile-money, order: 13, chart: bar}
+
+  # ---------------------------------------------------------------- Nommage
+  a_bj: {theme: nommage, order: 1, chart: bar}
+  bj_dt: {theme: nommage, order: 2, chart: kpi}
+
+  # ---------------------------------------------------------------- Téléphonie mobile
+  m_total: {theme: telephonie-mobile, order: 1}
+  m_mtn: {theme: telephonie-mobile, order: 2, name: "Cartes SIM – MTN (Spacetel)"}
+  m_moov: {theme: telephonie-mobile, order: 3, name: "Cartes SIM – Moov"}
+  m_celtiis: {theme: telephonie-mobile, order: 4, name: "Cartes SIM – Celtiis"}
+  m_2g: {theme: telephonie-mobile, order: 5, chart: stacked}
+  m_3g: {theme: telephonie-mobile, order: 6, chart: stacked}
+  m_4g: {theme: telephonie-mobile, order: 7, chart: stacked}
+  m_voix: {theme: telephonie-mobile, order: 8, chart: bar}
+  m_sms: {theme: telephonie-mobile, order: 9, chart: bar}
+  wb_mobile: {theme: telephonie-mobile, order: 10}
+  wb_telfixe: {theme: telephonie-mobile, order: 11}
+
+  # ---------------------------------------------------------------- Marché
+  rev_data_total: {theme: marche-revenus, order: 1, chart: bar, name: "Revenus data mobile – total"}
+  rev_data_mtn: {theme: marche-revenus, order: 2, chart: bar, name: "Revenus data mobile – MTN"}
+  rev_data_moov: {theme: marche-revenus, order: 3, chart: bar, name: "Revenus data mobile – Moov"}

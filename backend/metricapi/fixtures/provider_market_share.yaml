@@ -1,0 +1,8 @@
+-   model: metricapi.Metric
+    fields:
+        name: Fournisseur d’accès à Internet et part du marché
+        comment: Il s’agit de présenter les chiffre d’affaires des différents  opérateurs au Bénin annuellement. 
+        slug: provider_market_share
+        metric_type: list-of-label-percentage
+        min_frequency: day
+        category: 35

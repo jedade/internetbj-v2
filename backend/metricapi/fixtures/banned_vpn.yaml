@@ -1,0 +1,23 @@
+-   model: metricapi.Metric
+    fields:
+        name: Liste des VPN bloqués depuis le Bénin
+        comment: Cet indicateur permet  d’identifier  les vpn ou proxies qui sont bloqués depuis le Bénin.  
+        slug: banned_vpn
+        metric_type: object
+        min_frequency: day
+        category: 32
+        structure: {"name": str, "comment": "str", "url": str}
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["banned_vpn"]
+        frequency: year
+        frequency_value: 2021-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"name": "NordVpn", "comment": "", "url": "https://nordvpn.ws"},
+              {"name": "Freevpn", "comment": "", "url": "https://freevpn.com"},
+              {"name": "Openvpn", "comment": "", "url": "https://openvpn.com"},
+              ]
+        }

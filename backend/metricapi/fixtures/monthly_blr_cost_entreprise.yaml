@@ -1,0 +1,81 @@
+-   model: metricapi.Metric
+    fields:
+        name: Coût mensuel d’un abonnement à Internet par BLR pour une entreprise
+        slug: monthly_blr_cost_entreprise
+        metric_type: object
+        min_frequency: month
+        comment: "Capacité en kbps, Validité en jours"
+        structure: {"Type de débit": "str", "Capacité": "int", "Validité": "int", "Fournisseur": "str", "Prix": "float"}
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["monthly_blr_cost_entreprise"]
+        frequency: month
+        frequency_value: 2021-06-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"Type de débit": "Partagé", "Capacité": 1024, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 27000},
+              {"Type de débit": "Partagé", "Capacité": 2048, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 50000},
+              {"Type de débit": "Partagé", "Capacité": 2048, "Validité": 30, "Fournisseur": "ABC CORPORATION", "Prix": 30000},
+              {"Type de débit": "Partagé", "Capacité": 3072, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 36485},
+              {"Type de débit": "Partagé", "Capacité": 3072, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 73000},
+              {"Type de débit": "Partagé", "Capacité": 4096, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 52120 },
+              {"Type de débit": "Partagé", "Capacité": 4096, "Validité": 30, "Fournisseur": "JENY SAS ", "Prix": 39829},
+              {"Type de débit": "Partagé", "Capacité": 4096, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 98000},
+              {"Type de débit": "Partagé", "Capacité": 4096, "Validité": 30, "Fournisseur": "SUD TELECOMS", "Prix": 24477},
+              {"Type de débit": "Partagé", "Capacité": 5120, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 78180},
+              {"Type de débit": "Partagé", "Capacité": 5120, "Validité": 30, "Fournisseur": "UNIVERCELL", "Prix": 70000},
+              {"Type de débit": "Partagé", "Capacité": 5120, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 115000},
+              {"Type de débit": "Partagé", "Capacité": 5120, "Validité": 30, "Fournisseur": "ABC CORPORATION", "Prix": 105500},
+              {"Type de débit": "Partagé", "Capacité": 6144, "Validité": 30, "Fournisseur": "SUD TELECOMS", "Prix": 31365},
+              {"Type de débit": "Partagé", "Capacité": 8192, "Validité": 30, "Fournisseur": "SUD TELECOMS", "Prix": 44280},
+              {"Type de débit": "Partagé", "Capacité": 10240, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 55084},
+              {"Type de débit": "Partagé", "Capacité": 10240, "Validité": 30, "Fournisseur": "ABC CORPORATION", "Prix": 180000},
+              {"Type de débit": "Partagé", "Capacité": 10240, "Validité": 30, "Fournisseur": "SUD TELECOMS", "Prix": 61500},
+              {"Type de débit": "Partagé", "Capacité": 20480 , "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 84703},
+              {"Type de débit": "Dédié", "Capacité": 512, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 74624},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 62542 },
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "OTI", "Prix": 50000},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "UNIVERCELL", "Prix": 70000},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 95699},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 45500},
+              {"Type de débit": "Dédié", "Capacité": 2048, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 125085},
+              {"Type de débit": "Dédié", "Capacité": 2048, "Validité": 30, "Fournisseur": "UNIVERCELL", "Prix": 100000},
+              {"Type de débit": "Dédié", "Capacité": 2048, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 137848},
+              {"Type de débit": "Dédié", "Capacité": 2048, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 85000},
+              {"Type de débit": "Dédié", "Capacité": 2048, "Validité": 30, "Fournisseur": "ABC CORPORATION", "Prix": 125000},
+              {"Type de débit": "Dédié", "Capacité": 3072, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 187627},
+              {"Type de débit": "Dédié", "Capacité": 3072, "Validité": 30, "Fournisseur": "UNIVERCELL", "Prix": 150000},
+              {"Type de débit": "Dédié", "Capacité": 3072, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 179997},
+              {"Type de débit": "Dédié", "Capacité": 3072, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 131000},
+              {"Type de débit": "Dédié", "Capacité": 4096, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 250169},
+              {"Type de débit": "Dédié", "Capacité": 4096, "Validité": 30, "Fournisseur": "UNIVERCELL", "Prix": 200000},
+              {"Type de débit": "Dédié", "Capacité": 4096, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 222145},
+              {"Type de débit": "Dédié", "Capacité": 4096, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 173000},
+              {"Type de débit": "Dédié", "Capacité": 4096, "Validité": 30, "Fournisseur": "SUD TELECOMS", "Prix": 155000},
+              {"Type de débit": "Dédié", "Capacité": 5120, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 312712},
+              {"Type de débit": "Dédié", "Capacité": 5120, "Validité": 30, "Fournisseur": "OTI", "Prix": 225000},
+              {"Type de débit": "Dédié", "Capacité": 5120, "Validité": 30, "Fournisseur": "UNIVERCELL", "Prix": 225000},
+              {"Type de débit": "Dédié", "Capacité": 5120, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 264296},
+              {"Type de débit": "Dédié", "Capacité": 5120, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 216000},
+              {"Type de débit": "Dédié", "Capacité": 5120, "Validité": 30, "Fournisseur": "ABC CORPORATION", "Prix": 312000},
+              {"Type de débit": "Dédié", "Capacité": 6144, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 306444 },
+              {"Type de débit": "Dédié", "Capacité": 6144, "Validité": 30, "Fournisseur": "SUD TELECOMS", "Prix": 220000},
+              {"Type de débit": "Dédié", "Capacité": 8192, "Validité": 30, "Fournisseur": "OTI", "Prix": 340000 },
+              {"Type de débit": "Dédié", "Capacité": 8192, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 399861},
+              {"Type de débit": "Dédié", "Capacité": 8192, "Validité": 30, "Fournisseur": "SUD TELECOMS", "Prix": 285000},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 625424},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "OTI", "Prix": 400000},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "UNIVERCELL", "Prix": 400000},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 475040},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "FIRSTNET", "Prix": 423000},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "ABC CORPORATION", "Prix": 625000},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "SUD TELECOMS", "Prix": 350000},
+              {"Type de débit": "Dédié", "Capacité": 12288, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 559338},
+              {"Type de débit": "Dédié", "Capacité": 15360, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 685785},
+              {"Type de débit": "Dédié", "Capacité": 20480, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 896530},
+              {"Type de débit": "Dédié", "Capacité": 30720, "Validité": 30, "Fournisseur": "JENY SAS", "Prix": 1318020},
+              ]
+        }

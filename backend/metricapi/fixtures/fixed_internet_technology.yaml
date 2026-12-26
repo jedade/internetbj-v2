@@ -1,0 +1,95 @@
+-   model: metricapi.Metric
+    fields:
+        name: Technologies Internet Fixe
+        slug: fixed_internet_technology
+        metric_type: list-of-label-number
+        min_frequency: day
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_internet_technology"]
+        frequency: year
+        frequency_value: 2012-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "RTC", "value": 737},
+               {"label": "RNIS & Liaison Louées", "value": 80},
+               {"label": "ADSL", "value": 4578},
+               {"label": "WIMAX", "value": 374},
+               {"label": "CDMA/LTE", "value": 36390},
+               {"label": "BLR", "value": 0},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_internet_technology"]
+        frequency: year
+        frequency_value: 2013-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "RTC", "value": 678},
+               {"label": "RNIS & Liaison Louées", "value": 66},
+               {"label": "ADSL", "value": 4338},
+               {"label": "WIMAX", "value": 362},
+               {"label": "CDMA/LTE", "value": 37390},
+               {"label": "BLR", "value": 0},
+              ]
+        }
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_internet_technology"]
+        frequency: year
+        frequency_value: 2014-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "RTC", "value": 673},
+               {"label": "RNIS & Liaison Louées", "value": 73},
+               {"label": "ADSL", "value": 5228},
+               {"label": "WIMAX", "value": 354},
+               {"label": "CDMA/LTE", "value": 37428},
+               {"label": "BLR", "value": 3101},
+              ]
+        }
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_internet_technology"]
+        frequency: year
+        frequency_value: 2015-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "RTC", "value": 641},
+               {"label": "RNIS & Liaison Louées", "value": 73},
+               {"label": "ADSL", "value": 4838},
+               {"label": "WIMAX", "value": 270},
+               {"label": "CDMA/LTE", "value": 67336},
+               {"label": "BLR", "value": 1433},
+              ]
+        }
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["fixed_internet_technology"]
+        frequency: year
+        frequency_value: 2016-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "RTC", "value": 513},
+               {"label": "RNIS & Liaison Louées", "value": 216},
+               {"label": "ADSL", "value": 4671},
+               {"label": "WIMAX", "value": 0},
+               {"label": "CDMA/LTE", "value": 13820},
+               {"label": "BLR", "value": 3632},
+              ]
+        }
+

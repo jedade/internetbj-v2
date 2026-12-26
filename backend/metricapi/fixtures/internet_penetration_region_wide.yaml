@@ -1,0 +1,8 @@
+-   model: metricapi.Metric
+    fields:
+        name: Pénétration d'Internet au Bénin par Région
+        comment: Cet indicateur montre le taux de pénétration d’Internet dans chaque région du Bénin. Il s’agit de présenter le pourcentage dans les 12 départements du Bénin. 
+        slug: internet_penetration_region_wide
+        metric_type: number
+        min_frequency: day
+        category: 14

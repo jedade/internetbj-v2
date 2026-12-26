@@ -1,0 +1,94 @@
+-   model: metricapi.Metric
+    fields:
+        name: Teledensité (% sur total Utilisation Sur le territoire)
+        slug: teledensity
+        metric_type: percentage
+        min_frequency: day
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["teledensity"]
+        frequency: year
+        frequency_value: 2012-12-20T14:22:57+00:00
+        data: {
+            "value": 57.56
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["teledensity"]
+        frequency: year
+        frequency_value: 2013-12-20T14:22:57+00:00
+        data: {
+            "value": 75.32
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["teledensity"]
+        frequency: year
+        frequency_value: 2014-12-20T14:22:57+00:00
+        data: {
+            "value":86.71
+
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["teledensity"]
+        frequency: year
+        frequency_value: 2015-12-20T14:22:57+00:00
+        data: {
+            "value":86.91
+
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["teledensity"]
+        frequency: year
+        frequency_value: 2016-12-20T14:22:57+00:00
+        data: {
+            "value":80.14
+
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["teledensity"]
+        frequency: year
+        frequency_value: 2017-12-20T14:22:57+00:00
+        data: {
+            "value":76.58
+
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["teledensity"]
+        frequency: year
+        frequency_value: 2018-12-20T14:22:57+00:00
+        data: {
+            "value":83.27
+
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["teledensity"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value":85.5
+
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["teledensity"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value":91.17
+
+        }

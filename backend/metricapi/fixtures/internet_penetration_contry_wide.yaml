@@ -1,0 +1,35 @@
+-   model: metricapi.Metric
+    fields:
+        name: Taux de pénétration nationale d’Internet au Bénin
+        comment: Cet indicateur désigne le pourcentage des foyers, des individus ou consommateurs qui ont accès à Internet au Bénin. Il sera présenté trimestriellement et annuellement.
+        slug: internet_penetration_contry_wide
+        metric_type: list-of-label-number
+        min_frequency: day
+        category: 14
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["internet_penetration_contry_wide"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value": [ {"label": "internet_fixe", "value": 18000},{"label": "internet_mobile", "value": 12000}]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["internet_penetration_contry_wide"]
+        frequency: year
+        frequency_value: 2018-12-20T14:22:57+00:00
+        data: {
+            "value": [{"label": "internet_fixe", "value": 15000},{"label": "internet_mobile", "value": 20000}]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["internet_penetration_contry_wide"]
+        frequency: year
+        frequency_value: 2017-12-20T14:22:57+00:00
+        data: {
+            "value":[{"label": "internet_fixe", "value": 17000},{"label": "internet_mobile", "value": 12000}]
+        }

@@ -1,0 +1,20 @@
+-   model: metricapi.Metric
+    fields:
+        name: Perception de l’Internaute béninois sur l’accessibilité et la disponibilité de l’Internet quelle que soit la position géographique sur le territoire national (couverture réseau)
+        slug: region_wide_internet_affordance
+        metric_type: list-of-label-percentage
+        min_frequency: day
+        category: 14
+    
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["region_wide_internet_affordance"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value": [
+            {"label":  "Pleinement accessible et disponible", "value": 3},
+            {"label":  "Partiellement accessible et disponible", "value": 25},
+            {"label":  "Très peu accessible et disponible", "value": 33},
+            {"label":  "Pas du tout accessible et disponible", "value": 39},]
+        }

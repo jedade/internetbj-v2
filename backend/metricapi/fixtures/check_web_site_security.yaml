@@ -1,0 +1,7 @@
+-   model: metricapi.Metric
+    fields:
+        name: Vérifiez la sécurité de votre Site-web et Domaine
+        slug: check_web_site_security
+        metric_type: number
+        min_frequency: day
+        category: 37

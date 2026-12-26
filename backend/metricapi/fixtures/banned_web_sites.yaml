@@ -1,0 +1,25 @@
+-   model: metricapi.Metric
+    fields:
+        name: Listes des sites Web bloqués ou inaccessibles depuis le Bénin
+        comment: Cet indicateur permet  d’identifier  les sites web qui sont bloqués depuis le Bénin.  
+        slug: banned_web_sites
+        metric_type: object
+        min_frequency: day
+        category: 32
+        structure: {"name": str, "comment": "str", "url": str}
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["banned_web_sites"]
+        frequency: year
+        frequency_value: 2021-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+                {"name": "tamilrockers", "comment": "", "url": "https://tamilrockers.ws"},
+                {"name": "streamable", "comment": "", "url": "https://streamable.com"},
+                {"name": "tamilrockers", "comment": "", "url": "https://streamable.com"},
+                {"name": "adfly", "comment": "", "url": "https://adf.ly"},
+                {"name": "torrentz", "comment": "", "url": "https://torrentz.eu"},
+              ]
+        }

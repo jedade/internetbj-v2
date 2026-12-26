@@ -1,0 +1,17 @@
+-   model: metricapi.Metric
+    fields:
+        name: Coût mensuel d’un abonnement à Internet par  ADSL
+        comment: Cet indicateur permet de connaître le coût de l'accès à 1 Go  à internet par ADSL au Bénin. Les informations peuvent être collectés au niveau des offres de Bénin télécom, Isocèle Bénin et les autres fournisseur à internet avec ADSL.  Il s'agit  de faire la moyenne des coût mensuel de l'ensemble des FAI  pour chaque trimestre.
+        slug: montly_adsl_subscription_cost
+        metric_type: list-of-label-number
+        min_frequency: day
+        category: 10
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["montly_adsl_subscription_cost"]
+        frequency: month
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value": [{"label":  "", "value": 20000}]
+        }

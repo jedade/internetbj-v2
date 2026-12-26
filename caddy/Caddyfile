@@ -1,0 +1,41 @@
+# Seul point d'entrée public. Caddy obtient et renouvelle les certificats HTTPS
+# et redirige HTTP vers HTTPS sans autre réglage.
+{
+	email {$ACME_EMAIL}
+	admin off
+	servers {
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+(commun) {
+	encode zstd gzip
+	# envois : 10 Mo au plus pour le test de débit, classeurs Excel dans l'administration
+	request_body {
+		max_size 25MB
+	}
+	header {
+		# « ? » : valeur posée seulement si l'application ne l'a pas déjà fait
+		?Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		?X-Content-Type-Options nosniff
+		?X-Frame-Options DENY
+		?Referrer-Policy strict-origin-when-cross-origin
+		-Server
+		-X-Powered-By
+	}
+}
+
+{$DOMAIN} {
+	import commun
+	# détails internes (mémoire, version) : réservés à la sonde Docker
+	respond /api/health* 404
+	reverse_proxy frontend:3000
+}
+
+api.{$DOMAIN} {
+	import commun
+	reverse_proxy backend:8000
+}

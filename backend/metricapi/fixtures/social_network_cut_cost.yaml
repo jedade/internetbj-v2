@@ -1,0 +1,22 @@
+-   model: metricapi.Metric
+    fields:
+        name: Coût lié à coupure des réseaux sociaux
+        slug: social_network_cut_cost
+        metric_type: list-of-label-number
+        min_frequency: day
+        category: 33
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["social_network_cut_cost"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value": [
+            {"label": "Internet", "value": 918024320},
+            {"label": "Facebook", "value": 91688536},
+            {"label": "Twitter", "value": 88020992},
+            {"label": "Instagram", "value": 88020992},
+            {"label": "Whatsapp", "value": 88020992},
+            ]
+        }

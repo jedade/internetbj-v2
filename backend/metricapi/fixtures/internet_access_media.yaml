@@ -1,0 +1,35 @@
+-   model: metricapi.Metric
+    fields:
+        name: Les Principaux supports utilisés par les Internautes béninois pour l’accès à Internet
+        slug: internet_access_media
+        metric_type: list-of-label-percentage
+        min_frequency: day
+        category: 4
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["internet_access_media"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value": [
+            {"label":"Smartphone: Téléphone Intelligent", "value": 63 },
+            {"label":"Tablette Intelligente", "value": 1 },
+            {"label":"Ordinateur", "value": 32 },
+            {"label":"Autres", "value": 4 },
+            ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["internet_access_media"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value": [
+            {"label":"Smartphone: Téléphone Intelligent", "value": 63 },
+            {"label":"Tablette Intelligente", "value": 1 },
+            {"label":"Ordinateur", "value": 32 },
+            {"label":"Autres", "value": 4 },
+            ]
+        }

@@ -1,0 +1,23 @@
+-   model: metricapi.Metric
+    fields:
+        name: Coût mensuel d’un abonnement à Internet par Fibre Optique pour le grand public
+        slug: monthly_fo_cost_public
+        metric_type: object
+        min_frequency: month
+        comment: "Capacité en kbps, Validité en jours"
+        structure: {"Type de débit": "str", "Capacité": "int", "Validité": "int", "Fournisseur": "str", "Prix": "float"}
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["monthly_fo_cost_public"]
+        frequency: month
+        frequency_value: 2021-06-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"Type de débit": "Partagé", "Capacité": 10240, "Validité": 30, "Fournisseur": "SBIN", "Prix": 30000},
+              {"Type de débit": "Partagé", "Capacité": 20480, "Validité": 30, "Fournisseur": "SBIN", "Prix": 45000},
+              {"Type de débit": "Partagé", "Capacité": 20480, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 35000},
+              ]
+        }

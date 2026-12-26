@@ -1,0 +1,21 @@
+-   model: metricapi.Metric
+    fields:
+        name: Liste des réseaux sociaux et nombre d’utilisateurs
+        comment: Cet indicateur présente le nombre  d'utilisateurs des réseaux sociaux au Bénin. Il s’agit de mettre en évidence ces statistiques et de suivre l’évolution au fil du temps de chacune des plateformes ( Facebook, Instagram, Twitter, Snapchat, WhatsApp, TikTok, LinkedIn).
+        slug: social_network_user_count
+        metric_type: list-of-label-number
+        min_frequency: day
+        category: 8
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["social_network_user_count"]
+        frequency: year
+        frequency_value: 2021-12-20T14:22:57+00:00
+        data: {
+            "value": [
+            {"label": "twitter", "value": "20000"},
+            {"label": "facebook", "value": "20000"},
+            {"label": "whatsapp", "value": "20000"},
+            ]
+        }

@@ -1,0 +1,64 @@
+-   model: metricapi.Metric
+    fields:
+        name: Coût des tarifs de l'internet mobile au Bénin
+        slug: internet_mobile_cost
+        metric_type: object
+        comment: "Période de validité est en jour et le volume est en Mega-Octet"
+        min_frequency: days
+        structure: {"Type de forfait": "str", "Price": "float", "Opérateur GSM": "str",  "Volume": "int" , "Période de Validité": "int"}
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["internet_mobile_cost"]
+        frequency: month
+        frequency_value: 2021-06-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"Type de forfait": "Forfait Volume", "Price": 100, "Opérateur GSM": "MTN",  "Volume": 40, "Période de Validité": 1},
+              {"Type de forfait": "Forfait Volume", "Price": 150, "Opérateur GSM": "MTN",  "Volume": 100, "Période de Validité": 1},
+              {"Type de forfait": "Forfait Volume", "Price": 200, "Opérateur GSM": "MTN",  "Volume": 150, "Période de Validité": 1},
+              {"Type de forfait": "Forfait Volume", "Price": 250, "Opérateur GSM": "MTN",  "Volume": 200, "Période de Validité": 1},
+              {"Type de forfait": "Forfait Volume", "Price": 300, "Opérateur GSM": "MTN",  "Volume": 250, "Période de Validité": 1},
+              {"Type de forfait": "Forfait Volume", "Price": 500, "Opérateur GSM": "MTN",  "Volume": 400, "Période de Validité": 2},
+              {"Type de forfait": "Forfait Volume", "Price": 500, "Opérateur GSM": "MTN",  "Volume": 200, "Période de Validité": 6},
+              {"Type de forfait": "Forfait Volume", "Price": 1000, "Opérateur GSM": "MTN",  "Volume": 500, "Période de Validité": 7},
+              {"Type de forfait": "Forfait Volume", "Price": 2000, "Opérateur GSM": "MTN",  "Volume": 1536, "Période de Validité": 7},
+              {"Type de forfait": "Forfait Volume", "Price": 1000, "Opérateur GSM": "MTN",  "Volume": 500, "Période de Validité": 15},
+              {"Type de forfait": "Forfait Volume", "Price": 2000, "Opérateur GSM": "MTN",  "Volume": 1536, "Période de Validité": 15},
+              {"Type de forfait": "Forfait Volume", "Price": 2500, "Opérateur GSM": "MTN",  "Volume": 1530, "Période de Validité": 30},
+              {"Type de forfait": "Forfait Volume", "Price": 4000, "Opérateur GSM": "MTN",  "Volume": 3072, "Période de Validité": 30},
+              {"Type de forfait": "Forfait Volume", "Price": 6000, "Opérateur GSM": "MTN",  "Volume": 5000, "Période de Validité": 30},
+              {"Type de forfait": "Forfait Volume", "Price": 14500, "Opérateur GSM": "MTN",  "Volume": 11800, "Période de Validité": 30},
+              {"Type de forfait": "Forfait illimité", "Price": 20000, "Opérateur GSM": "MTN",  "Volume": 35840, "Période de Validité": 30},
+              {"Type de forfait": "Forfait illimité", "Price": 25000, "Opérateur GSM": "MTN",  "Volume": 76800, "Période de Validité": 30},
+              {"Type de forfait": "Forfait illimité", "Price": 30000, "Opérateur GSM": "MTN", "Période de Validité": 30},
+              {"Type de forfait": "Forfait illimité", "Price": 50000, "Opérateur GSM": "MTN", "Période de Validité": 30},
+              {"Type de forfait": "Forfait illimité", "Price": 75000, "Opérateur GSM": "MTN", "Période de Validité": 30},
+              #----------------------------------------------------------------------------------------------------------------------------
+              {"Type de forfait": "Forfait Volume", "Price": 100, "Opérateur GSM": "MOOV",  "Volume": 40, "Période de Validité": 1},
+              {"Type de forfait": "Forfait Volume", "Price": 150, "Opérateur GSM": "MOOV",  "Volume": 100, "Période de Validité": 1},
+              {"Type de forfait": "Forfait Volume", "Price": 200, "Opérateur GSM": "MOOV",  "Volume": 150, "Période de Validité": 1},
+              {"Type de forfait": "Forfait Volume", "Price": 250, "Opérateur GSM": "MOOV",  "Volume": 200, "Période de Validité": 1},
+              {"Type de forfait": "Forfait Volume", "Price": 300, "Opérateur GSM": "MOOV",  "Volume": 250, "Période de Validité": 1},
+              {"Type de forfait": "Forfait Volume", "Price": 500, "Opérateur GSM": "MOOV",  "Volume": 400, "Période de Validité": 2},
+              {"Type de forfait": "Forfait Volume", "Price": 750, "Opérateur GSM": "MOOV",  "Volume": 625, "Période de Validité": 2},
+              {"Type de forfait": "Forfait Volume", "Price": 500, "Opérateur GSM": "MOOV",  "Volume": 200, "Période de Validité": 6},
+              {"Type de forfait": "Forfait Volume", "Price": 1000, "Opérateur GSM": "MOOV",  "Volume": 500, "Période de Validité": 7},
+              {"Type de forfait": "Forfait Volume", "Price": 2000, "Opérateur GSM": "MOOV",  "Volume": 1500, "Période de Validité": 7},
+              {"Type de forfait": "Forfait Volume", "Price": 1000, "Opérateur GSM": "MOOV",  "Volume": 500, "Période de Validité": 15},
+              {"Type de forfait": "Forfait Volume", "Price": 2000, "Opérateur GSM": "MOOV",  "Volume": 1000, "Période de Validité": 30},
+              {"Type de forfait": "Forfait Volume", "Price": 2500, "Opérateur GSM": "MOOV",  "Volume": 1500, "Période de Validité": 30},
+              {"Type de forfait": "Forfait Volume", "Price": 4000, "Opérateur GSM": "MOOV",  "Volume": 3072, "Période de Validité": 30},
+              {"Type de forfait": "Forfait Volume", "Price": 5000, "Opérateur GSM": "MOOV",  "Volume": 4000, "Période de Validité": 30},
+              {"Type de forfait": "Forfait Volume", "Price": 6000, "Opérateur GSM": "MOOV",  "Volume": 5000, "Période de Validité": 30},
+              {"Type de forfait": "Forfait Volume", "Price": 9000, "Opérateur GSM": "MOOV",  "Volume": 6000, "Période de Validité": 30},
+              {"Type de forfait": "Forfait illimité", "Price": 15000, "Opérateur GSM": "MOOV",  "Volume": 15000, "Période de Validité": 30},
+              {"Type de forfait": "Forfait illimité", "Price": 20000, "Opérateur GSM": "MOOV",  "Volume": 35000, "Période de Validité": 30},
+              {"Type de forfait": "Forfait illimité", "Price": 25000, "Opérateur GSM": "MOOV",  "Volume": 75000, "Période de Validité": 30},
+              {"Type de forfait": "Forfait illimité", "Price": 30000, "Opérateur GSM": "MOOV",  "Volume": 100000, "Période de Validité": 30},
+              {"Type de forfait": "Forfait illimité", "Price": 50000, "Opérateur GSM": "MOOV",  "Volume": 150000, "Période de Validité": 30},
+              {"Type de forfait": "Forfait illimité", "Price": 75000, "Opérateur GSM": "MOOV",  "Volume": 250000, "Période de Validité": 30},
+              ]
+        }

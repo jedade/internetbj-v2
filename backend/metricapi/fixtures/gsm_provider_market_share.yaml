@@ -1,0 +1,143 @@
+-   model: metricapi.Metric
+    fields:
+        name: Liste des opérateurs de téléphonie mobile et part du marché
+        slug: gsm_provider_market_share
+        metric_type: list-of-label-number
+        min_frequency: day
+        category: 35
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["gsm_provider_market_share"]
+        frequency: year
+        frequency_value: 2012-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 2336528},
+               {"label": "MOOV", "value": 2022866},
+               {"label": "Glo", "value": 678874},
+               {"label": "Libercom", "value": 59120},
+               {"label": "BB Com", "value": 293332}
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["gsm_provider_market_share"]
+        frequency: year
+        frequency_value: 2013-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 3323638},
+               {"label": "MOOV", "value": 2448826},
+               {"label": "Glo", "value": 1171474},
+               {"label": "Libercom", "value": 60079},
+               {"label": "BB Com", "value": 516156}
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["gsm_provider_market_share"]
+        frequency: year
+        frequency_value: 2014-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 3825743},
+               {"label": "MOOV", "value": 2866013},
+               {"label": "Glo", "value": 1596053},
+               {"label": "Libercom", "value": 67945},
+               {"label": "BB Com", "value": 301678}
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["gsm_provider_market_share"]
+        frequency: year
+        frequency_value: 2015-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 4327411},
+               {"label": "MOOV", "value": 3265691},
+               {"label": "Glo", "value": 1668367},
+               {"label": "Libercom", "value": 56486},
+               {"label": "BB Com", "value": 0}
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["gsm_provider_market_share"]
+        frequency: year
+        frequency_value: 2016-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 4052783},
+               {"label": "MOOV", "value": 3734309},
+               {"label": "Glo", "value": 1038383},
+               {"label": "Libercom", "value": 67015},
+               {"label": "BB Com", "value": 0}
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["gsm_provider_market_share"]
+        frequency: year
+        frequency_value: 2017-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 4274727},
+               {"label": "MOOV", "value": 3959554},
+               {"label": "Glo", "value": 475776},
+               {"label": "Libercom", "value": 62987},
+               {"label": "BB Com", "value": 0}
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["gsm_provider_market_share"]
+        frequency: year
+        frequency_value: 2018-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 5355420},
+               {"label": "MOOV", "value": 4106452},
+               {"label": "Glo", "value": 0},
+               {"label": "Libercom", "value": 0},
+               {"label": "BB Com", "value": 0}
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["gsm_provider_market_share"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 6903348},
+               {"label": "MOOV", "value": 3446499},
+               {"label": "Glo", "value": 0},
+               {"label": "Libercom", "value": 0},
+               {"label": "BB Com", "value": 0}
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["gsm_provider_market_share"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 751787324},
+               {"label": "MOOV", "value": 362301775},
+               {"label": "Glo", "value": 0},
+               {"label": "Libercom", "value": 0},
+               {"label": "BB Com", "value": 0}
+              ]
+        }

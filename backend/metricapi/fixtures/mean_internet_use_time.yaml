@@ -1,0 +1,8 @@
+-   model: metricapi.Metric
+    fields:
+        name: Temps moyen d’utilisation de l’Internet quotidiennement au Bénin
+        comment: Cet Indicateur permet de présenter le temps moyen passé quotidiennement par les béninois sur Internet. Il s’agit de voir les personnes de quelle tranche d’âge passe plus de temps sur Internet, combien d’heures passent-ils sur Internet.
+        slug: mean_internet_use_time
+        metric_type: number
+        min_frequency: day
+        category: 3

@@ -1,0 +1,17 @@
+-   model: metricapi.Metric
+    fields:
+        name: Coût de la licence pour les opérateurs de service GSM
+        comment: Cet indicateur permettra de présenter le coût pour obtenir une licence afin de fournir les services d’un opérateur GSM au  Bénin.
+        slug: gsm_provider_licence_cost
+        metric_type: list-of-label-number
+        min_frequency: day
+        category: 12
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: [gsm_provider_licence_cost]
+        frequency: year
+        frequency_value: 2018-12-20T14:22:57+00:00
+        data: {
+            "value": [{"label": "", "value": 1000}]
+        }

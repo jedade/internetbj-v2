@@ -1,0 +1,15 @@
+-   model: metricapi.Metric
+    fields:
+        name: Stat des IPV4 blacklister
+        slug: ipv4_blacklist_stat
+        metric_type: object
+        structure: {"count": int}
+        category: 30
+
+-   model: metricapi.Metric
+    fields:
+        name: Liste des IPV4 blacklister
+        slug: ipv4_blacklist
+        metric_type: list-of-label
+        min_frequency: month
+        category: 30

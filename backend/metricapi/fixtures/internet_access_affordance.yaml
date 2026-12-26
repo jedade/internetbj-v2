@@ -1,0 +1,22 @@
+-   model: metricapi.Metric
+    fields:
+        name: Perception des internautes Béninois sur l’abordabilité du coût d’accès à Internet
+        slug: internet_access_affordance
+        metric_type: list-of-label-percentage
+        min_frequency: day
+        category: 10
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["internet_access_affordance"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value": [
+            {"label": "Un peu cher", "value": 46},
+            {"label": "Trop cher", "value": 40},
+            {"label": "Prix juste", "value": 4},
+            {"label": "Plus ou moins abordable", "value": 9},
+            {"label": "Très abordable", "value": 1},
+            ]
+        }

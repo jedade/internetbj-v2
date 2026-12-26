@@ -1,0 +1,36 @@
+-   model: metricapi.Metric
+    fields:
+        name: Parc Internet fixe par débit
+        slug: subscriber_share_by_speed
+        metric_type: list-of-label-percentage
+        min_frequency: day
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["subscriber_share_by_speed"]
+        frequency: year
+        frequency_value: 2018-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "<256 Kbps", "value": 0.2},
+               {"label": "256 Kbps – 2 Mbps", "value": 57.2},
+               {"label": "2 Mbps – 10 Mbps", "value": 19.1},
+               {"label": "'>10 Mbps", "value": 23.5},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["subscriber_share_by_speed"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "<256 Kbps", "value": 1},
+              {"label": "256 Kbps – 2 Mbps", "value": 44},
+              {"label": "2 Mbps – 10 Mbps", "value": 25},
+              {"label": "'>10 Mbps", "value": 30},
+              ]
+        }

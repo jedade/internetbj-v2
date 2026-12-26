@@ -1,0 +1,32 @@
+{% load i18n %}
+
+{% block subject %}
+{% blocktrans %}Activation de compte {{ site_name }}{% endblocktrans %}
+{% endblock subject %}
+
+{% block text_body %}
+Bonjour {{ first_name }},
+
+Votre adresse email a bien été confirmée.
+Vous pouvez commencer par utiliser les services de {{ site_name }}
+Merci d'utiliser notre site !
+
+Cordialement,
+L'équipe de {{ site_title }}.
+{% endblock text_body %}
+
+{% block html_body %}
+Bonjour {{ first_name }},
+<br><br>
+Votre adresse email a bien été confirmée.
+<br><br>
+Vous pouvez commencer par utiliser les services de {{ site_name }}
+<br><br>
+Merci d'utiliser notre site !
+<br><br>
+
+Cordialement,
+<br><br>
+L'équipe de {{ site_title }}.
+
+{% endblock html_body %}

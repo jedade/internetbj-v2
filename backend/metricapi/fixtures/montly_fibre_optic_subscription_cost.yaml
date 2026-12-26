@@ -1,0 +1,17 @@
+-   model: metricapi.Metric
+    fields:
+        name: Coût mensuel d’un abonnement à Internet par  Fibre Optique
+        comment: Cet indicateur permet de connaître le coût mensuel de l'abonnement à internet par fibre Optique au Bénin. Les informations peuvent être collectés au niveau des offres de Bénin télécom, Isocèle Bénin et les autres fournisseur à internet. Il s'agit  de faire la moyenne des coût mensuel de l'ensemble des FAI  pour chaque trimestre.
+        slug: montly_fibre_optic_subscription_cost
+        metric_type: list-of-label-number
+        min_frequency: day
+        category: 10
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["montly_fibre_optic_subscription_cost"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value": [{"label": "", "value": 31000}]
+        }

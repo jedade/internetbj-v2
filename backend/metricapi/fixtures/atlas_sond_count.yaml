@@ -1,0 +1,18 @@
+-   model: metricapi.Metric
+    fields:
+        name: Nombre de Sondes Atlas connectées au Bénin
+        comment: Cet indicateur permet de suivre les sondes atlas au Bénin,. Il s’agit de voir lesquelles sont Connectés, Déconnectées, Jamais connectées, Cachés, détériorés.
+        slug: sonde_atlas_stat
+        metric_type: object
+        min_frequency: day
+        category: 27
+        structure: {"total": "int", "abandonned": "int", "connected": "int", "disconnected": "int", "never_connected": "int"}
+
+-   model: metricapi.Metric
+    fields:
+        name: Sondes Atlas connectés au Bénin
+        slug: sonde_atlas
+        metric_type: object
+        min_frequency: day
+        category: 27
+        structure: {}

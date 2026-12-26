@@ -1,0 +1,106 @@
+{% extends 'admin/base.html' %}
+{% load i18n unfold %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-8">
+
+    {# ---------- Chiffres clés ---------- #}
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-5">
+        {% for k in kpis %}
+            {% component "unfold/components/card.html" with href=k.href icon=k.icon %}
+                {% component "unfold/components/text.html" %}{{ k.title }}{% endcomponent %}
+                {% component "unfold/components/title.html" %}{{ k.value }}{% endcomponent %}
+                <p class="text-xs text-font-subtle-light dark:text-font-subtle-dark mt-1">{{ k.footer }}</p>
+            {% endcomponent %}
+        {% endfor %}
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        {# ---------- Santé ---------- #}
+        {% component "unfold/components/card.html" with title="Santé du système" title_icon="health_and_safety" %}
+            <ul class="flex flex-col gap-3">
+                {% for c in health %}
+                    <li class="flex items-center gap-3">
+                        <span class="material-symbols-outlined {% if c.ok %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+                            {% if c.ok %}check_circle{% else %}error{% endif %}
+                        </span>
+                        <div class="flex flex-col">
+                            <span class="font-semibold text-important">{{ c.name }}</span>
+                            <span class="text-xs text-font-subtle-light dark:text-font-subtle-dark">{{ c.detail }}</span>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+            <div class="flex flex-wrap gap-2 mt-6">
+                {% component "unfold/components/button.html" with href=links.health variant="secondary" %}Rapport complet /api/health/{% endcomponent %}
+                {% component "unfold/components/button.html" with href=links.api_docs variant="secondary" %}Documentation de l'API{% endcomponent %}
+            </div>
+        {% endcomponent %}
+
+        {# ---------- Synchronisations ---------- #}
+        <div class="xl:col-span-2">
+            {% component "unfold/components/card.html" with title="Synchronisations automatiques" title_icon="sync" description="Dernier passage de chaque source de données" %}
+                {% component "unfold/components/table.html" with table=sync_table card_included=1 striped=1 %}{% endcomponent %}
+            {% endcomponent %}
+        </div>
+    </div>
+
+    {# ---------- Tâches planifiées ---------- #}
+    {% component "unfold/components/card.html" with title="Tâches planifiées (cron)" title_icon="schedule" description="Calendrier Celery beat : activer, désactiver ou lancer une tâche depuis la liste" %}
+        {% component "unfold/components/table.html" with table=task_table card_included=1 striped=1 %}{% endcomponent %}
+        <div class="mt-6">
+            {% component "unfold/components/button.html" with href=links.periodic variant="primary" %}Gérer les tâches planifiées{% endcomponent %}
+        </div>
+    {% endcomponent %}
+
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        {# ---------- Mesures ---------- #}
+        {% component "unfold/components/card.html" with title="Mesures des visiteurs, 30 derniers jours" title_icon="speed" %}
+            {% component "unfold/components/tracker.html" with data=tracker size="md" %}{% endcomponent %}
+            <div class="grid grid-cols-3 gap-4 mt-6">
+                <div>{% component "unfold/components/text.html" %}Total{% endcomponent %}{% component "unfold/components/title.html" %}{{ measures_total_30 }}{% endcomponent %}</div>
+                <div>{% component "unfold/components/text.html" %}Placées sur une commune{% endcomponent %}{% component "unfold/components/title.html" %}{{ measures_located }}{% endcomponent %}</div>
+                <div>{% component "unfold/components/text.html" %}Position précise (GPS){% endcomponent %}{% component "unfold/components/title.html" %}{{ measures_gps }}{% endcomponent %}</div>
+            </div>
+            {% if measures_by_kind %}
+                <ul class="flex flex-wrap gap-2 mt-6">
+                    {% for k in measures_by_kind %}
+                        <li>{% component "unfold/helpers/label.html" with variant="primary" text=k.kind %}{% endcomponent %} <span class="text-sm">{{ k.n }}</span></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endcomponent %}
+
+        {# ---------- Indicateurs à mettre à jour + imports ---------- #}
+        {% component "unfold/components/card.html" with title="Indicateurs à mettre à jour" title_icon="update" description="Dernière valeur plus ancienne que la fréquence attendue" %}
+            {% if stale_metrics %}
+                <ul class="flex flex-col gap-2">
+                    {% for m in stale_metrics %}
+                        <li class="flex justify-between gap-4">
+                            <a class="text-primary-600 hover:underline" href="{% url 'admin:metricapi_metric_change' m.pk %}">{{ m.name }}</a>
+                            <span class="text-xs text-font-subtle-light dark:text-font-subtle-dark whitespace-nowrap">{{ m.last|date:"M Y" }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Tous les indicateurs sont à jour.</p>
+            {% endif %}
+            {% if links.import %}
+                <div class="mt-6">
+                    {% component "unfold/components/button.html" with href=links.import variant="primary" %}Importer des valeurs (Excel ou CSV){% endcomponent %}
+                </div>
+            {% endif %}
+        {% endcomponent %}
+    </div>
+
+    {% component "unfold/components/card.html" with title="Derniers imports" title_icon="upload_file" %}
+        {% component "unfold/components/table.html" with table=import_table card_included=1 striped=1 %}{% endcomponent %}
+    {% endcomponent %}
+</div>
+{% endblock %}

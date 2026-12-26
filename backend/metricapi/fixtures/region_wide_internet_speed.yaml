@@ -1,0 +1,96 @@
+-   model: metricapi.Metric
+    fields:
+        name: Débit moyen de la connexion par région
+        slug: region_wide_internet_speed
+        metric_type: object
+        min_frequency: day
+        category: 16
+        structure: {"region": "str", "median_download": "float", "median_upload": "float", "download": "float", "upload": "float"}
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["region_wide_internet_speed"]
+        frequency: year
+        frequency_value: 2021-01-22T00:00:00+00:00
+        data: {
+            "value":
+              [
+              {
+                  "region": "BJ-AK",
+                  "median_download": 2.3581645,
+                  "median_upload": 6.6646185,
+                  "download": 23,
+                  "upload": 26,
+              },
+              {
+                  "region": "BJ-AL",
+                  "median_download": 1.5463035,
+                  "median_upload": 7.0905123,
+                  "download": 7,
+                  "upload": 7,
+              },
+              {
+                  "region": "BJ-AQ",
+                  "median_download": 0.30925235,
+                  "median_upload": 0.59161144,
+                  "download": 37,
+                  "upload": 44,
+              },
+              {
+                  "region": "BJ-BO",
+                  "median_download": 0.9462629,
+                  "median_upload": 0.8644951,
+                  "download": 6,
+                  "upload": 7,
+              },
+              {
+                  "region": "BJ-CO",
+                  "median_download": 0.5397674,
+                  "median_upload": 0.8492867,
+                  "download": 7,
+                  "upload": 7,
+              },
+              {
+                  "region": "BJ-DO",
+                  "median_download": 0.026079161,
+                  "median_upload": 0.16859528,
+                  "download": 1,
+                  "upload": 1,
+              },
+              {
+                  "region": "BJ-KO",
+                  "median_download": 0.06264673,
+                  "median_upload": 0.3452183,
+                  "download": 1,
+                  "upload": 1,
+              },
+              {
+                  "region": "BJ-LI",
+                  "median_download": 0.54524416,
+                  "median_upload": 0.54291326,
+                  "download": 2415,
+                  "upload": 3010,
+              },
+              {
+                  "region": "BJ-MO",
+                  "median_download": 0.3764306,
+                  "median_upload": 2.3328192,
+                  "download": 13,
+                  "upload": 13,
+              },
+              {
+                  "region": "BJ-OU",
+                  "median_download": 0.28590882,
+                  "median_upload": 0.582664,
+                  "download": 27,
+                  "upload": 27,
+              },
+              {
+                  "region": "BJ-ZO",
+                  "median_download": 1.3860513,
+                  "median_upload": 0.7008202,
+                  "download": 5,
+                  "upload": 5,
+              }
+              ]
+        }

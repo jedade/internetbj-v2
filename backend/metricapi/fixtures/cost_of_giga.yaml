@@ -1,0 +1,19 @@
+-   model: metricapi.Metric
+    fields:
+        name: Coût d'un Go d'internet mobile
+        comment: Le coût de l'accès à internet mobile est un indicateur qui permet de mesurer à une date T le coût de l'accès à un Mo de connexion à partir de la connexion internet sur mobile. Il s’agit de la moyenne du prix au Mo de la connexion internet des réseaux GSM Moov et MTN ainsi que celui de Bénin Télécom SA qui offre à ses clients des SIM pour l'accès à internet via mobile.
+        slug: cost_of_giga
+        metric_type: list-of-label-number
+        min_frequency: day
+        category: 10
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["cost_of_giga"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value": [
+            {"label": "MOOV", "value": 2000}, {"label": "MTN", "value": 2000}
+            ]
+        }

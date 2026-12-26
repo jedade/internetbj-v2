@@ -1,0 +1,112 @@
+-   model: metricapi.Metric
+    fields:
+        name: Évolutivité du nombre de noms domaines .BJ actifs
+        comment: Ce indicateur permet de suivre l’évolution du .bj. Il s’agit de mettre en évidence le nombre de noms de domaines .bj enregistrés chaque mois.
+        slug: active_bj_domaine_name_growth
+        metric_type: list-of-label-number
+        min_frequency: day
+        category: 24
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["active_bj_domaine_name_growth"]
+        frequency: year
+        frequency_value: 2010-12-20T14:22:57+00:00
+        data: {
+            "value": [
+            {"label": "Total", "value": 330},
+            {"label": "Actifs", "value": 0},
+            {"label": "Expiré", "value": 0},
+            ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["active_bj_domaine_name_growth"]
+        frequency: year
+        frequency_value: 2011-12-20T14:22:57+00:00
+        data: {
+            "value": [
+            {"label": "Total", "value": 370},
+            {"label": "Actifs", "value": 0},
+            {"label": "Expiré", "value": 0},
+            ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["active_bj_domaine_name_growth"]
+        frequency: year
+        frequency_value: 2012-12-20T14:22:57+00:00
+        data: {
+            "value": [
+            {"label": "Total", "value": 400},
+            {"label": "Actifs", "value": 0},
+            {"label": "Expiré", "value": 0},
+            ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["active_bj_domaine_name_growth"]
+        frequency: year
+        frequency_value: 2013-12-20T14:22:57+00:00
+        data: {
+            "value":[
+            {"label": "Total", "value": 480},
+            {"label": "Actifs", "value": 0},
+            {"label": "Expiré", "value": 0},
+            ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["active_bj_domaine_name_growth"]
+        frequency: year
+        frequency_value: 2014-12-20T14:22:57+00:00
+        data: {
+            "value": [
+            {"label": "Total", "value": 598},
+            {"label": "Actifs", "value": 0},
+            {"label": "Expiré", "value": 0},
+            ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["active_bj_domaine_name_growth"]
+        frequency: year
+        frequency_value: 2015-12-20T14:22:57+00:00
+        data: {
+            "value":[
+            {"label": "Total", "value": 655},
+            {"label": "Actifs", "value": 0},
+            {"label": "Expiré", "value": 0},
+            ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["active_bj_domaine_name_growth"]
+        frequency: year
+        frequency_value: 2016-12-20T14:22:57+00:00
+        data: {
+            "value":[
+            {"label": "Total", "value": 820},
+            {"label": "Actifs", "value": 0},
+            {"label": "Expiré", "value": 0},
+            ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["active_bj_domaine_name_growth"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value": [
+            {"label": "Total", "value": 1626},
+            {"label": "Actifs", "value": 0},
+            {"label": "Expiré", "value": 0},
+            ]
+        }

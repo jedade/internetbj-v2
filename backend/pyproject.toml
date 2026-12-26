@@ -1,0 +1,58 @@
+[tool.poetry]
+name = "conf"
+version = "0.1.0"
+description = ""
+authors = ["Aurel <megnigbetoa@gmail.com>"]
+
+[tool.poetry.dependencies]
+# Python 3.13 : exigé par django-unfold (Django 6 demande 3.12+). Django reste en 6.0.x tant que
+# django-celery-beat ne prend pas en charge 6.1.
+python = ">=3.13,<3.14"
+Django = ">=6.0.11,<6.1"
+djangorestframework = "^3.18.3"
+Markdown = "^3.11.4"
+django-filter = "^26.2"
+celery = "^5.7.0"
+psycopg2 = "^2.9.13"
+django-extensions = "^4.1"
+drf-api-tracking = "^1.8.4"
+django-json-widget = "^2.2.0"
+drf-spectacular = "^0.30.0"
+django-cors-headers = "^4.9.0"
+djoser = "^2.3.5"
+djangorestframework-simplejwt = "^5.5.1"
+redis = "^8.2.0"
+django-redis = "^7.0.0"
+django-celery-beat = "^2.9.0"
+pandas = "^3.1.2"
+ipwhois = "^1.3.0"
+pydnsbl = "^1.1.7"
+requests = "^2.34.2"
+python-masscan = "^1.0.0"
+PyJWT = "^2.15.1"
+gunicorn = "^27.0.1"
+whitenoise = {extras = ["brotli"], version = "^6.12.0"}
+psutil = "^7.2.2"
+sentry-sdk = "^3.0.2"
+django-health-check = {extras = ["celery", "redis", "psutil"], version = "^4.8.0"}
+pyyaml = "^6.0.4"
+httpx = "^0.29.0"
+python-ulid-django = "^2.0.0"
+django-import-export = {version = "^4.4.6", extras = ["xlsx"]}
+django-simple-history = "^3.13.0"
+# remplace pyppeteer (abandonné, bloquait urllib3 sur une version vulnérable)
+playwright = "^1.65.3"
+# thème de l'administration (tableau de bord, tâches planifiées, import/export)
+django-unfold = "^0.112.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.2.0"
+pytest-django = "^4.14.0"
+black = "^26.12.0"
+flake8 = "^7.5.0"
+coverage = "^7.18.0"
+factory-boy = "^3.3.3"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"

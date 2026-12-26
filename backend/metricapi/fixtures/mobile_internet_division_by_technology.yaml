@@ -1,0 +1,18 @@
+-   model: metricapi.Metric
+    fields:
+        name: Répartition du parc d’abonnés Internet mobile par technologie
+        comment: Cet indicateur présente le nombre d’abonnés internet mobile par technologie. Il s’agit des technologies suivantes (2G,3G,4G,LTE).
+        slug: mobile_internet_division_by_technology
+        metric_type: object
+        min_frequency: day
+        category: 18
+        structure: {"technology": "str","provider": "str", "subscriber_count": "int",  }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_internet_division_by_technology"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value": [{"technology": "TECHNO","provider": "str", "subscriber_count": 20,  }]
+        }

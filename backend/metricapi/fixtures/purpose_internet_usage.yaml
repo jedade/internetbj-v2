@@ -1,0 +1,22 @@
+-   model: metricapi.Metric
+    fields:
+        name: Type d’usage principal de l’accès à Internet de l’Internaute au Bénin
+        slug: purpose_internet_usage
+        metric_type: list-of-label-percentage
+        min_frequency: day
+        category: 4
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["purpose_internet_usage"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "Usage Professionnel", "value": 75},
+              {"label": "Social( Communication entres amis/Famille)", "value": 16},
+              {"label": "Divertissement", "value": 3},
+              {"label": "Autres", "value": 6},
+              ]
+        }

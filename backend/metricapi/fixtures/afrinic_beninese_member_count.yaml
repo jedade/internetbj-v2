@@ -1,0 +1,8 @@
+-   model: metricapi.Metric
+    fields:
+        name: Nombre d'organisation Béninoise membre d'AFRINIC
+        comment: Cet indicateur présente le nombre total des organisations ou entreprises membre d’Afrinic. 
+        slug: afrinic_beninese_member_count
+        metric_type: number
+        min_frequency: day
+        category: 26

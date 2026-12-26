@@ -1,0 +1,210 @@
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Débit moyen de la connexion à internet fixe au Bénin
+        comment: Cet indicateur  désigne la vitesse vitesse de  connexion à l’internet fixe au Bénin. 
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 16
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Débit moyen de la connexion à internet mobile
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 16
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Répartition du parc Internet mobile par débit
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 18
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: "Répartition des internautes par types d'accès:  Internet mobile et Internet Fixe"
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 19
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Évolution des abonnements sur le réseau des FAI
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 19
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Qualité du service data 3G (downlink)
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 21
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Qualité du service data 3G (uplink)
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 21
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Qualité du service data 4G (downlink)
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 22
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Qualité du service data 4G (uplink)
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 22
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Nombre de NS de l'extension nationale .BJ
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 24
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Résilience régionale du ccTLD .BJ
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 24
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Disponibilité des NS du .BJ en IPV6
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 24
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Signature du .BJ en DNSSEC
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 24
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Couverture, Pénétration et déploiement de l’IPv6 au Bénin
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 27
+
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Trafic en temps du point d’échange + Date et heure
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 28
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Les services exposés dans du cyberespace béninois
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 30
+
+
+
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Coût Global lié à la coupure de l’Internet pendant 24H
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 33
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Testez la qualité de votre connection internet
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 37
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Vérifiez la sécurité de votre serveur de messagerie
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 37
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Vérification de la compatibilité avec l’acceptation universelle de votre messagerie
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 37
+
+
+-   model: metricapi.Metric
+    pk: None
+    fields:
+        name: Testez l’accessibilité de votre site en .BJ depuis n’importe quel endroit de la planète
+        slug: support_acces_internet
+        metric_type: number
+        min_frequency: day
+        category: 37
+

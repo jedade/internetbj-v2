@@ -1,0 +1,8 @@
+-   model: metricapi.Metric
+    fields:
+        name: Coût de la coupure d'internet
+        comment: Cet indicateur permet de présenter l’évaluation du coût d’une coupure internet au Bénin.   
+        slug: internet_cut_cost
+        metric_type: number
+        min_frequency: month
+        category: 10

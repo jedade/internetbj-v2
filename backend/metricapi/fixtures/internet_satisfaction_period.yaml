@@ -1,0 +1,25 @@
+-   model: metricapi.Metric
+    fields:
+        name: Créneaux de satisfaction de l’accès à Internet des internautes Béninois
+        slug: internet_satisfaction_period
+        metric_type: list-of-label-number
+        min_frequency: day
+        category: 3
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["internet_satisfaction_period"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value": [
+                {"label": "00h à 03h00", "value": 31},
+                {"label": "03h à 06h00", "value": 27},
+                {"label": "06h à 09h00", "value": 3},
+                {"label": "09h à 12h00", "value": 2},
+                {"label": "15h à 18h00", "value": 3},
+                {"label": "18h à 21h00", "value": 3},
+                {"label": "21h à 00h00", "value": 10},
+                {"label": "Toute la journée", "value": 20},
+            ]
+        }

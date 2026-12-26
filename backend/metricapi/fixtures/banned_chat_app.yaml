@@ -1,0 +1,25 @@
+-   model: metricapi.Metric
+    fields:
+        name: Liste des applications de messagerie instantanée bloquées depuis le Bénin
+        comment: Cet indicateur permet  d’identifier  les applications de messagerie instantanée qui sont bloqués depuis le Bénin.  
+        slug: banned_chat_app
+        metric_type: object
+        min_frequency: day
+        category: 32
+        structure: {"name": str, "comment": "str", "url": str}
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["banned_chat_app"]
+        frequency: year
+        frequency_value: 2021-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"name": "Tamilrockers", "comment": "", "url": "https://tamilrockers.ws"},
+              {"name": "Streamable", "comment": "", "url": "https://streamable.com"},
+              {"name": "Tamilrockers", "comment": "", "url": "https://streamable.com"},
+              {"name": "Adfly", "comment": "", "url": "https://adf.ly"},
+              {"name": "Torrentz", "comment": "", "url": "https://torrentz.eu"},
+              ]
+        }

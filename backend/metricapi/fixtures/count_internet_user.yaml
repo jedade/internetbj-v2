@@ -1,0 +1,8 @@
+-   model: metricapi.Metric
+    fields:
+        name: Nombres d'utilisateurs d'Internet au fil du temps
+        comment: Cet indicateur présente les statistiques du nombre d’utilisateur au Bénin qui ont accès à Internet. il est mis en évidence l’évolution de ces statistique au fil de plusieurs années.
+        slug: count_internet_user
+        metric_type: number
+        min_frequency: day
+        category: 2

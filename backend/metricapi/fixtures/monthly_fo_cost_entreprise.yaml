@@ -1,0 +1,37 @@
+-   model: metricapi.Metric
+    fields:
+        name: Coût mensuel d’un abonnement à Internet par Fibre Optique pour une entreprise
+        slug: monthly_fo_cost_entreprise
+        metric_type: object
+        min_frequency: month
+        comment: "Capacité en kbps, Validité en jours"
+        structure: {"Type de débit": "str", "Capacité": "int", "Validité": "int", "Fournisseur": "str", "Prix": "float"}
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["monthly_fo_cost_entreprise"]
+        frequency: month
+        frequency_value: 2021-06-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"Type de débit": "Partagé", "Capacité": 20480, "Validité": 30, "Fournisseur": "SBIN", "Prix": 50000},
+              {"Type de débit": "Partagé", "Capacité": 20480, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 73800},
+              {"Type de débit": "Partagé", "Capacité": 25600, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 98400},
+              {"Type de débit": "Partagé", "Capacité": 30720, "Validité": 30, "Fournisseur": "SBIN", "Prix": 75000},
+              {"Type de débit": "Partagé", "Capacité": 35840, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 135300},
+              {"Type de débit": "Partagé", "Capacité": 51200, "Validité": 30, "Fournisseur": "SBIN", "Prix": 108000},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "SBIN", "Prix": 288750},
+              {"Type de débit": "Dédié", "Capacité": 10240, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 615000},
+              {"Type de débit": "Dédié", "Capacité": 20480, "Validité": 30, "Fournisseur": "SBIN", "Prix": 525000},
+              {"Type de débit": "Dédié", "Capacité": 20480, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 1168500},
+              {"Type de débit": "Dédié", "Capacité": 30720, "Validité": 30, "Fournisseur": "SBIN", "Prix": 750000},
+              {"Type de débit": "Dédié", "Capacité": 30720, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 1660500},
+              {"Type de débit": "Dédié", "Capacité": 40960, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 740000},
+              {"Type de débit": "Dédié", "Capacité": 51200, "Validité": 30, "Fournisseur": "SBIN", "Prix": 1200000},
+              {"Type de débit": "Dédié", "Capacité": 51200, "Validité": 30, "Fournisseur": "ISOCEL", "Prix": 900000},
+              {"Type de débit": "Dédié", "Capacité": 102400, "Validité": 30, "Fournisseur": "SBIN", "Prix": 2260000},
+              {"Type de débit": "Dédié", "Capacité": 153600, "Validité": 30, "Fournisseur": "SBIN", "Prix": 3300000},
+              ]
+        }

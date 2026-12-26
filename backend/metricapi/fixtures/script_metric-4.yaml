@@ -1,0 +1,28 @@
+
+-   model: metricapi.Metric
+    fields:
+        name: Nombre d’Adresse IPv4 dans le cyber espace du Bénin
+        slug: ipv4_count
+        metric_type: number
+        min_frequency: month
+        category: 27
+
+-   model: metricapi.Metric
+    fields:
+        name: Nombre d’Adresse IPv6 dans le cyber espace du Bénin
+        comment: Cet indicateur permet de suivre l’évolution des allocations des adresses IPV6 dans le cyberespace béninois
+        slug: ipv6_count
+        metric_type: number
+        min_frequency: month
+        category: 27
+
+
+-   model: metricapi.Metric
+    fields:
+        name: Stat asn
+        comment: Cet indicateur permet de suivre l’évolution des allocations des adresses IPV4 dans le cyberespace béninois.
+        slug: stat_asn
+        metric_type: object
+        structure: {"count": int}
+        min_frequency: month
+        category: 27

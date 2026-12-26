@@ -1,0 +1,23 @@
+-   model: metricapi.Metric
+    fields:
+        name: Les sites web les plus visités au Bénin
+        comment: Cet indicateur présente  les sites internet les plus visités au Bénin.  Il s’agira de présenter les statistiques hebdomadairement, mensuellement et annuellement.
+        slug: most_accessed_website
+        metric_type: list-of-label-percentage
+        min_frequency: day
+        category: 6
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["most_accessed_website"]
+        frequency: year
+        frequency_value: 2021-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+               {"label": "google.com", "value": 0},
+               {"label": "youtube.com", "value": 0},
+               {"label": "facebook.com", "value": 0},
+               {"label": "wikipedia.org", "value": 0},
+              ]
+        }

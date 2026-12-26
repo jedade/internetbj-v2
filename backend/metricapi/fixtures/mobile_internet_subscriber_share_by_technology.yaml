@@ -1,0 +1,49 @@
+-   model: metricapi.Metric
+    fields:
+        name: Parc d’abonnées Internet Mobile / Technologie
+        slug: mobile_internet_subscriber_share_by_technology
+        metric_type: list-of-label-percentage
+        min_frequency: day
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_internet_subscriber_share_by_technology"]
+        frequency: year
+        frequency_value: 2018-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "2G", "value": 58.13},
+               {"label": "3G", "value": 34.2},
+               {"label": "4G", "value": 7.67},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_internet_subscriber_share_by_technology"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "2G", "value": 61.1},
+               {"label": "3G", "value": 30},
+               {"label": "4G", "value": 8.9},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_internet_subscriber_share_by_technology"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [
+              {"label": "2G", "value": 61.07},
+               {"label": "3G", "value": 24.79},
+               {"label": "4G", "value": 14.14},
+              ]
+        }

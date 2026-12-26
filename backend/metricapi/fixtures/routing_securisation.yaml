@@ -1,0 +1,8 @@
+-   model: metricapi.Metric
+    fields:
+        name: Sécurisation du Routage Internet dans le CyberEspace du Bénin
+        slug: routing_securisation
+        metric_type: object
+        min_frequency: day
+        category: 30
+        structure: {"prefixeip_tested_count": "int", "ro_true_count": "int"}

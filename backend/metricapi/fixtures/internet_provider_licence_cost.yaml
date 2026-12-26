@@ -1,0 +1,26 @@
+-   model: metricapi.Metric
+    fields:
+        name: Coût de la licence pour le fournisseurs d’accès
+        comment: Cet indicateur permettra de présenter le coût pour obtenir une licence afin de fournir l’accès à Internet au Bénin.
+        slug: internet_provider_licence_cost
+        metric_type: list-of-label-number
+        min_frequency: day
+        category: 12
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["internet_provider_licence_cost"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value": [{"label": "", "value": 10000}]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["internet_provider_licence_cost"]
+        frequency: year
+        frequency_value: 2018-12-20T14:22:57+00:00
+        data: {
+            "value": [{"label": "", "value": 12000}]
+        }

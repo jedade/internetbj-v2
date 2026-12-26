@@ -1,0 +1,103 @@
+-   model: metricapi.Metric
+    fields:
+        name: Parc d’abonnées Internet Mobile
+        comment: Cet indicateur  présente le nombre d’abonnés à l’Internet mobile au Bénin. 
+        slug: mobile_internet_share
+        metric_type: list-of-label-number
+        min_frequency: day
+
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_internet_share"]
+        frequency: year
+        frequency_value: 2014-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 1120855},
+               {"label": "MOOV", "value": 737989},
+               {"label": "Glo", "value": 9107},
+               {"label": "Libercom", "value": 47501},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_internet_share"]
+        frequency: year
+        frequency_value: 2015-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 1055159},
+               {"label": "MOOV", "value": 1042883},
+               {"label": "Glo", "value": 9498},
+               {"label": "Libercom", "value": 47501},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_internet_share"]
+        frequency: year
+        frequency_value: 2016-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 1361661},
+               {"label": "MOOV", "value": 1348258},
+               {"label": "Glo", "value": 13141},
+               {"label": "Libercom", "value": 47567},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_internet_share"]
+        frequency: year
+        frequency_value: 2017-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 2761392},
+               {"label": "MOOV", "value": 1799589},
+               {"label": "Glo", "value": 2413},
+               {"label": "Libercom", "value": 47567},
+               {"label": "BB Com", "value": 0}
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_internet_share"]
+        frequency: year
+        frequency_value: 2018-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 3457703},
+               {"label": "MOOV", "value": 1971995},
+
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_internet_share"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 4561410},
+               {"label": "MOOV", "value": 1935143},
+              ]
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_internet_share"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value":
+              [{"label": "MTN", "value": 4688293},
+               {"label": "MOOV", "value": 3788320},
+              ]
+        }

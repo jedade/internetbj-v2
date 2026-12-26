@@ -1,0 +1,47 @@
+-   model: metricapi.Metric
+    fields:
+        name: Chiffre D’affaire (Milliard) Operateur Mobile
+        slug: mobile_operator_turn_over
+        metric_type: number
+        min_frequency: year
+
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_operator_turn_over"]
+        frequency: year
+        frequency_value: 2017-12-20T14:22:57+00:00
+        data: {
+            "value": 236.64
+
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_operator_turn_over"]
+        frequency: year
+        frequency_value: 2018-12-20T14:22:57+00:00
+        data: {
+            "value": 230.64
+
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_operator_turn_over"]
+        frequency: year
+        frequency_value: 2019-12-20T14:22:57+00:00
+        data: {
+            "value": 242.412
+
+        }
+
+-   model: metricapi.MetricValue
+    fields:
+        metric: ["mobile_operator_turn_over"]
+        frequency: year
+        frequency_value: 2020-12-20T14:22:57+00:00
+        data: {
+            "value": 253.9
+
+        }
