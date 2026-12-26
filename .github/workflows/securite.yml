@@ -1,0 +1,156 @@
+# Contrôles à chaque push, chaque pull request et chaque lundi.
+# Le déploiement ne part que si TOUS les contrôles sont verts (voir « deployer »).
+# Actions et outils sont figés par empreinte : une version piratée ne peut pas se glisser ici.
+name: Sécurité et déploiement
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controles-${{ github.workflow }}-${{ github.ref }}
+  # jamais d'interruption sur main : un déploiement peut être en cours
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+defaults:
+  run: { shell: bash } # avec pipefail : un échec avant « | » compte
+
+env:
+  SEMGREP: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
+  TRIVY: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  GITLEAKS: zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  SHELLCHECK: koalaman/shellcheck:v0.12.0@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149
+
+jobs:
+  secrets:
+    name: Secrets dans le code et l'historique
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Gitleaks
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/src \
+            "$GITLEAKS" git --redact --no-banner --no-color /src 2>&1 | tee /tmp/gitleaks.txt
+          # gitleaks répond « OK » même s'il n'a rien pu lire
+          grep -qE '[1-9][0-9]* commits scanned' /tmp/gitleaks.txt
+
+  code:
+    name: Analyse du code (Semgrep)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      # règle exclue : elle réagit au seul mot « token » dans un message de journal
+      - run: >
+          docker run --rm -v "$PWD:/src:ro" -w /src "$SEMGREP" semgrep scan --metrics=off --error
+          --severity ERROR --severity WARNING --exclude tests --exclude "test*.py"
+          --config p/python --config p/django --config p/typescript --config p/react --config p/nextjs
+          --config p/security-audit --config p/owasp-top-ten
+          --exclude-rule python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
+
+  configuration:
+    name: Configuration (Docker, scripts, workflows)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Dockerfiles et secrets (Trivy)
+        run: docker run --rm -v "$PWD:/src:ro" "$TRIVY" config --exit-code 1 --severity HIGH,CRITICAL /src
+      - name: Scripts (ShellCheck)
+        run: docker run --rm -v "$PWD:/mnt:ro" "$SHELLCHECK" install.sh scripts/*.sh ci/*.sh
+      - name: Workflows GitHub (zizmor)
+        run: pipx run zizmor==1.33.1 --offline .github
+
+  backend:
+    name: Backend (tests, dépendances)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run: { shell: bash, working-directory: backend }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - name: Installer
+        run: |
+          pipx install poetry==2.5.2
+          poetry config virtualenvs.in-project true
+          poetry install --no-root --no-interaction
+      - name: Tests
+        run: poetry run pytest -q
+      - name: Migrations à jour
+        run: poetry run python manage.py makemigrations --check --dry-run
+      - name: Failles connues des dépendances (pip-audit)
+        run: |
+          poetry run pip freeze > /tmp/deps.txt
+          pipx run pip-audit==2.10.1 --no-deps --disable-pip -r /tmp/deps.txt
+
+  frontend:
+    name: Frontend (types, lint, dépendances)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run: { shell: bash, working-directory: frontend }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, package-manager-cache: false }
+      - run: corepack enable && corepack prepare pnpm@10 --activate
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec next typegen && pnpm exec tsc --noEmit
+      - run: pnpm lint
+      - name: Failles connues des dépendances
+        run: pnpm audit --prod --audit-level high
+
+  images:
+    name: Images (construction, failles, essai complet)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Démarrer toute la pile et la vérifier
+        run: ./ci/essai-pile.sh
+      - name: Failles corrigibles dans les images (Trivy)
+        run: |
+          for image in internetbj-v2-backend internetbj-v2-frontend; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro -v "$RUNNER_TEMP/trivy:/root/.cache" \
+              "$TRIVY" image --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 "$image"
+          done
+
+  deployer:
+    name: Déploiement
+    needs: [secrets, code, configuration, backend, frontend, images]
+    # inactif tant que la variable DEPLOIEMENT_ACTIF ne vaut pas « true » (voir README)
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && vars.DEPLOIEMENT_ACTIF == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    concurrency: { group: production, cancel-in-progress: false }
+    steps:
+      - name: Déployer ce commit sur le serveur
+        env:
+          CLE: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOTES: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOTE: ${{ secrets.DEPLOY_HOST }}
+          UTILISATEUR: ${{ secrets.DEPLOY_USER }}
+          PORT: ${{ vars.DEPLOY_PORT || '22' }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$CLE" > ~/.ssh/deploiement; printf '%s\n' "$HOTES" > ~/.ssh/known_hosts)
+          ssh -i ~/.ssh/deploiement -p "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
+            "$UTILISATEUR@$HOTE" "$GITHUB_SHA"
+      - name: Effacer la clé
+        if: always()
+        run: rm -f ~/.ssh/deploiement

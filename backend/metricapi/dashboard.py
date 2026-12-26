@@ -112,7 +112,7 @@ def dashboard_callback(request, context):
         else:
             state = label("à jour", "success")
         detail = f"{last.values_created} créée(s), {last.values_updated} mise(s) à jour" if last else "—"
-        sync_rows.append([name, period, when(last.created_at if last else None), detail, mark_safe(state)])
+        sync_rows.append([name, period, when(last.created_at if last else None), detail, mark_safe(state)])  # nosemgrep : gabarit Django, texte échappé
 
     # --- tâches planifiées (django-celery-beat)
     task_rows = []
@@ -124,7 +124,7 @@ def dashboard_callback(request, context):
             sched,
             when(t.last_run_at),
             t.total_run_count,
-            mark_safe(label("active", "success") if t.enabled else label("désactivée", "default")),
+            mark_safe(label("active", "success") if t.enabled else label("désactivée", "default")),  # nosemgrep : gabarit Django, texte échappé
         ])
 
     # --- mesures par jour sur 30 jours (barre de suivi)
@@ -145,7 +145,7 @@ def dashboard_callback(request, context):
     # --- derniers imports
     import_rows = [
         [when(log.created_at), log.filename, log.rows, log.values_created + log.values_updated,
-         mark_safe(label(f"{log.errors} erreur(s)", "danger") if log.errors else label("ok", "success"))]
+         mark_safe(label(f"{log.errors} erreur(s)", "danger") if log.errors else label("ok", "success"))]  # nosemgrep : gabarit Django, texte échappé
         for log in ImportLog.objects.order_by("-created_at")[:6]
     ]
 

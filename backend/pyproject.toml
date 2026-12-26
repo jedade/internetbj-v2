@@ -13,6 +13,8 @@ djangorestframework = "^3.18.3"
 Markdown = "^3.11.4"
 django-filter = "^26.2"
 celery = "^5.7.0"
+# requis par kombu (transport Redis) mais non déclaré par lui : sans lui, worker et beat ne démarrent pas
+packaging = ">=26.4"
 psycopg2 = "^2.9.13"
 django-extensions = "^4.1"
 drf-api-tracking = "^1.8.4"

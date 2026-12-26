@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends build-essential
     && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir poetry==2.5.2
 # poetry installe dans l'environnement virtuel actif
-RUN python -m venv /opt/venv
+RUN python -m venv --without-pip /opt/venv
 ENV VIRTUAL_ENV=/opt/venv PATH=/opt/venv/bin:$PATH
 WORKDIR /app
 COPY pyproject.toml poetry.lock ./
@@ -15,6 +15,8 @@ FROM python:3.13-slim-bookworm
 # masscan est volontairement absent : le balayage de ports de réseaux tiers ne doit pas partir de ce serveur.
 RUN apt-get update && apt-get install -y --no-install-recommends libpq5 chromium ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
+    # pip ne sert plus ici, et il embarque ses propres bibliothèques, parfois vulnérables
+    && pip uninstall -y --root-user-action=ignore pip \
     && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \

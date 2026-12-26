@@ -43,8 +43,11 @@ ENV PNPM_APPROVE_BUILDS=1
 RUN pnpm build
 
 # Stage 3: Runner - Image de production
-FROM base AS runner
+FROM node:24-alpine AS runner
 WORKDIR /app
+# npm, yarn et corepack ne servent plus ici, et ils embarquent leurs propres bibliothèques, parfois vulnérables
+RUN apk upgrade --no-cache && apk add --no-cache libc6-compat \
+    && rm -rf /usr/local/lib/node_modules /opt/yarn-*
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1

@@ -24,7 +24,7 @@ cat > /etc/fail2ban/jail.d/internetbj.local <<JAIL
 [sshd]
 enabled = true
 backend = systemd
-port = $(echo $PORTS | tr ' ' ',')
+port = $(paste -sd, - <<<"$PORTS")
 maxretry = 5
 findtime = 10m
 bantime = 1h

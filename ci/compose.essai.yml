@@ -1,0 +1,6 @@
+# Ports locaux pour ci/essai-pile.sh : ne gêne rien sur les ports 80 et 443
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:18080:80"
+      - "127.0.0.1:18443:443"
