@@ -1,7 +1,7 @@
 /**
  * Client de l'API v2 des mesures citoyennes : communes, localisation, envoi, carte.
  */
-import { buildApiUrl } from '@/lib/api-config';
+import { buildApiUrl, requestJson } from '@/lib/api-config';
 
 export type MeasureKind = 'speed' | 'dns' | 'ipv6' | 'rpki' | 'web' | 'access';
 export type LocationSource = 'gps' | 'manual' | 'ip' | 'none';
@@ -64,15 +64,15 @@ export interface MeasurementPayload {
   results?: Record<string, unknown>;
   server?: string;
   client_id?: string;
+  /** pays à deux lettres : seules les connexions béninoises entrent dans le chiffre national */
+  country?: string;
+  /** identifiant du test : un renvoi ne crée pas de doublon */
+  client_ref?: string;
 }
 
 let communesPromise: Promise<CommunesGeo> | null = null;
 
-async function getJson<T>(path: string): Promise<T> {
-  const r = await fetch(buildApiUrl(`/api/v2${path}`), { headers: { Accept: 'application/json' } });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.json();
-}
+const getJson = <T,>(path: string) => requestJson<T>(buildApiUrl(`/api/v2${path}`));
 
 export const measuresApi = {
   /** Géométrie des 77 communes (gardée en mémoire : elle ne change pas). */
@@ -90,13 +90,9 @@ export const measuresApi = {
     Object.entries(params).forEach(([k, v]) => v !== undefined && v !== '' && q.set(k, String(v)));
     return getJson<MapData>(`/map/?${q.toString()}`);
   },
-  submit: async (payload: MeasurementPayload) => {
-    const r = await fetch(buildApiUrl('/api/v2/measurements/'), {
+  submit: (payload: MeasurementPayload) =>
+    requestJson<{ id: string; commune: CommuneRef | null; location_source: LocationSource }>(buildApiUrl('/api/v2/measurements/'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),
-    });
-    if (!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
-    return (await r.json()) as { id: string; commune: CommuneRef | null; location_source: LocationSource };
-  },
+    }),
 };

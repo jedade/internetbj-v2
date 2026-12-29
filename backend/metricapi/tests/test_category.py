@@ -13,6 +13,7 @@ class TestCategoryAPI(BaseTestCase):
         self.assertEqual(r.status_code, 403)
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
 
         r = self.client.post(reverse("category-list"), payload)
         self.assertEqual(r.status_code, 201)
@@ -25,6 +26,7 @@ class TestCategoryAPI(BaseTestCase):
         self.assertEqual(r.status_code, 403)
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
 
         r = self.client.post(reverse("category-list"), payload)
         self.assertEqual(r.status_code, 201)
@@ -54,6 +56,7 @@ class TestCategoryAPI(BaseTestCase):
         self.assertEqual(r.status_code, 403)
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
 
         r = self.client.patch(
             reverse("category-detail", args=[category.pk]), data=payload
@@ -70,6 +73,7 @@ class TestCategoryAPI(BaseTestCase):
         self.assertEqual(r.status_code, 403)
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
 
         r = self.client.delete(reverse("category-detail", args=[category.pk]))
         self.assertEqual(r.status_code, 204)

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { BrandLoaderContent } from "./brand-loader";
 
 const NAV_START_EVENT = "ibj-nav-start";
@@ -23,6 +24,7 @@ export function startNavigationLoader() {
  * Un simple changement de filtre dans l'URL (?theme=…) n'affiche que la barre.
  */
 export function TopLoader() {
+  const t = useTranslations("common");
   const pathname = usePathname();
   const search = useSearchParams();
   const [progress, setProgress] = useState<number | null>(null);
@@ -87,7 +89,7 @@ export function TopLoader() {
   return (
     <>
       {progress !== null && (
-        <div className="fixed top-0 left-0 right-0 z-[10000] h-1 pointer-events-none" role="progressbar" aria-label="Chargement" aria-valuenow={Math.round(progress)}>
+        <div className="fixed top-0 left-0 right-0 z-[10000] h-1 pointer-events-none" role="progressbar" aria-label={t("loading")} aria-valuenow={Math.round(progress)}>
           <div
             className="h-full ibj-topbar rounded-r-full shadow-[0_0_12px_rgba(27,118,255,0.8)]"
             style={{ width: `${progress}%`, opacity: progress >= 100 ? 0 : 1, transition: "width 200ms ease-out, opacity 250ms ease 100ms" }}

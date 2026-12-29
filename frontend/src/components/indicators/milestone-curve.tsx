@@ -3,9 +3,9 @@
 import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useDark } from "@/hooks/use-theme-dark";
 import { formatAxis, formatFull } from "@/lib/indicators-format";
 import type { Milestone, Series } from "@/types/indicators";
-import { useDark } from "./indicator-chart";
 import { AXIS, GRID, seriesColors } from "./palette";
 
 type Row = { x: number; v: number; m?: number; titles: string[] };

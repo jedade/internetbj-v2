@@ -28,8 +28,9 @@ def check_ipv6(ns):
         dns.resolver.resolve(ns, "AAAA")
         return ans
 
-    except dns.resolver.NoAnswer:
+    except (dns.resolver.NoAnswer, dns.resolver.NXDOMAIN):
         return False
+    # délai dépassé, serveur en panne : l'erreur remonte, la collecte sera retentée (pas de faux « non »)
 
 
 class BjSNCollector(DataCollectionScriptBase):

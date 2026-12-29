@@ -15,10 +15,9 @@ Including another URLconf
 """
 from django.conf import settings
 from django.contrib import admin
-from django.contrib.admin.views.decorators import staff_member_required
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.urls import include, path, re_path
-from rest_framework_simplejwt.views import TokenRefreshView, TokenVerifyView
+from rest_framework_simplejwt.views import TokenVerifyView
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularSwaggerView,
@@ -29,12 +28,24 @@ import metricapi.urls
 from health_check.views import HealthCheckView
 from redis.asyncio import Redis  # le contrôle Redis de django-health-check 4 est asynchrone
 from metricapi.admin_mfa import admin_login
-from metricapi.auth_views import MfaLoginView, MfaResendView, MfaVerifyView
+from metricapi.auth_views import LogoutView, MfaLoginView, MfaResendView, MfaVerifyView, RefreshView
 
 # Administration : adresse non standard (DJANGO_ADMIN_URL) et connexion avec code par e-mail
 admin.site.login = admin_login
 admin.site.site_header = "Internet.bj · administration"
 admin.site.site_title = "Internet.bj"
+
+
+def staff_or_404(view):
+    """Réservé à l'équipe. Réponse 404 sinon : une redirection vers la connexion révélerait l'adresse de l'administration."""
+
+    def wrapped(request, *args, **kwargs):
+        if not (request.user.is_active and request.user.is_staff):
+            raise Http404
+        return view(request, *args, **kwargs)
+
+    return wrapped
+
 
 # Contrôles de /api/health/ (django-health-check 4)
 HEALTH_CHECKS = [
@@ -58,11 +69,13 @@ urlpatterns = [
     re_path(r"^auth/jwt/create/?$", MfaLoginView.as_view(), name="jwt-create"),
     re_path(r"^auth/jwt/verify-code/?$", MfaVerifyView.as_view(), name="jwt-verify-code"),
     re_path(r"^auth/jwt/resend-code/?$", MfaResendView.as_view(), name="jwt-resend-code"),
-    re_path(r"^auth/jwt/refresh/?$", TokenRefreshView.as_view(), name="jwt-refresh"),
+    re_path(r"^auth/jwt/refresh/?$", RefreshView.as_view(), name="jwt-refresh"),
+    # déconnexion : le jeton de rafraîchissement est mis en liste noire
+    re_path(r"^auth/jwt/logout/?$", LogoutView.as_view(), name="jwt-logout"),
     re_path(r"^auth/jwt/verify/?$", TokenVerifyView.as_view(), name="jwt-verify"),
     path("auth/", include("metricapi.auth_urls")),  # djoser (comptes) + limites sur inscription et réinitialisation
     # santé détaillée (base, Redis, Celery, disque, mémoire) : réservée à l'équipe
-    path("api/health/", staff_member_required(HealthCheckView.as_view(checks=HEALTH_CHECKS)), name="health_check_home"),
+    path("api/health/", staff_or_404(HealthCheckView.as_view(checks=HEALTH_CHECKS)), name="health_check_home"),
     # sonde publique minimale pour Traefik / la supervision externe
     path("api/ping/", lambda request: JsonResponse({"status": "ok"}), name="ping"),
     # url(r"^auth/", include("djoser.urls.authtoken")),

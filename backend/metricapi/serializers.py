@@ -10,7 +10,6 @@ from rest_framework import serializers
 
 from metricapi.validators import metric_value_validator, MetricValidationError
 from metricapi.models import Category, Metric, MetricValue, UserProfile, Menu
-from rest_framework.validators import UniqueValidator
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
@@ -44,8 +43,10 @@ class MetricSerializer(serializers.ModelSerializer):
     def validate(self, data):
         name = data.get("name", None)
         if not self.instance and name:
-            slug = slugify(name)
-            data["slug"] = slug.replace("-", "_")
+            slug = slugify(name).replace("-", "_")
+            if Metric.objects.filter(slug=slug).exists():
+                raise serializers.ValidationError({"name": [f"Un indicateur porte déjà le code « {slug} »."]})
+            data["slug"] = slug
 
         return super().validate(data)
 
@@ -82,7 +83,7 @@ class SimpleMetricValueSerializer(serializers.ModelSerializer):
     class Meta:
         model = MetricValue
         read_only_fields = ["pk"]
-        fields = read_only_fields + ["data", "date"]
+        fields = read_only_fields + ["data", "date", "frequency", "dimension", "note"]
 
 
 class ByLabelListSerializer(serializers.ListSerializer):
@@ -92,9 +93,15 @@ class ByLabelListSerializer(serializers.ListSerializer):
         # here we need to alter the structure of the list element before continue
         values_by_label = defaultdict(dict)
         for el in iterable:
-            for v in el.data.get("value", []):
+            values = el.data.get("value") if isinstance(el.data, dict) else None
+            if not isinstance(values, list):
+                # valeur simple (ex. 12) : la dimension sert de libellé
+                values = [{"label": el.dimension, "value": values}]
+            for v in values:
+                if not isinstance(v, dict):
+                    continue
                 by_key = v.get("label", None)
-                if not values_by_label.get(by_key, None):
+                if by_key not in values_by_label:
                     values_by_label[by_key]["label"] = by_key
                     values_by_label[by_key]["data"] = {"value": []}
 
@@ -132,6 +139,9 @@ class MetricValueSerializer(SimpleMetricValueSerializer):
         # but if it's not present, it's mean that we are doing a patch
         if not metric:
             metric = self.instance.metric
+        if "data" not in attrs and self.instance is not None:
+            # modification partielle sans nouvelle valeur (date, note…) : rien à valider ici
+            return super().validate(attrs)
 
         lower_metric_type = metric.metric_type.lower().replace("-", "_")
         metric_type_validator = f"check_{lower_metric_type}_data"
@@ -157,13 +167,12 @@ class MetricValueSerializer(SimpleMetricValueSerializer):
     class Meta:
         model = MetricValue
         read_only_fields = ["pk"]
-        fields = read_only_fields + ["frequency", "frequency_value", "data", "metric"]
+        fields = read_only_fields + ["frequency", "frequency_value", "dimension", "note", "data", "metric"]
 
 
 class UserCreateSerializer(DjoserUserCreateSerializer):
-    email = serializers.EmailField(
-        required=True, validators=[UniqueValidator(queryset=User.objects.all())]
-    )
+    # l'unicité est traitée par la vue (auth_urls.py) : une erreur ici révélerait qui a un compte
+    email = serializers.EmailField(required=True)
 
     last_name = serializers.CharField(required=False)
     first_name = serializers.CharField(required=False)

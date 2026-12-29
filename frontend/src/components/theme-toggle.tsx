@@ -1,46 +1,23 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import { Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
-import { cn } from "@/lib/utils";
+import { Moon, Sun } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useTheme } from 'next-themes';
+import { useDark } from '@/hooks/use-theme-dark';
 
-interface ThemeToggleProps {
-  className?: string;
-}
-
-export function ThemeToggle({ className }: ThemeToggleProps) {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return (
-      <div className={cn(
-        "w-8 h-8 rounded-lg bg-border-muted/20 animate-pulse",
-        className
-      )} />
-    );
-  }
-  console.log({theme});
-
+export function ThemeToggle() {
+  const { setTheme } = useTheme();
+  const dark = useDark();
+  const t = useTranslations('header');
+  const Icon = dark ? Sun : Moon;
   return (
     <button
-      onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-      className={cn(
-        "w-8 h-8 rounded-lg bg-border-muted/20 hover:bg-border-muted/40 transition-colors duration-200 flex items-center justify-center",
-        className
-      )}
-      aria-label="Toggle theme"
+      type="button"
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      aria-label={t(dark ? 'lightTheme' : 'darkTheme')}
+      className="w-9 h-9 rounded-lg bg-card shadow-sm flex items-center justify-center text-text-secondary cursor-pointer"
     >
-      {theme === "light" ? (
-        <Moon className="w-4 h-4 text-text-secondary" />
-      ) : (
-        <Sun className="w-4 h-4 text-text-secondary" />
-      )}
+      <Icon className="w-4 h-4" aria-hidden />
     </button>
   );
 }

@@ -39,9 +39,9 @@ export function MyConnection({ ipInfo }: { ipInfo: UserIPInfo | null }) {
   const t = useTranslations("myConnection");
   const locale = useLocale();
   const ipv6 = useIPv6();
-  const { history } = useSpeedTestHistory();
+  const history = useSpeedTestHistory();
   const operator = useMemo(() => (ipInfo ? detectOperator(ipInfo.isp, ipInfo.org) : null), [ipInfo]);
-  const abroad = !!ipInfo && ipInfo.country !== "Bénin" && ipInfo.country !== "Benin" && ipInfo.country !== "Inconnu";
+  const abroad = !!ipInfo?.country && ipInfo.country !== "BJ";
 
   const slugs = [...NATIONAL, ...(operator ? [operator.subs, operator.total, ...(operator.traffic ? [operator.traffic] : [])] : [])];
   const key = slugs.join(",");
@@ -62,6 +62,7 @@ export function MyConnection({ ipInfo }: { ipInfo: UserIPInfo | null }) {
   const total = latest(operator?.total);
   const share = subs && total && subs.period === total.period && total.value ? (subs.value / total.value) * 100 : null;
 
+  const ipv6Desc = !snap.loading;
   const operatorName = operator?.name ?? (abroad ? t("outsideBenin") : t("unknownOperator"));
   const kindLabel = t(kind === "fixe" ? "kindFixe" : "kindMobile");
 
@@ -81,8 +82,8 @@ export function MyConnection({ ipInfo }: { ipInfo: UserIPInfo | null }) {
           description={
             ipInfo && (
               <>
-                {ipInfo.asn ? t("network", { asn: ipInfo.asn }) : ipInfo.isp}
-                {ipInfo.city && ipInfo.city !== "Inconnu" ? ` · ${ipInfo.city}` : ""}
+                {ipInfo.asn ? t("network", { asn: ipInfo.asn }) : ipInfo.isp || t("noInfo")}
+                {ipInfo.city ? ` · ${ipInfo.city}` : ""}
                 {ipInfo.org && ipInfo.org !== operatorName && <span className="block truncate" title={ipInfo.org}>{ipInfo.org}</span>}
               </>
             )
@@ -93,7 +94,7 @@ export function MyConnection({ ipInfo }: { ipInfo: UserIPInfo | null }) {
           title={t("ipv6")}
           icon={Network}
           value={ipv6 === "checking" ? t("ipv6Checking") : t(ipv6 === "yes" ? "ipv6Yes" : "ipv6No")}
-          description={ipv6 !== "checking" && t(ipv6 === "yes" ? "ipv6YesDesc" : "ipv6NoDesc", { pct: pct(latest("pulse_ipv6")?.value) })}
+          description={ipv6 !== "checking" && ipv6Desc && t(ipv6 === "yes" ? "ipv6YesDesc" : "ipv6NoDesc", { pct: pct(latest("pulse_ipv6")?.value) })}
         />
 
         <IllustratedTile

@@ -1,166 +1,100 @@
-"use client";
+'use client';
 
-import { startNavigationLoader } from "@/components/ui/top-loader";
-import React, { useState } from "react";
-import Image from "next/image";
-import { ChevronDown, User, Menu } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { cn } from "@/lib/utils";
-import AuthModal from "@/components/auth/auth-modal";
-import { useAuth } from "@/contexts/auth-context";
+import { Suspense, useState } from 'react';
+import { Languages, Menu } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRouter, usePathname } from '@/i18n/routing';
+import { useSearchParams } from 'next/navigation';
+import AuthModal from '@/components/auth/auth-modal';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { startNavigationLoader } from '@/components/ui/top-loader';
+import { useAuth } from '@/contexts/auth-context';
+import { usePathname, useRouter } from '@/i18n/routing';
+import { isActive, NAVIGATION } from '@/lib/navigation';
+import { useCurrentTitle } from './page-title';
 
-interface HeaderProps {
-  title: string;
-  className?: string;
-  onMenuClick?: () => void;
-  showMenuButton?: boolean;
-}
-
+/** Choix de la langue ; la page et ses filtres (?theme=…) sont conservés. */
 function LanguageSelector() {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
+  const search = useSearchParams();
   const t = useTranslations('header.language');
-  const [isOpen, setIsOpen] = useState(false);
-
-  const languages = [
-    { code: 'fr', name: t('french'), flag: '🇫🇷' },
-    { code: 'en', name: t('english'), flag: '🇬🇧' },
-  ];
-
-  const currentLanguage = languages.find(lang => lang.code === locale) || languages[0];
-
-  const handleLanguageChange = (newLocale: string) => {
-    setIsOpen(false);
-    if (newLocale === locale) return; // même langue : aucune navigation, donc pas de chargement bloqué
-    startNavigationLoader();
-    router.replace(pathname, { locale: newLocale });
-  };
-
   return (
-    <div className="relative">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-3 px-4 py-2 rounded-lg bg-background hover:bg-card  shadow-sm  transition-colors"
+    <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-card shadow-sm text-text-secondary">
+      <Languages className="w-4 h-4 shrink-0" aria-hidden />
+      <span className="sr-only">{t('label')}</span>
+      <select
+        value={locale}
+        onChange={(e) => {
+          startNavigationLoader();
+          router.replace({ pathname, query: Object.fromEntries(search) }, { locale: e.target.value });
+        }}
+        className="bg-card text-sm font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
       >
-        <div className="flex items-center space-x-2">
-          <span className="text-lg">{currentLanguage.flag}</span>
-          <span className="text-sm font-semibold text-text-secondary">
-            {currentLanguage.name}
-          </span>
-        </div>
-        <ChevronDown className={`w-4 h-4 text-gray-500 dark:text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-      </button>
-      
-      {isOpen && (
-        <>
-          <div 
-            className="fixed inset-0 z-10" 
-            onClick={() => setIsOpen(false)}
-          />
-          <div className="absolute right-0 mt-2 w-48 rounded-lg bg-card shadow-lg  z-20">
-            {languages.map((lang) => (
-              <button
-                key={lang.code}
-                onClick={() => handleLanguageChange(lang.code)}
-                className={`w-full flex items-center space-x-3 px-4 py-2 text-left bg-background hover:bg-card transition-colors ${
-                  locale === lang.code ? 'bg-card' : ''
-                }`}
-              >
-                <span className="text-lg">{lang.flag}</span>
-                <span className="text-sm font-semibold text-text-secondary">
-                  {lang.name}
-                </span>
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
+        <option value="fr" lang="fr">
+          Français
+        </option>
+        <option value="en" lang="en">
+          English
+        </option>
+      </select>
+    </label>
   );
 }
 
-interface UserAvatarProps {
-  userName: string;
-  isConnected: boolean;
-  onLoginClick: () => void;
-}
-
-function UserAvatar({ userName, isConnected, onLoginClick }: UserAvatarProps) {
+function Account() {
   const t = useTranslations('header');
-  
-  // Dans la maquette, on voit toujours le bouton "Connexion" avec le gradient bleu
-  if (isConnected) {
+  const { user, isInitializing } = useAuth();
+  const [open, setOpen] = useState(false);
+  if (user) {
+    const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username;
     return (
-      <span 
-        className="px-4 sm:px-6 py-2 bg-transparent text-primary rounded-lg font-medium text-sm sm:text-base"
-      >
-        {userName}
+      <span className="hidden sm:block max-w-40 truncate px-2 text-primary font-medium" title={name}>
+        {name}
       </span>
     );
   }
   return (
-    <button 
-      onClick={onLoginClick}
-      className="px-4 sm:px-6 py-2 bg-transparent border border-primary text-primary rounded-lg hover:opacity-90 transition-opacity duration-200 font-medium text-sm sm:text-base"
-    >
-      {t('login')}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        // le temps de retrouver la session : place réservée, sans proposer de se connecter
+        style={isInitializing ? { visibility: 'hidden' } : undefined}
+        className="px-3 sm:px-6 py-2 border border-primary text-primary rounded-lg hover:bg-primary/10 transition-colors font-medium text-sm sm:text-base cursor-pointer"
+      >
+        {t('login')}
+      </button>
+      <AuthModal isOpen={open} onClose={() => setOpen(false)} />
+    </>
   );
 }
 
-export function Header({ title, className, onMenuClick, showMenuButton = false }: HeaderProps) {
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const { isAuthenticated, user } = useAuth();
-
+export function Header({ onMenuClick }: { onMenuClick: () => void }) {
+  const t = useTranslations();
+  const pathname = usePathname();
+  const custom = useCurrentTitle();
+  const page = NAVIGATION.find((i) => isActive(i.href, pathname));
   return (
-    <header className={cn(
-      "bg-background flex-shrink-0",
-      className
-    )}>
-      <div className="px-6 py-4">
-        <div className="flex items-center justify-between">
-          {/* Titre de la page avec bouton menu mobile */}
-          <div className="flex items-center space-x-4">
-            {showMenuButton && (
-              <button
-                onClick={onMenuClick}
-                className="lg:hidden w-10 h-10 rounded-lg bg-border-muted/20 hover:bg-border-muted/40 transition-colors duration-200 flex items-center justify-center"
-              >
-                <Menu className="w-5 h-5 text-text-secondary dark:text-gray-400" />
-              </button>
-            )}
-            <h1 className="text-2xl sm:text-3xl font-bold text-text-page-title">
-              {title}
-            </h1>
-          </div>
-
-          {/* Actions de droite */}
-          <div className="flex items-center space-x-4">
-
-            {/* Toggle du thème */}
-            <ThemeToggle />
-            
-            {/* Sélecteur de langue */}
-            <LanguageSelector />
-
-            {/* Avatar utilisateur */}
-            <UserAvatar 
-              userName={user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : user?.email || 'Utilisateur'}
-              isConnected={isAuthenticated}
-              onLoginClick={() => setIsAuthModalOpen(true)}
-            />
-          </div>
-        </div>
+    <header className="shrink-0 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div className="flex items-center gap-4 min-w-0">
+        <button
+          type="button"
+          onClick={onMenuClick}
+          aria-label={t('navigation.open')}
+          className="lg:hidden shrink-0 w-10 h-10 rounded-lg bg-card shadow-sm flex items-center justify-center cursor-pointer"
+        >
+          <Menu className="w-5 h-5 text-text-secondary" aria-hidden />
+        </button>
+        <h1 className="text-xl sm:text-3xl font-bold text-text-page-title">{custom ?? (page ? t(page.title) : 'Internet.bj')}</h1>
       </div>
-
-      {/* Modal d'authentification */}
-      <AuthModal 
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-      />
+      <div className="flex items-center gap-2 sm:gap-4 ml-auto">
+        <ThemeToggle />
+        <Suspense fallback={null}>
+          <LanguageSelector />
+        </Suspense>
+        <Account />
+      </div>
     </header>
   );
 }

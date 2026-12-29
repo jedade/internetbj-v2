@@ -3,7 +3,6 @@ import re
 from rest_framework import viewsets, serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.throttling import UserRateThrottle
-from rest_framework_tracking.mixins import LoggingMixin
 import celery
 
 from mesureapi.constants import TEST_TYPE
@@ -23,6 +22,12 @@ class UrlTestSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Nom de domaine public attendu, par exemple internet.bj")
         return host
 
+    def validate_type(self, value):
+        if value == TEST_TYPE.AVAILABILITY_TEST:
+            # aucun service ne réalise encore ce test : l'accepter le laissait « en attente » pour toujours
+            raise serializers.ValidationError("Le test de disponibilité n'est pas encore proposé.")
+        return value
+
     def save(self, **kwargs):
         is_create = self.instance is None
 
@@ -31,10 +36,6 @@ class UrlTestSerializer(serializers.ModelSerializer):
             if instance.type == TEST_TYPE.DOMAIN_SCAN:
                 celery.current_app.send_task(
                     "mesureapi.tasks.domain_scan", [instance.id]
-                )
-            if instance.type == TEST_TYPE.AVAILABILITY_TEST:
-                celery.current_app.send_task(
-                    "mesureapi.tasks.availability_test", [instance.id]
                 )
 
         return instance
@@ -56,7 +57,6 @@ class UrlTestThrottle(UserRateThrottle):
     rate = "20/hour"
 
 class UrlTestViewset(
-    LoggingMixin,
     viewsets.mixins.RetrieveModelMixin,
     viewsets.mixins.CreateModelMixin,
     viewsets.GenericViewSet,

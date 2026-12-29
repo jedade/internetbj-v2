@@ -6,6 +6,7 @@ import { Link } from "@/i18n/routing";
 import { useMilestones, useSeries } from "@/hooks/use-indicators";
 import { MilestoneCurve } from "./milestone-curve";
 import { BrandSpinner } from "@/components/ui/brand-loader";
+import { ErrorNotice } from "@/components/ui/notice";
 
 /** Tableau de bord : la courbe des internautes depuis 1990 et les derniers temps forts de la frise. */
 export function HistoryTeaser() {
@@ -38,8 +39,15 @@ export function HistoryTeaser() {
             <>
               <p className="font-medium text-text-primary dark:text-white mb-3">{series.name}</p>
               <MilestoneCurve series={series} milestones={highlights} height={280} />
-              <p className="mt-2 text-xs text-text-secondary dark:text-gray-400 line-clamp-1">Source : {series.source}</p>
+              <p className="mt-2 text-xs text-text-secondary dark:text-gray-400 line-clamp-1">{t("source", { source: series.source })}</p>
             </>
+          ) : milestones.error || curve.error || !(milestones.loading || curve.loading) ? (
+            <ErrorNotice
+              onRetry={() => {
+                if (milestones.error) milestones.retry();
+                if (curve.error) curve.retry();
+              }}
+            />
           ) : (
             <div className="h-[300px] flex items-center justify-center">
               <BrandSpinner size="md" />
@@ -58,7 +66,7 @@ export function HistoryTeaser() {
                     : m.year}
                   {m.highlight && <Star className="inline w-3 h-3 ml-1 -mt-0.5 fill-primary text-primary" aria-hidden />}
                 </p>
-                <Link href={{ pathname: "/histoire" }} className="text-sm text-text-primary dark:text-gray-200 hover:text-primary leading-snug">
+                <Link href={{ pathname: "/histoire", hash: `jalon-${m.id}` }} className="text-sm text-text-primary dark:text-gray-200 hover:text-primary leading-snug">
                   {m.title}
                 </Link>
               </li>

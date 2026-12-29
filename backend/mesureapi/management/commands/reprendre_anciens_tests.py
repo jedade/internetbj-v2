@@ -19,15 +19,15 @@ class Command(BaseCommand):
         for mv in MetricValue.objects.filter(metric__slug="speedtests"):
             d = mv.data or {}
             client = d.get("client") or {}
-            if d.get("download") is None:
-                continue
+            if not isinstance(d.get("download"), (int, float)) or d["download"] <= 0:
+                continue  # test sans résultat
             exists = Measurement.objects.filter(
                 kind=MEASURE_KINDS.SPEED, measured_at=mv.frequency_value, download_mbps=d.get("download")
             ).exists()
             if exists:
                 continue
             lat, lon = client.get("lat"), client.get("lon")
-            commune = geo.commune_from_city(client.get("city", "")) or (geo.locate(lat, lon) if lat else None)
+            commune = geo.commune_from_city(client.get("city") or "") or (geo.locate(lat, lon) if lat else None)
             server = d.get("server") or {}
             Measurement.objects.create(
                 kind=MEASURE_KINDS.SPEED,
@@ -36,7 +36,7 @@ class Command(BaseCommand):
                 lat=geo.round_coord(lat),
                 lon=geo.round_coord(lon),
                 location_source=LOCATION_SOURCES.IP,
-                isp=client.get("isp", "")[:160],
+                isp=(client.get("isp") or "")[:160],
                 download_mbps=d.get("download"),
                 upload_mbps=d.get("upload"),
                 ping_ms=d.get("ping"),

@@ -1,18 +1,19 @@
 # Create your views here.
+from django.db.models import ProtectedError
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework import viewsets
-from rest_framework.throttling import AnonRateThrottle
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.exceptions import NotFound
 from rest_framework.filters import BaseFilterBackend, OrderingFilter
 from rest_framework.permissions import (
     SAFE_METHODS,
-    IsAdminUser,
+    BasePermission,
     IsAuthenticated,
 )
-from rest_framework_tracking.mixins import LoggingMixin
+
+from conf.throttling import IPRateThrottle
 
 from metricapi.constants import VISIBILITY
 from metricapi.models import Category, Metric, MetricValue, Menu
@@ -30,22 +31,40 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-class IsAdminOrReadOnly(IsAdminUser):
+# méthode HTTP → permission Django exigée (les mêmes que dans l'administration)
+WRITE_ACTIONS = {"POST": "add", "PUT": "change", "PATCH": "change", "DELETE": "delete"}
+
+
+def can_write(user, method, model):
+    """Compte d'équipe ET permission de son rôle : « is_staff » seul ne donne aucun droit d'écriture."""
+    action = WRITE_ACTIONS.get(method)
+    return bool(
+        action and user and user.is_active and user.is_staff
+        and user.has_perm(f"{model._meta.app_label}.{action}_{model._meta.model_name}")
+    )
+
+
+class IsAdminOrReadOnly(BasePermission):
     def has_permission(self, request, view):
-        is_admin = bool(request.user and request.user.is_staff)
-
-        if request.method in SAFE_METHODS:
-            return True
-        else:
-            return is_admin
+        return request.method in SAFE_METHODS or can_write(request.user, request.method, view.queryset.model)
 
 
-class SupersetTokenThrottle(AnonRateThrottle):
+class ProtectedDestroyMixin:
+    """Suppression d'un objet encore utilisé : 409 explicite au lieu d'une erreur 500."""
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response({"detail": "Suppression impossible : des données dépendent de cet élément."}, status=409)
+
+
+class SupersetTokenThrottle(IPRateThrottle):
     scope = "superset_token"
     rate = "60/min"
 
 
-class MenuViewSet(LoggingMixin, viewsets.ReadOnlyModelViewSet):
+class MenuViewSet(viewsets.ReadOnlyModelViewSet):
     """
     API endpoint for menu items
     """
@@ -59,13 +78,12 @@ class MenuViewSet(LoggingMixin, viewsets.ReadOnlyModelViewSet):
         ],
         responses={200: {'type': 'object', 'properties': {'token': {'type': 'string'}}}}
     )
-    @action(detail=False, methods=['get'], throttle_classes=[SupersetTokenThrottle])
+    # la page « Analyses » du site exige une connexion : l'API l'exige aussi, sinon la protection n'est que visuelle
+    @action(detail=False, methods=['get'], throttle_classes=[SupersetTokenThrottle], permission_classes=[IsAuthenticated])
     def get_token(self, request):
         from metricapi.utils import get_superset_guest_token, DashboardTokenException
         
         dashboard_uuid = request.query_params.get('dashboard_uuid')
-
-        logger.info(f"Request for token with dashboard_uuid: {dashboard_uuid}")
 
         if not dashboard_uuid:
             return Response({'error': 'dashboard_uuid parameter is required'}, status=400)
@@ -75,7 +93,7 @@ class MenuViewSet(LoggingMixin, viewsets.ReadOnlyModelViewSet):
             return Response({'error': 'Unknown dashboard'}, status=404)
 
         try:
-            token = get_superset_guest_token(dashboard_uuid, )
+            token = get_superset_guest_token(dashboard_uuid)
         except DashboardTokenException:
             logger.exception("Superset guest token failed")
             return Response({'error': 'Failed to retrieve token'}, status=502)
@@ -101,40 +119,30 @@ class MetricValueFilterBackend(BaseFilterBackend):
             if metric:
                 queryset = queryset.filter(metric=metric)
 
-        if year_key:
+        for key, raw, low, high in (("year", year_key, 1900, 2200), ("month", month_key, 1, 12), ("day", day_key, 1, 31)):
+            if not raw:
+                continue
             try:
-                year_key = int(year_key)
-                queryset = queryset.filter(frequency_value__year=year_key)
+                value = int(raw)
             except ValueError:
-                pass
-
-        if month_key:
-            try:
-                month_key = int(month_key)
-                queryset = queryset.filter(frequency_value__month=month_key)
-            except ValueError:
-                pass
-        if day_key:
-            try:
-                day_key = int(day_key)
-                queryset = queryset.filter(frequency_value__day=day_key)
-            except ValueError:
-                pass
-
-        newest = request.query_params.get("newest", None)
-
-        if newest:
-            try:
-                newest_int_val = int(newest)
-                if newest_int_val == 1:
-                    queryset = queryset.order_by("-frequency_value")[:1]
-            except ValueError:
-                pass
+                continue
+            if not low <= value <= high:
+                return queryset.none()  # date impossible : aucune valeur (et pas d'erreur 500)
+            queryset = queryset.filter(**{f"frequency_value__{key}": value})
 
         return queryset
 
 
-class MetricViewSet(LoggingMixin, viewsets.ModelViewSet):
+class NewestFilterBackend(BaseFilterBackend):
+    """« newest=1 » : la dernière valeur seulement. Appliqué après le tri (on ne peut plus trier une liste tronquée)."""
+
+    def filter_queryset(self, request, queryset, view):
+        if request.query_params.get("newest") == "1" and view.action == "list":
+            return queryset.order_by("-frequency_value", "-pk")[:1]
+        return queryset
+
+
+class MetricViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):
     serializer_class = MetricSerializer
     queryset = Metric.objects.all()
     permission_classes = [IsAdminOrReadOnly]
@@ -153,7 +161,7 @@ class MetricVisibilityPermission(IsAuthenticated):
         is_admin = bool(request.user and request.user.is_staff)
 
         if request.method not in SAFE_METHODS:
-            if is_admin:
+            if can_write(request.user, request.method, MetricValue):
                 return True
             # Écriture libre (allow_arbitrary_write) : création seulement, par un compte connecté.
             # Le corps de la requête n'est lu QUE pour une création (jamais pour une lecture : un GET
@@ -182,39 +190,22 @@ class MetricVisibilityPermission(IsAuthenticated):
             # privé, partiel ou archivé : réservé à l'équipe (l'inscription est ouverte à tous)
             return is_admin
 
-        return False
+        # lecture d'une valeur précise : équipe seulement (voir has_object_permission)
+        return is_admin
 
     def has_object_permission(self, request, view, obj):
-        is_authenticated = bool(request.user and request.user.is_authenticated)
-        is_admin = bool(request.user and request.user.is_staff)
-
+        # l'écriture libre ne concerne que la création : jamais la modification d'une valeur existante
         if request.method in SAFE_METHODS:
-            # Fall back to global permission logic for reads handled elsewhere
-            return False
-
-        if is_admin:
-            return True
-
-        # For object-level writes on MetricValue, allow if metric allows arbitrary write
-        try:
-            from metricapi.models import MetricValue as MV
-        except Exception:
-            MV = None
-
-        if MV and isinstance(obj, MV):
-            metric = obj.metric
-            if getattr(metric, 'allow_arbitrary_write', False):
-                return is_authenticated
-
-        return False
+            return bool(request.user and request.user.is_staff)
+        return can_write(request.user, request.method, MetricValue)
 
 
-class MetricValuesViewSet(LoggingMixin, viewsets.ModelViewSet):
+class MetricValuesViewSet(viewsets.ModelViewSet):
 
     serializer_class = MetricValueSerializer
-    queryset = MetricValue.objects.prefetch_related("metric").all()
+    queryset = MetricValue.objects.select_related("metric").order_by("frequency_value", "dimension", "pk")
 
-    filter_backends = [DjangoFilterBackend, MetricValueFilterBackend, OrderingFilter]
+    filter_backends = [DjangoFilterBackend, MetricValueFilterBackend, OrderingFilter, NewestFilterBackend]
     filterset_fields = ["frequency", "frequency_value"]
     ordering_fields = ["frequency_value"]
 
@@ -306,7 +297,7 @@ class MetricValuesViewSet(LoggingMixin, viewsets.ModelViewSet):
         return MetricValueSerializer
 
 
-class CategoryViewSet(viewsets.ModelViewSet):
+class CategoryViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):
     """ " Category endpoint that allows to get category list"""
 
     queryset = Category.objects.all()

@@ -1,616 +1,269 @@
+'use client';
+
 /**
- * Service reproduisant fidèlement la logique de Speedtest.net
- * Processus exact: Sélection serveur → Latence → Download → Upload → Résultats
+ * Test de débit : latence, descendant puis montant, vers le point de présence Cloudflare le plus proche.
+ *
+ * - Plusieurs transferts simultanés pendant une durée fixe : un seul flux n'atteint pas le débit d'une bonne connexion.
+ * - Le démarrage (montée en régime de TCP) est écarté du calcul.
+ * - Même serveur pour la latence et les deux sens.
+ * - Un test sans débit descendant est un échec : rien n'est affiché comme résultat, gardé ni envoyé.
  */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getClientInfo, type ClientInfo } from '@/lib/client-info';
+import { type Chunk, jitter, median, nextSize, windowMbps } from '@/lib/speedtest-math';
+import { uuid } from '@/lib/uuid';
 
-import React from 'react';
-import { IPv4OnlyService } from './ipv4-only-service';
+const HOST = 'https://speed.cloudflare.com';
+const PING_SAMPLES = 12;
+const WARMUP_MS = 1500;
+const DOWN = { streams: 4, durationMs: 8000, first: 500_000, max: 25_000_000, budget: 150_000_000 };
+const UP = { streams: 3, durationMs: 7000, first: 100_000, max: 5_000_000, budget: 60_000_000 };
+// un morceau montant commencé avant la fin peut encore se terminer
+const UP_GRACE_MS = 3000;
 
-export interface SpeedTestServer {
-  id: string;
-  name: string;
-  country: string;
-  city: string;
-  host: string;
-  ping: number;
-  distance: number;
-}
+export type SpeedPhase = 'idle' | 'ping' | 'download' | 'upload' | 'complete' | 'error';
+export type SpeedError = 'offline' | 'failed';
 
 export interface SpeedTestResults {
+  /** identifiant du test : renvoyé deux fois à l'API, il ne compte qu'une fois */
+  testId: string;
+  timestamp: Date;
   ping: number;
   jitter: number;
-  download: number; // Mbps
-  upload: number;   // Mbps
-  server: SpeedTestServer;
-  client: {
-    ip: string;
-    isp: string;
-    country: string;
-    city: string;
-    lat: number;
-    lon: number;
-  };
-  timestamp: Date;
-  testId: string;
+  /** Mbit/s */
+  download: number;
+  /** Mbit/s ; null si l'envoi n'a pas pu être mesuré */
+  upload: number | null;
+  server: string;
+  client: ClientInfo;
 }
 
 export interface SpeedTestProgress {
-  phase: 'idle' | 'server-selection' | 'ping' | 'download' | 'upload' | 'complete' | 'error';
-  progress: number; // 0-100
-  currentSpeed?: number; // Vitesse instantanée en Mbps
-  message: string;
-  phaseProgress?: number; // Progression dans la phase actuelle (0-100)
+  phase: SpeedPhase;
+  /** 0 à 100, tout le test */
+  progress: number;
+  ping?: number;
+  jitter?: number;
 }
 
-/**
- * Service Speedtest.net avec logique fidèle à l'original
- */
-export class SpeedTestNetService {
-  private onProgress?: (progress: SpeedTestProgress) => void;
-  private onSpeedUpdate?: (speed: number) => void; // Callback pour animation temps réel
-  private isRunning = false;
-  private abortController?: AbortController;
-  private selectedServer?: SpeedTestServer;
-
-  // Serveurs publics fiables pour les tests
-  private readonly testServers: Omit<SpeedTestServer, 'ping' | 'distance'>[] = [
-    {
-      id: 'cloudflare-1',
-      name: 'Cloudflare',
-      country: 'Global',
-      city: 'CDN Global',
-      host: 'speed.cloudflare.com'
-    },
-    {
-      id: 'google-1',
-      name: 'Google',
-      country: 'Global',
-      city: 'CDN Global',
-      host: 'www.google.com'
-    },
-    {
-      id: 'github-1',
-      name: 'GitHub',
-      country: 'Global',
-      city: 'CDN Global',
-      host: 'github.com'
-    },
-    {
-      id: 'httpbin-1',
-      name: 'HTTPBin',
-      country: 'Global',
-      city: 'Test Server',
-      host: 'httpbin.org'
-    }
-  ];
-
-  constructor(
-    onProgress?: (progress: SpeedTestProgress) => void,
-    onSpeedUpdate?: (speed: number) => void
-  ) {
-    this.onProgress = onProgress;
-    this.onSpeedUpdate = onSpeedUpdate;
-  }
-
-  /**
-   * Lance un test complet Speedtest.net
-   */
-  async runSpeedTest(): Promise<SpeedTestResults> {
-    if (this.isRunning) {
-      throw new Error('Un test est déjà en cours');
-    }
-
-    this.isRunning = true;
-    this.abortController = new AbortController();
-    
-    try {
-      // Phase 1: Sélection du serveur optimal
-      this.updateProgress({
-        phase: 'server-selection',
-        progress: 5,
-        message: 'Sélection du serveur optimal...'
-      });
-
-      this.selectedServer = await this.selectOptimalServer();
-
-      // Phase 2: Mesure de latence (ping/jitter)
-      this.updateProgress({
-        phase: 'ping',
-        progress: 15,
-        message: `Test de latence vers ${this.selectedServer.name}...`
-      });
-
-      const latencyResults = await this.measureLatency(this.selectedServer);
-
-      // Phase 3: Test de téléchargement
-      this.updateProgress({
-        phase: 'download',
-        progress: 30,
-        message: 'Test de téléchargement...'
-      });
-
-      const downloadSpeed = await this.measureDownloadSpeed();
-
-      // Phase 4: Test d'upload
-      this.updateProgress({
-        phase: 'upload',
-        progress: 70,
-        message: 'Test de téléversement...'
-      });
-
-      const uploadSpeed = await this.measureUploadSpeed();
-
-      // Phase 5: Récupération des informations client
-      const clientInfo = await this.getClientInfo();
-
-      // Finalisation
-      this.updateProgress({
-        phase: 'complete',
-        progress: 100,
-        message: 'Test terminé !'
-      });
-
-      const results: SpeedTestResults = {
-        ping: latencyResults.ping,
-        jitter: latencyResults.jitter,
-        download: downloadSpeed,
-        upload: uploadSpeed,
-        server: this.selectedServer,
-        client: clientInfo,
-        timestamp: new Date(),
-        testId: this.generateTestId()
-      };
-
-      this.isRunning = false;
-      return results;
-
-    } catch (error) {
-      this.isRunning = false;
-      console.error('Erreur lors du test Speedtest.net:', error);
-      
-      this.updateProgress({
-        phase: 'error',
-        progress: 0,
-        message: `Erreur: ${error instanceof Error ? error.message : 'Erreur inconnue'}`
-      });
-
-      throw error;
-    }
-  }
-
-  /**
-   * Sélection automatique du serveur optimal (comme Speedtest.net)
-   */
-  private async selectOptimalServer(): Promise<SpeedTestServer> {
-    const serverResults: SpeedTestServer[] = [];
-
-    for (const server of this.testServers) {
-      if (this.abortController?.signal.aborted) throw new Error('Test annulé');
-
-      try {
-        const startTime = performance.now();
-        
-        // Test de ping simple vers chaque serveur
-        await fetch(`https://${server.host}/favicon.ico?t=${Date.now()}`, {
-          mode: 'no-cors',
-          cache: 'no-cache',
-          signal: this.abortController?.signal
-        });
-        
-        const endTime = performance.now();
-        const ping = Math.round(endTime - startTime);
-        
-        serverResults.push({
-          ...server,
-          ping,
-          distance: ping // Approximation: plus le ping est bas, plus c'est "proche"
-        });
-
-        this.updateProgress({
-          phase: 'server-selection',
-          progress: 5 + (serverResults.length / this.testServers.length) * 10,
-          message: `Test serveur ${server.name}... (${ping}ms)`
-        });
-
-      } catch (error) {
-        console.warn(`Échec du test serveur ${server.name}:`, error);
-        // Ajouter avec ping élevé comme fallback
-        serverResults.push({
-          ...server,
-          ping: 999,
-          distance: 999
-        });
-      }
-    }
-
-    // Sélectionner le serveur avec le ping le plus bas
-    const optimalServer = serverResults.reduce((best, current) => 
-      current.ping < best.ping ? current : best
-    );
-
-    this.updateProgress({
-      phase: 'server-selection',
-      progress: 15,
-      message: `Serveur sélectionné: ${optimalServer.name} (${optimalServer.ping}ms)`
-    });
-
-    return optimalServer;
-  }
-
-  /**
-   * Mesure de latence précise avec jitter (comme Speedtest.net)
-   */
-  private async measureLatency(server: SpeedTestServer, samples: number = 5): Promise<{ ping: number; jitter: number }> {
-    const results: number[] = [];
-    const testUrl = `https://${server.host}`;
-
-    for (let i = 0; i < samples; i++) {
-      if (this.abortController?.signal.aborted) throw new Error('Test annulé');
-
-      try {
-        const startTime = performance.now();
-        
-        await fetch(`${testUrl}/favicon.ico?t=${Date.now()}&sample=${i}`, {
-          mode: 'no-cors',
-          cache: 'no-cache',
-          signal: this.abortController?.signal
-        });
-        
-        const endTime = performance.now();
-        const latency = endTime - startTime;
-        results.push(latency);
-
-        this.updateProgress({
-          phase: 'ping',
-          progress: 15 + (i / samples) * 15,
-          phaseProgress: (i / samples) * 100,
-          message: `Test de latence... ${i + 1}/${samples} (${Math.round(latency)}ms)`
-        });
-
-        // Pause entre les échantillons
-        await new Promise(resolve => setTimeout(resolve, 100));
-
-      } catch (error) {
-        console.warn(`Échec échantillon ping ${i + 1}:`, error);
-        results.push(server.ping); // Utiliser le ping initial comme fallback
-      }
-    }
-
-    const ping = Math.round(results.reduce((a, b) => a + b, 0) / results.length);
-    const jitter = results.length > 1 ? 
-      Math.round(Math.sqrt(results.reduce((sum, val) => sum + Math.pow(val - ping, 2), 0) / results.length)) : 
-      0;
-
-    return { ping, jitter };
-  }
-
-  /**
-   * Test de téléchargement progressif (comme Speedtest.net)
-   */
-  private async measureDownloadSpeed(): Promise<number> {
-    // Tailles de fichiers progressives comme Speedtest.net
-    const testSizes = [
-      { size: 1048576, label: '1MB' },    // 1MB
-      { size: 5242880, label: '5MB' },    // 5MB
-      { size: 10485760, label: '10MB' },  // 10MB
-      { size: 26214400, label: '25MB' },  // 25MB
-      { size: 52428800, label: '50MB' }   // 50MB
-    ];
-
-    const speeds: number[] = [];
-    let totalProgress = 0;
-
-    for (let i = 0; i < testSizes.length; i++) {
-      if (this.abortController?.signal.aborted) throw new Error('Test annulé');
-
-      const test = testSizes[i];
-      
-      try {
-        const startTime = performance.now();
-        
-        // Utiliser différentes sources pour les tests
-        const testUrls = [
-          `https://httpbin.org/bytes/${test.size}`,
-          `https://speed.cloudflare.com/__down?bytes=${test.size}`,
-          `https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png`
-        ];
-        
-        const testUrl = testUrls[i % testUrls.length];
-        
-        const response = await fetch(`${testUrl}?t=${Date.now()}`, {
-          cache: 'no-cache',
-          signal: this.abortController?.signal
-        });
-
-        if (!response.ok) continue;
-
-        // Lecture progressive pour animation temps réel
-        const reader = response.body?.getReader();
-        let receivedBytes = 0;
-        let lastUpdate = startTime;
-
-        if (reader) {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-
-            receivedBytes += value?.length || 0;
-            const currentTime = performance.now();
-            
-            // Mise à jour temps réel (60fps max)
-            if (currentTime - lastUpdate > 16) {
-              const duration = (currentTime - startTime) / 1000;
-              const currentSpeedMbps = (receivedBytes * 8) / (duration * 1024 * 1024);
-              
-              // Animation temps réel de la jauge
-              if (this.onSpeedUpdate && currentSpeedMbps > 0) {
-                this.onSpeedUpdate(currentSpeedMbps);
-              }
-
-              totalProgress = 30 + (i / testSizes.length) * 30 + (receivedBytes / test.size) * (30 / testSizes.length);
-              
-              this.updateProgress({
-                phase: 'download',
-                progress: totalProgress,
-                currentSpeed: currentSpeedMbps,
-                phaseProgress: (receivedBytes / test.size) * 100,
-                message: `Téléchargement ${test.label}... ${currentSpeedMbps.toFixed(1)} Mbps`
-              });
-
-              lastUpdate = currentTime;
-            }
-          }
-        }
-
-        const endTime = performance.now();
-        const duration = (endTime - startTime) / 1000;
-        const speedMbps = (receivedBytes * 8) / (duration * 1024 * 1024);
-
-        if (speedMbps > 0 && speedMbps < 2000) { // Filtrer les valeurs aberrantes
-          speeds.push(speedMbps);
-        }
-
-        // Pause entre les tests
-        await new Promise(resolve => setTimeout(resolve, 200));
-
-      } catch (error) {
-        console.warn(`Échec test téléchargement ${test.label}:`, error);
-      }
-    }
-
-    return speeds.length > 0 ? 
-      Math.round((speeds.reduce((a, b) => a + b, 0) / speeds.length) * 100) / 100 : 
-      0;
-  }
-
-  /**
-   * Test d'upload progressif (comme Speedtest.net)
-   */
-  private async measureUploadSpeed(): Promise<number> {
-    const testSizes = [
-      { size: 524288, label: '512KB' },   // 512KB
-      { size: 1048576, label: '1MB' },    // 1MB
-      { size: 2097152, label: '2MB' },    // 2MB
-      { size: 5242880, label: '5MB' },    // 5MB
-      { size: 10485760, label: '10MB' }   // 10MB
-    ];
-
-    const speeds: number[] = [];
-
-    for (let i = 0; i < testSizes.length; i++) {
-      if (this.abortController?.signal.aborted) throw new Error('Test annulé');
-
-      const test = testSizes[i];
-
-      try {
-        // Générer des données de test
-        const testData = new Uint8Array(test.size);
-        for (let j = 0; j < testData.length; j++) {
-          testData[j] = Math.floor(Math.random() * 256);
-        }
-
-        const startTime = performance.now();
-
-        const response = await fetch('/api/speedtest/upload', {
-          method: 'POST',
-          body: testData,
-          headers: {
-            'Content-Type': 'application/octet-stream',
-            'Content-Length': testData.length.toString()
-          },
-          signal: this.abortController?.signal
-        });
-
-        const endTime = performance.now();
-
-        if (response.ok) {
-          const duration = (endTime - startTime) / 1000;
-          const speedMbps = (testData.length * 8) / (duration * 1024 * 1024);
-
-          // Animation temps réel
-          if (this.onSpeedUpdate && speedMbps > 0) {
-            this.onSpeedUpdate(speedMbps);
-          }
-
-          if (speedMbps > 0 && speedMbps < 2000) {
-            speeds.push(speedMbps);
-          }
-
-          this.updateProgress({
-            phase: 'upload',
-            progress: 70 + (i / testSizes.length) * 25,
-            currentSpeed: speedMbps,
-            phaseProgress: ((i + 1) / testSizes.length) * 100,
-            message: `Téléversement ${test.label}... ${speedMbps.toFixed(1)} Mbps`
-          });
-        }
-
-        // Pause entre les tests
-        await new Promise(resolve => setTimeout(resolve, 300));
-
-      } catch (error) {
-        console.warn(`Échec test upload ${test.label}:`, error);
-      }
-    }
-
-    return speeds.length > 0 ? 
-      Math.round((speeds.reduce((a, b) => a + b, 0) / speeds.length) * 100) / 100 : 
-      0;
-  }
-
-  /**
-   * Récupération des informations client avec service IPv4 strict
-   */
-  private async getClientInfo(): Promise<SpeedTestResults['client']> {
-    try {
-      console.log('Utilisation du service IPv4 strict...');
-      const ipv4Service = new IPv4OnlyService(this.abortController);
-      const clientInfo = await ipv4Service.getIPv4ClientInfo();
-      
-      console.log('Informations client récupérées:', clientInfo);
-      
-      return {
-        ip: clientInfo.ip,
-        isp: clientInfo.isp,
-        country: clientInfo.country,
-        city: clientInfo.city,
-        lat: clientInfo.lat,
-        lon: clientInfo.lon
-      };
-
-    } catch (error) {
-      console.warn('Échec récupération info client:', error);
-      
-      return {
-        ip: 'IPv4 non disponible',
-        isp: 'Inconnu',
-        country: '',
-        city: '',
-        lat: 0,
-        lon: 0
-      };
-    }
-  }
-
-
-  /**
-   * Génère un ID unique pour le test
-   */
-  private generateTestId(): string {
-    return `speedtest_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-  }
-
-  /**
-   * Annule le test en cours
-   */
-  abort(): void {
-    if (this.abortController && this.isRunning) {
-      this.abortController.abort();
-      this.isRunning = false;
-      
-      this.updateProgress({
-        phase: 'idle',
-        progress: 0,
-        message: 'Test annulé'
-      });
-    }
-  }
-
-  /**
-   * Vérifie si un test est en cours
-   */
-  isTestRunning(): boolean {
-    return this.isRunning;
-  }
-
-  /**
-   * Met à jour le progrès du test
-   */
-  private updateProgress(progress: SpeedTestProgress): void {
-    if (this.onProgress) {
-      this.onProgress(progress);
-    }
-  }
+type Report = (p: SpeedTestProgress, speed?: number) => void;
+
+const round = (v: number, digits: number) => Math.round(v * 10 ** digits) / 10 ** digits;
+const url = (path: string) => `${HOST}${path}${path.includes('?') ? '&' : '?'}r=${Math.random().toString(36).slice(2)}`;
+
+/** Latence d'un échange : attente du premier octet si le navigateur la donne, sinon durée totale. */
+async function pingOnce(signal: AbortSignal): Promise<{ ms: number; headers: Headers }> {
+  const target = url('/__down?bytes=0');
+  const t0 = performance.now();
+  const r = await fetch(target, { cache: 'no-store', signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]) });
+  const total = performance.now() - t0;
+  await r.arrayBuffer();
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const entry = performance.getEntriesByName(target).at(-1) as PerformanceResourceTiming | undefined;
+  performance.clearResourceTimings();
+  const wait = entry && entry.requestStart > 0 ? entry.responseStart - entry.requestStart : 0;
+  // temps passé dans le serveur, annoncé par Cloudflare : à retirer de la latence réseau
+  const server = (r.headers.get('server-timing') ?? '').matchAll(/cfSpeed\w+;dur=([\d.]+)/g);
+  const busy = Array.from(server).reduce((s, m) => s + Number(m[1]), 0);
+  const ms = wait > 0 ? wait : total;
+  return { ms: ms - busy > 1 ? ms - busy : ms, headers: r.headers };
 }
 
-/**
- * Hook React pour utiliser le service Speedtest.net
- */
-export function useSpeedTestNet() {
-  const [isRunning, setIsRunning] = React.useState(false);
-  const [progress, setProgress] = React.useState<SpeedTestProgress>({
-    phase: 'idle',
-    progress: 0,
-    message: 'Prêt à tester'
-  });
-  const [results, setResults] = React.useState<SpeedTestResults | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const [currentSpeed, setCurrentSpeed] = React.useState<number>(0);
-  
-  const serviceRef = React.useRef<SpeedTestNetService | null>(null);
-
-  const startTest = React.useCallback(async () => {
-    if (isRunning) return;
-    
+async function measureLatency(signal: AbortSignal, report: Report) {
+  const samples: number[] = [];
+  let headers: Headers | null = null;
+  // premier échange : ouverture de la connexion, non compté
+  headers = (await pingOnce(signal)).headers;
+  for (let i = 0; i < PING_SAMPLES; i++) {
     try {
-      setIsRunning(true);
-      setError(null);
-      setResults(null);
-      setCurrentSpeed(0);
-      setProgress({ phase: 'idle', progress: 0, message: 'Initialisation...' });
-      
-      serviceRef.current = new SpeedTestNetService(
-        (progressUpdate) => setProgress(progressUpdate),
-        (speed) => setCurrentSpeed(speed) // Callback pour animation temps réel
-      );
-      
-      const testResults = await serviceRef.current.runSpeedTest();
-      
-      setResults(testResults);
-      setProgress({ phase: 'complete', progress: 100, message: 'Test terminé !' });
-      
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur inconnue';
-      console.error('Erreur lors du test Speedtest.net:', err);
-      
-      if (errorMessage !== 'Test annulé') {
-        setError(errorMessage);
-        setProgress({ phase: 'error', progress: 0, message: 'Erreur: ' + errorMessage });
+      samples.push((await pingOnce(signal)).ms);
+    } catch (error) {
+      if (signal.aborted) throw error;
+    }
+    report({ phase: 'ping', progress: 2 + (i / PING_SAMPLES) * 8 });
+  }
+  if (samples.length < 3) throw new Error('latence');
+  return { ping: Math.max(1, Math.round(median(samples))), jitter: round(jitter(samples), 1), headers };
+}
+
+/** Affiche le débit des deux dernières secondes pendant la mesure. */
+function liveSpeed(chunks: Chunk[], start: number) {
+  const now = performance.now();
+  return windowMbps(chunks, Math.max(start, now - 2000), now);
+}
+
+async function measureDownload(signal: AbortSignal, report: (share: number, speed: number) => void): Promise<number> {
+  const stop = new AbortController();
+  const both = AbortSignal.any([signal, stop.signal]);
+  const start = performance.now();
+  const chunks: Chunk[] = [];
+  let received = 0;
+  let failures = 0;
+
+  const stream = async () => {
+    let size = DOWN.first;
+    while (!both.aborted && failures < 6) {
+      const t0 = performance.now();
+      try {
+        const r = await fetch(url(`/__down?bytes=${size}`), { cache: 'no-store', signal: both });
+        if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}`);
+        const reader = r.body.getReader();
+        let last = performance.now();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const now = performance.now();
+          chunks.push({ start: last, end: now, bytes: value.byteLength });
+          received += value.byteLength;
+          last = now;
+        }
+        size = nextSize(size, performance.now() - t0, 1500, DOWN.max);
+      } catch {
+        if (both.aborted) return;
+        failures++;
+        await new Promise((r) => setTimeout(r, 200));
       }
-    } finally {
-      setIsRunning(false);
-      serviceRef.current = null;
     }
-  }, [isRunning]);
+  };
 
-  const stopTest = React.useCallback(() => {
-    if (serviceRef.current) {
-      serviceRef.current.abort();
-      serviceRef.current = null;
-    }
-    setIsRunning(false);
-    setCurrentSpeed(0);
-    setProgress({ phase: 'idle', progress: 0, message: 'Test annulé' });
-  }, []);
+  const timer = setInterval(() => {
+    const elapsed = performance.now() - start;
+    report(Math.min(1, elapsed / DOWN.durationMs), liveSpeed(chunks, start));
+    if (elapsed >= DOWN.durationMs || received >= DOWN.budget) stop.abort();
+  }, 100);
+  try {
+    await Promise.all(Array.from({ length: DOWN.streams }, stream));
+  } finally {
+    clearInterval(timer);
+    stop.abort();
+  }
+  signal.throwIfAborted();
+  const end = chunks.at(-1)?.end ?? start;
+  // connexion très rapide : le volume maximal est atteint avant la fin de la montée en régime
+  const from = end - start > 2 * WARMUP_MS ? start + WARMUP_MS : start;
+  return windowMbps(chunks, from, end);
+}
 
-  const resetTest = React.useCallback(() => {
-    if (isRunning) {
-      stopTest();
+async function measureUpload(signal: AbortSignal, report: (share: number, speed: number) => void): Promise<number | null> {
+  const start = performance.now();
+  const deadline = start + UP.durationMs;
+  const hard = AbortSignal.any([signal, AbortSignal.timeout(UP.durationMs + UP_GRACE_MS)]);
+  // données aléatoires : un réseau qui compresse ne peut pas embellir le résultat
+  const pool = new Uint8Array(UP.max);
+  for (let i = 0; i < pool.length; i += 65536) crypto.getRandomValues(pool.subarray(i, Math.min(i + 65536, pool.length)));
+  const chunks: Chunk[] = [];
+  let sent = 0;
+  let failures = 0;
+
+  const stream = async () => {
+    let size = UP.first;
+    while (performance.now() < deadline && sent < UP.budget && failures < 6 && !hard.aborted) {
+      const t0 = performance.now();
+      try {
+        const r = await fetch(url('/__up'), { method: 'POST', body: new Blob([pool.subarray(0, size)]), signal: hard });
+        await r.arrayBuffer();
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const end = performance.now();
+        chunks.push({ start: t0, end, bytes: size });
+        sent += size;
+        size = nextSize(size, end - t0, 700, UP.max);
+      } catch {
+        if (hard.aborted) return;
+        failures++;
+        await new Promise((r) => setTimeout(r, 200));
+      }
     }
-    setResults(null);
-    setError(null);
-    setCurrentSpeed(0);
-    setProgress({ phase: 'idle', progress: 0, message: 'Prêt à tester' });
-  }, [isRunning, stopTest]);
+  };
+
+  const timer = setInterval(() => report(Math.min(1, (performance.now() - start) / UP.durationMs), liveSpeed(chunks, start)), 150);
+  try {
+    await Promise.all(Array.from({ length: UP.streams }, stream));
+  } finally {
+    clearInterval(timer);
+  }
+  signal.throwIfAborted();
+  if (!chunks.length) return null;
+  const end = Math.min(deadline, Math.max(...chunks.map((c) => c.end)));
+  const from = end - start > 2 * WARMUP_MS ? start + WARMUP_MS : start;
+  return windowMbps(chunks, from, end) || null;
+}
+
+export async function runSpeedTest(signal: AbortSignal, report: Report): Promise<SpeedTestResults> {
+  report({ phase: 'ping', progress: 1 });
+  const info = getClientInfo();
+  const { ping, jitter: jit, headers } = await measureLatency(signal, report);
+  const measured = { ping, jitter: jit };
+
+  const download = await measureDownload(signal, (share, speed) => report({ phase: 'download', progress: 10 + share * 45, ...measured }, speed));
+  if (!(download > 0)) throw new Error('descendant');
+
+  report({ phase: 'upload', progress: 55, ...measured }, 0);
+  const upload = await measureUpload(signal, (share, speed) => report({ phase: 'upload', progress: 55 + share * 44, ...measured }, speed));
+
+  const client = { ...(await info) };
+  signal.throwIfAborted();
+  // le serveur de test voit aussi le pays : utile si la géolocalisation n'a pas répondu
+  const country = (headers.get('cf-meta-country') ?? '').toUpperCase();
+  if (!client.country && /^[A-Z]{2}$/.test(country)) client.country = country;
+  const colo = headers.get('cf-meta-colo') ?? '';
 
   return {
-    isRunning,
-    progress,
-    results,
-    error,
-    currentSpeed, // Vitesse temps réel pour animation
-    startTest,
-    stopTest,
-    resetTest
+    testId: uuid(),
+    timestamp: new Date(),
+    ...measured,
+    download: round(download, 2),
+    upload: upload === null ? null : round(upload, 2),
+    server: /^[A-Z]{3}$/.test(colo) ? `Cloudflare ${colo}` : 'Cloudflare',
+    client,
   };
+}
+
+const IDLE: SpeedTestProgress = { phase: 'idle', progress: 0 };
+
+/** État du test pour l'interface. `onResult` n'est appelé qu'une fois par test réussi. */
+export function useSpeedTestNet(onResult: (r: SpeedTestResults) => void) {
+  const [progress, setProgress] = useState(IDLE);
+  const [currentSpeed, setCurrentSpeed] = useState(0);
+  const [results, setResults] = useState<SpeedTestResults | null>(null);
+  const [error, setError] = useState<SpeedError | null>(null);
+  const controller = useRef<AbortController | null>(null);
+
+  // page quittée : le test s'arrête, il ne consomme plus de données
+  useEffect(() => () => controller.current?.abort(), []);
+
+  const reset = useCallback(() => {
+    controller.current?.abort();
+    controller.current = null;
+    setProgress(IDLE);
+    setCurrentSpeed(0);
+    setResults(null);
+    setError(null);
+  }, []);
+
+  const start = useCallback(async () => {
+    reset();
+    const mine = new AbortController();
+    controller.current = mine;
+    const current = () => controller.current === mine && !mine.signal.aborted;
+    try {
+      const r = await runSpeedTest(mine.signal, (p, speed = 0) => {
+        if (!current()) return;
+        setProgress(p);
+        setCurrentSpeed(speed);
+      });
+      if (!current()) return;
+      setResults(r);
+      setProgress({ phase: 'complete', progress: 100, ping: r.ping, jitter: r.jitter });
+      onResult(r);
+    } catch {
+      if (!current()) return;
+      setError(navigator.onLine ? 'failed' : 'offline');
+      setProgress({ phase: 'error', progress: 0 });
+    } finally {
+      if (controller.current === mine) controller.current = null;
+    }
+  }, [onResult, reset]);
+
+  const isRunning = progress.phase === 'ping' || progress.phase === 'download' || progress.phase === 'upload';
+  return { isRunning, progress, results, error, currentSpeed, start, reset };
 }

@@ -1,19 +1,32 @@
-import functools
+import logging
 import time
 
-import requests
+import httpx
 from django.conf import settings
-import logging
+from django.core.cache import cache
 
 logger = logging.getLogger(__name__)
 
+# Un jeton invité Superset dure 5 min par défaut : gardé 1 min, il évite trois appels à Superset par visiteur
+GUEST_TOKEN_CACHE = 60
+GUEST_USERNAME = "visiteur-internetbj"  # nom neutre : le jeton est lisible par le visiteur
 
-import httpx
 
 class DashboardTokenException(Exception):
     pass
 
+
 def get_superset_guest_token(dashboard_uuid: str):
+    key = f"superset:guest:{dashboard_uuid}"
+    token = cache.get(key)
+    if not token:
+        token = _request_guest_token(dashboard_uuid)
+        if token:
+            cache.set(key, token, GUEST_TOKEN_CACHE)
+    return token
+
+
+def _request_guest_token(dashboard_uuid: str):
     """
     Get a guest token from Apache Superset for embedding dashboards
 
@@ -28,14 +41,13 @@ def get_superset_guest_token(dashboard_uuid: str):
     step = "start"
 
     logger.info(
-        "superset_guest_token.start dashboard_uuid=%s base_url=%s username=%s",
+        "superset_guest_token.start dashboard_uuid=%s base_url=%s",
         dashboard_uuid,
         base_url,
-        username,
     )
 
     try:
-        with httpx.Client(timeout=10.0) as client:
+        with httpx.Client(timeout=5.0) as client:
             # Step 1: Get access token
             login_url = f"{base_url}/api/v1/security/login"
             login_data = {
@@ -44,12 +56,6 @@ def get_superset_guest_token(dashboard_uuid: str):
                 "refresh": False,
                 "username": username
             }
-            sanitized_login_data = {**login_data, "password": "***"}
-            logger.info(
-                "superset_guest_token.login_request url=%s payload=%s",
-                login_url,
-                sanitized_login_data,
-            )
             step = "login"
             t0 = time.perf_counter()
             login_response = client.post(login_url, json=login_data)
@@ -92,7 +98,7 @@ def get_superset_guest_token(dashboard_uuid: str):
             )
 
             # Step 3: Get guest token
-            guest_token_url =f"{settings.SUPERSET_DOMAIN}/api/v1/security/guest_token/"
+            guest_token_url = f"{base_url}/api/v1/security/guest_token/"
             guest_headers = {
                 "Authorization": f"Bearer {access_token}",
                 "X-CSRF-Token": csrf_token,
@@ -103,7 +109,7 @@ def get_superset_guest_token(dashboard_uuid: str):
                 "resources": [
                     {"id": dashboard_uuid, "type": "dashboard"}
                 ],
-                "user": {"username": username},
+                "user": {"username": GUEST_USERNAME},
                 "rls": [
                     # {"clause": "team_id IN (1)"}
                 ]

@@ -21,9 +21,9 @@ def prevent_delete_user(sender, instance, **kwargs):
 # --- Invalidation du cache de l'API v2 dès qu'une donnée change ---
 from django.db.models.signals import post_delete  # noqa: E402
 
-from metricapi.api_v2 import bump_data_version  # noqa: E402
+from metricapi.api_v2 import bump_on_commit  # noqa: E402
 from metricapi.models import Category, Metric, MetricValue, Milestone  # noqa: E402
 
 for _model in (Category, Metric, MetricValue, Milestone):
-    post_save.connect(bump_data_version, sender=_model, dispatch_uid=f"v2cache_save_{_model.__name__}")
-    post_delete.connect(bump_data_version, sender=_model, dispatch_uid=f"v2cache_del_{_model.__name__}")
+    post_save.connect(bump_on_commit, sender=_model, dispatch_uid=f"v2cache_save_{_model.__name__}")
+    post_delete.connect(bump_on_commit, sender=_model, dispatch_uid=f"v2cache_del_{_model.__name__}")

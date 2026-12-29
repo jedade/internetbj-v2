@@ -63,6 +63,8 @@ class Measurement(models.Model):
     lon = models.FloatField(null=True, blank=True)
     location_source = models.CharField(max_length=10, choices=LOCATION_SOURCES, default=LOCATION_SOURCES.NONE)
     accuracy_m = models.PositiveIntegerField("Précision (m)", null=True, blank=True)
+    # pays de la connexion (géolocalisation IP) : une mesure faite à l'étranger n'entre pas dans les chiffres du Bénin
+    country = models.CharField("Pays (géoloc. IP)", max_length=2, blank=True, default="")
 
     # Réseau
     isp = models.CharField("Fournisseur (géoloc. IP)", max_length=160, blank=True, default="")
@@ -79,6 +81,8 @@ class Measurement(models.Model):
     server = models.CharField("Serveur de test", max_length=160, blank=True, default="")
 
     # Origine
+    # identifiant créé par le navigateur pour CETTE mesure : un renvoi après coupure ne crée pas de doublon
+    client_ref = models.UUIDField("Référence de la mesure (navigateur)", null=True, blank=True, unique=True, editable=False)
     client_id = models.CharField("Identifiant anonyme du navigateur", max_length=64, blank=True, default="", db_index=True)
     ip_hash = models.CharField(max_length=64, blank=True, default="", db_index=True)
     user = models.ForeignKey("auth.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="measurements")

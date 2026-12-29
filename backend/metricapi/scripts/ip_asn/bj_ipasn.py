@@ -210,17 +210,17 @@ class BjIpAsnDataCollector(DataCollectionScriptBase):
         because this script take time to complete, we need to save the result by parts into redis
         """
 
+        # l'adresse vient d'un fichier externe et part dans une ligne de commande : format vérifié strictement
+        ip_addr = str(ipaddress.ip_network(ip_addr, strict=False))
         mas = masscan.PortScanner()
         save_date = self.context.get("save_date", None)
 
-        month = save_date.month
-
-        ip_key = f"{ip_addr}-month-{month}"
+        ip_key = f"{ip_addr}-month-{save_date:%Y-%m}"
         scan_result = cache.get(ip_key)
 
         if not scan_result:
             try:
-                mas.scan(ip_addr, ports="0-65535", arguments="--max-rate 1000000")
+                mas.scan(ip_addr, ports="0-65535", arguments="--max-rate 1000")
                 scan_result = mas.scan_result.get("scan", {})
                 ip_key_timeout = 2 * 7 * 24 * 60 * 60  # 2 weeks
                 cache.set(ip_key, scan_result, ip_key_timeout)
@@ -256,7 +256,7 @@ class BjIpAsnDataCollector(DataCollectionScriptBase):
                             if v not in open_port_list:
                                 open_port_list.append(v)
 
-                open_port_mapping.append({"ip": ip_v4, "ports": open_port_list})
+                open_port_mapping.append({"ip": ip, "ports": open_port_list})
 
         MetricValue.objects.create(
             metric=metric,
@@ -561,7 +561,7 @@ class BjIpAsnDataCollector(DataCollectionScriptBase):
         return True
 
     def collect_data(self, *args, **kwargs):
-        url = "http://ftp.afrinic.net/stats/afrinic/delegated-afrinic-extended-latest"
+        url = "https://ftp.afrinic.net/pub/stats/afrinic/delegated-afrinic-extended-latest"
 
         save_date = self.get_script_save_date(kwargs.get("save_date"))
 

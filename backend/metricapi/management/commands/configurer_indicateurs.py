@@ -40,15 +40,16 @@ class Command(BaseCommand):
             themes = self._themes(cfg.get("themes", []))
             if not sans_complements and Path(complements).exists():
                 with open(complements, "rb") as fh:
-                    rep = import_rows(read_rows(fh, complements))
+                    # valeurs de départ : jamais à la place d'une valeur synchronisée ou corrigée depuis
+                    rep = import_rows(read_rows(fh, complements), only_create=True)
                 if not dry_run:
                     log_import(rep, f"config:{Path(complements).name}")
                 self.stdout.write(f"Compléments : {rep.summary()}")
                 for line, msg in rep.errors:
                     self.stderr.write(f"  ligne {line} : {msg}")
             missing, n = self._metrics(cfg.get("metrics", {}), themes)
-            grouped, unknown = self._groups(cfg.get("groups", {}), themes)
-            missing += unknown
+            grouped, unknown = self._groups(cfg.get("groups", {}))
+            missing = sorted(set(missing) | set(unknown))
             removed = self._obsolete(cfg.get("obsolete_themes", []), themes)
             self.stdout.write(
                 f"Thèmes configurés : {len(themes)} · indicateurs configurés : {n} · "
@@ -56,6 +57,11 @@ class Command(BaseCommand):
             )
             if missing:
                 self.stderr.write(f"Indicateurs absents de la base (ignorés) : {', '.join(missing)}")
+                self.stderr.write(self.style.WARNING(
+                    f"ATTENTION : {len(missing)} indicateur(s) du fichier de configuration n'existent pas encore. "
+                    "Importer d'abord le classeur (import_indicateurs), puis relancer configurer_indicateurs : "
+                    "sans cela, ces indicateurs n'apparaîtront pas sur le site."
+                ))
             if dry_run:
                 transaction.set_rollback(True)
                 self.stdout.write(self.style.WARNING("SIMULATION : rien n'a été enregistré."))
@@ -113,9 +119,8 @@ class Command(BaseCommand):
             n += 1
         return missing, n
 
-    def _groups(self, groups, themes):
-        """Sous-groupes : réinitialise les thèmes configurés puis applique les groupes du fichier."""
-        Metric.objects.filter(category__in=themes.values()).exclude(group="").update(group="")
+    def _groups(self, groups):
+        """Applique les sous-groupes du fichier. Ceux réglés dans l'administration pour d'autres indicateurs restent."""
         n, unknown = 0, []
         for name, slugs in (groups or {}).items():
             found = set(Metric.objects.filter(slug__in=slugs).values_list("slug", flat=True))

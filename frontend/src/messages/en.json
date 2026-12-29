@@ -8,14 +8,24 @@
     "documentation": "Documentation",
     "logout": "Logout",
     "indicators": "Indicators",
-    "map": "Map"
+    "map": "Map",
+    "skip": "Skip to content",
+    "label": "Main navigation",
+    "open": "Open the menu",
+    "expand": "Expand the menu",
+    "collapse": "Collapse the menu",
+    "footer": "© {year} Internet.bj · ISOC Benin",
+    "footerShort": "© {year}"
   },
   "header": {
     "login": "Login",
     "language": {
       "french": "Français",
-      "english": "English"
-    }
+      "english": "English",
+      "label": "Language"
+    },
+    "lightTheme": "Switch to light theme",
+    "darkTheme": "Switch to dark theme"
   },
   "auth": {
     "login": "Login",
@@ -31,29 +41,44 @@
     "hasAccount": "Already have an account?",
     "registerHere": "Register here",
     "loginHere": "Login here",
-    "registrationSuccess": "Registration successful!",
     "accountCreated": "Account created successfully!",
     "verificationEmailSent": "A verification email has been sent to your email address. Please click on the link in the email to activate your account.",
     "onceActivated": "Once your account is activated, you will be able to log in with your credentials.",
     "goToLogin": "Go to login",
-    "close": "Close",
     "submit": "Log in",
     "submitRegister": "Register",
-    "loading": "Loading...",
     "errors": {
-      "invalidCredentials": "Invalid credentials",
-      "registrationFailed": "Registration failed",
-      "networkError": "Connection error"
+      "invalidCredentials": "Wrong username or password.",
+      "invalidCode": "Wrong or expired code.",
+      "sessionExpired": "Your session has expired. Please log in again.",
+      "invalidLink": "This link is invalid or has expired.",
+      "tooManyAttempts": "Too many attempts. Try again in a few minutes.",
+      "networkError": "Unable to reach the server. Check your Internet access.",
+      "unexpected": "Something went wrong. Try again in a moment."
     },
     "mfa": {
       "title": "Sign-in check",
       "sent": "A 6-digit code has just been sent to {email}. It is valid for {minutes} minutes.",
       "label": "Code received by email",
       "submit": "Confirm",
-      "invalid": "Wrong or expired code.",
       "resend": "Send a new code",
       "resent": "A new code has been sent.",
       "back": "Back"
+    },
+    "dialog": "Log in or register",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "validation": {
+      "usernameRequired": "Enter your username.",
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "This email address is not valid.",
+      "passwordMin": "The password must be at least 8 characters long.",
+      "passwordRequired": "Enter your password.",
+      "usernameMin": "The username must be at least 3 characters long.",
+      "firstNameRequired": "Enter your first name.",
+      "lastNameRequired": "Enter your last name.",
+      "passwordMismatch": "The two passwords do not match.",
+      "refused": "This value was not accepted. For a password, choose a longer and less common one."
     }
   },
   "dashboard": {
@@ -61,35 +86,21 @@
     "loading": "Loading metrics...",
     "error": "Error loading metrics",
     "internetUsers": {
-      "title": "Number of internet users in Benin",
-      "description": "14.4 million inhabitants"
+      "title": "Number of internet users in Benin"
     },
     "domains": {
-      "title": "Number of active .Bj domains",
+      "title": "Number of active .bj domains",
       "since": "Since"
     },
     "ipAddresses": {
       "title": "IP Addresses",
       "ipv4": "IPv4",
-      "ipv6": "IPv6",
       "yourIpv4": "Your IPv4 address",
-      "copyIp": "Copy IP address"
-    },
-    "penetration": {
-      "title": "Internet penetration",
-      "rate": "Internet penetration rate in Benin",
-      "fixed": "Fixed internet",
-      "mobile": "Mobile internet"
-    },
-    "mobileCost": {
-      "title": "Cost of mobile data gigabyte"
-    },
-    "mobileSpeed": {
-      "title": "Average mobile connection speed"
+      "copyIp": "Copy IP address",
+      "copied": "Address copied"
     },
     "populationShare": "{pct} of the population · {period}",
     "ipv6Blocks": "IPv6 (/32 blocks)",
-    "source": "Source: {source}",
     "allIndicators": "See all indicators"
   },
   "measures": {
@@ -104,7 +115,6 @@
     "history": {
       "title": "Performance test history",
       "clearHistory": "Clear history",
-      "loading": "Loading history...",
       "noTests": "No tests performed yet",
       "startFirstTest": "Run your first speed test to see the history here",
       "tableHeaders": {
@@ -114,62 +124,45 @@
         "upload": "Upload",
         "location": "Location",
         "operator": "Operator",
-        "actions": "Actions"
+        "actions": "Actions",
+        "sending": "Sending"
       },
       "deleteTest": "Delete this test",
       "deleteTestConfirm": "Delete this test?",
       "clearHistoryConfirm": "Are you sure you want to delete all history?",
-      "showingRecent": "Showing 10 most recent tests out of {count} total"
+      "showingRecent": "Showing 10 most recent tests out of {count} total",
+      "sync": {
+        "pending": "Waiting to be sent",
+        "sent": "Sent",
+        "rejected": "Refused",
+        "local": "On this device"
+      }
     },
     "speedTest": {
-      "title": "Speed test",
-      "interfaceTitle": "Speed Test",
-      "start": "Start test",
+      "interfaceTitle": "Speed test",
       "startButton": "Test your connection speed",
+      "againButton": "Test again",
       "stopButton": "Stop test",
+      "reset": "Clear the result",
+      "progress": "Test progress",
+      "dataUse": "The test uses up to 210 MB of data, less on a slow connection.",
       "download": "Download",
       "upload": "Upload",
       "ping": "Ping",
       "jitter": "Jitter",
-      "server": "Server",
-      "serverSelection": "Automatic server selection...",
-      "location": "Location...",
-      "share": "Share",
       "shareResults": "Share results",
-      "copyLink": "Copy link",
-      "shareOn": "Share on",
-      "facebook": "Facebook",
-      "twitter": "Twitter",
-      "whatsapp": "WhatsApp",
-      "linkCopied": "Link copied!",
-      "generating": "Generating...",
-      "shareableLink": "Shareable link",
-      "expiresOn": "Expires on",
+      "uploadFailed": "The upload speed could not be measured. The other values are valid.",
       "messages": {
-        "ready": "Ready to test",
-        "initializing": "Initializing...",
-        "serverSelection": "Selecting optimal server...",
-        "testingServer": "Testing server {name}... ({ping}ms)",
-        "serverSelected": "Server selected: {name} ({ping}ms)",
-        "latencyTest": "Latency test to {name}...",
-        "latencyProgress": "Latency test... {current}/{total} ({ping}ms)",
-        "downloadTest": "Download test...",
-        "downloadProgress": "Download {label}... {speed} Mbps",
-        "uploadTest": "Upload test...",
-        "uploadProgress": "Upload {label}... {speed} Mbps",
-        "complete": "Test complete!",
-        "cancelled": "Test cancelled",
-        "error": "Error: {message}",
-        "unknownError": "Unknown error"
+        "idle": "Ready to test",
+        "ping": "Measuring latency…",
+        "download": "Measuring download…",
+        "upload": "Measuring upload…",
+        "complete": "Test complete",
+        "offline": "You are offline.",
+        "failed": "The test did not finish. Check your connection and try again."
       },
       "phases": {
-        "download": "DOWNLOAD",
-        "upload": "UPLOAD",
-        "ping": "LATENCY",
-        "server": "SERVER",
-        "serverSelection": "Server",
-        "testInProgress": "Test in progress...",
-        "phaseProgress": "{progress}% - Phase {phase}"
+        "testInProgress": "Test in progress…"
       }
     },
     "types": {
@@ -238,10 +231,10 @@
       "legendSpeed": "Median download speed",
       "legendShare": "Share of positive results",
       "noData": "No measurement",
-      "tooFew": "Fewer than {n} measurements",
+      "tooFew": "Fewer than {n} people",
       "national": "Benin",
       "measures": "{count, plural, =0 {no measurement} one {# measurement} other {# measurements}}",
-      "located": "{located} located measurements · {gps} % from a precise position",
+      "located": "{located, plural, one {# located measurement} other {# located measurements}} · {gps} % from a precise position",
       "download": "Download",
       "upload": "Upload",
       "ping": "Latency",
@@ -253,7 +246,11 @@
       "hint": "Grey municipalities do not have enough measurements yet. Every test counts!",
       "source": "Municipal boundaries: geoBoundaries (public domain).",
       "department": "Department: {name}",
-      "openFull": "See the full map"
+      "openFull": "See the full map",
+      "loadError": "The measurements could not be loaded.",
+      "asTable": "View as a table",
+      "commune": "Municipality",
+      "count": "Measurements"
     },
     "net": {
       "run": "Run the test",
@@ -289,8 +286,10 @@
         "reachable": "reachable",
         "blocked": "unreachable",
         "explain": "DNSSEC protects against forged DNS answers. The test tries a deliberately mis-signed domain: a validating resolver refuses it."
-      }
-    }
+      },
+      "notSent": "The result could not be sent."
+    },
+    "publicNotice": "When a test ends, its result is sent to Internet.bj with your operator and municipality, without your IP address, to feed the map."
   },
   "about": {
     "title": "About",
@@ -309,130 +308,76 @@
       "internetSocietyFoundation": "Internet Society Foundation",
       "afrinic": "AFRINIC",
       "icann": "ICANN"
-    },
-    "banner": "Internet.bj Banner"
+    }
   },
   "analyses": {
     "title": "Analyses",
-    "loading": "Loading analyses...",
-    "error": "Error loading analyses",
     "page": {
-      "title": "Analyses and Dashboards",
-      "subtitle": "Explore data and visualizations of the Internet in Benin",
-      "loading": "Loading analyses...",
-      "loadError": "Loading error",
-      "loadErrorDescription": "Unable to load analyses. Please try again later.",
-      "available": "Available analyses",
-      "status": "Data status",
-      "visualizations": "Visualizations",
-      "defaultDescription": "Analysis of Internet data in Benin",
+      "subtitle": "Explore data and visualisations of the Internet in Benin",
+      "loading": "Loading analyses…",
+      "loadError": "The analyses could not be loaded.",
       "viewAnalysis": "View analysis",
       "noAnalyses": "No analyses available",
-      "comingSoon": "Analyses will be available soon.",
-      "idLabel": "ID: {id}"
+      "comingSoon": "Analyses will be available soon."
     },
     "detail": {
-      "loading": "Loading...",
-      "loadingAnalysis": "Loading analysis...",
+      "loadingAnalysis": "Loading analysis…",
       "notFound": "Analysis not found",
       "notFoundDescription": "The requested analysis does not exist or is no longer available.",
-      "backToAnalyses": "Back to analyses",
-      "defaultTitle": "Analysis"
+      "backToAnalyses": "Back to analyses"
     },
     "submenu": {
       "title": "Analyses",
-      "loading": "Loading analyses...",
-      "error": "Error: {error}",
+      "loading": "Loading…",
+      "error": "Unable to load",
+      "all": "All analyses",
       "noAnalyses": "No analyses available"
     }
   },
   "share": {
-    "title": "Speed Test Results",
-    "subtitle": "InternetBJ Share",
+    "title": "Speed test result",
+    "subtitle": "Shared from Internet.bj",
+    "description": "Download {download} Mbps, upload {upload} Mbps, ping {ping} ms.",
+    "expired": "This share has expired",
+    "expiredHint": "Shared results are only kept for a few weeks.",
+    "unavailable": "Share temporarily unavailable",
+    "unavailableHint": "Try again in a few minutes.",
+    "runTest": "Test my connection",
+    "expiresOn": "This link is valid until {date}.",
     "modal": {
       "title": "Share my results",
-      "generatingImage": "Generating image...",
-      "creatingLink": "Creating shareable link...",
-      "shareableLink": "Shareable link:",
+      "notice": "A public link will be created: anyone who receives it will see these results, your operator and your city. Your IP address is not included.",
+      "createLink": "Create the link",
+      "uploadError": "The link could not be created. Try again.",
+      "tooMany": "Too many shares in a short time. Try again later.",
+      "shareableLink": "Link to share",
       "copyLink": "Copy link",
-      "linkGenerating": "The shareable link is being generated. Please wait a few moments.",
-      "linkCopied": "Link copied!",
-      "uploadError": "Error creating link",
-      "captureNotReady": "Capture element is not ready. Please wait a moment.",
-      "imageGenerationError": "An error occurred while generating the image. Please try again.",
-      "copyError": "Error copying link",
-      "server": "Server:",
-      "shareText": "My Internet speed test 🚀\n📥 Download: {download} Mbps\n📤 Upload: {upload} Mbps\n📡 Ping: {ping}ms\n\nTested with InternetBJ"
-    },
-    "expired": "Share expired",
-    "notFound": "Share not found",
-    "error": "Error",
-    "loading": "Loading results...",
-    "backToHome": "Back to home",
-    "expiresOn": "Expires on",
-    "invalidId": "Invalid share ID",
-    "shareExpired": "This share has expired",
-    "shareNotFound": "Share not found",
-    "loadError": "Error loading",
-    "connectionError": "Connection error",
-    "server": "Server:"
+      "linkCopied": "Link copied",
+      "shareOn": "Share on {network}",
+      "shareText": "My Internet speed test 🚀\n📥 Download: {download} Mbps\n📤 Upload: {upload} Mbps\n📡 Ping: {ping} ms\n\nTested with Internet.bj"
+    }
   },
   "activation": {
-    "loading": "Activating...",
-    "pleaseWait": "Please wait while we activate your account.",
-    "success": "Account activated!",
-    "successMessage": "Your account has been successfully activated! You can now log in.",
-    "error": "Activation error",
-    "invalidLink": "Invalid activation link. Required parameters are missing.",
-    "linkExpired": "The activation link is invalid or has expired. Please request a new link.",
-    "linkNotFound": "Activation link not found. Please check your email.",
-    "alreadyActivated": "This account is already activated. You can log in directly.",
-    "unknownError": "An error occurred while activating your account.",
+    "title": "Account activation",
+    "intro": "Click the button to activate your account.",
+    "activate": "Activate my account",
+    "successMessage": "Your account is active. You can now log in.",
+    "alreadyActivated": "This account is already active. You can log in.",
     "goToLogin": "Go to login",
-    "backToHome": "Back to home",
-    "supportMessage": "If the problem persists, please contact support or request a new activation link.",
-    "logoAlt": "Internet.bj Logo"
+    "resendIntro": "Enter your email address to receive a new activation link.",
+    "resend": "Send a new link",
+    "resent": "If an account awaiting activation exists for this address, an email has just been sent."
   },
   "welcome": {
     "title": "Welcome to internet.bj",
     "description": "A project led by the <strong>Benin Chapter of Internet Society.</strong>",
     "subtitle": "Test your internet connection performance...",
-    "launchTest": "Launch test",
-    "bannerAlt": "Internet.bj Banner"
+    "launchTest": "Launch test"
   },
   "superset": {
-    "dashboard": "Superset Dashboard",
-    "placeholder": {
-      "title": "Superset Dashboard",
-      "dashboardLabel": "Dashboard {id}",
-      "configRequired": "Required configuration:",
-      "supersetUrl": "Superset URL: {url}",
-      "dashboardId": "Dashboard ID: {id}",
-      "authTokenRequired": "Authentication token required",
-      "corsRequired": "CORS configuration required",
-      "openInSuperset": "Open in Superset"
-    },
-    "error": {
-      "title": "Superset Error",
-      "loadError": "Error loading Superset dashboard",
-      "checks": "Checks to perform:",
-      "check1": "The dashboard must be published and configured for embedding in Superset",
-      "check2": "The guest token must have permissions to access the dashboard",
-      "check3": "The \"Public\" role in Superset must have the necessary permissions",
-      "check4": "The dashboard ID must be correct",
-      "retry": "Retry",
-      "openInSuperset": "Open in Superset"
-    }
-  },
-  "charts": {
-    "loading": "Loading data...",
-    "noData": "No data available",
-    "simulatedData": "Simulated data",
-    "chartOf": "Chart of {title}",
-    "mobileCost": {
-      "title": "Cost of 1 GB mobile internet",
-      "currency": "FCFA"
-    }
+    "notConfigured": "This dashboard is not available yet.",
+    "loading": "Loading the dashboard…",
+    "loadError": "The dashboard could not be loaded."
   },
   "protected": {
     "verifying": "Verifying authentication...",
@@ -445,20 +390,11 @@
     "sectionDescription": "Access detailed dashboards and advanced analyses of Internet data in Benin."
   },
   "common": {
-    "loading": "Loading...",
-    "error": "Error",
+    "loading": "Loading…",
+    "loadError": "Loading failed.",
     "retry": "Retry",
-    "cancel": "Cancel",
-    "save": "Save",
-    "delete": "Delete",
-    "edit": "Edit",
     "close": "Close",
-    "back": "Back",
-    "next": "Next",
-    "previous": "Previous",
-    "search": "Search",
-    "filter": "Filter",
-    "noData": "No data available"
+    "unknown": "Unknown"
   },
   "indicators": {
     "title": "Indicators",
@@ -467,7 +403,6 @@
     "year": "Year",
     "yearHint": "Values known at 31 December of the selected year",
     "keyFigures": "Key figures",
-    "explore": "Explore all indicators",
     "exploreShort": "Explore",
     "themes": "Themes",
     "indicatorsCount": "{count, plural, =0 {no indicator} one {# indicator} other {# indicators}}",
@@ -482,7 +417,6 @@
     "unit": "Unit",
     "lastValue": "Latest value",
     "vsPrevious": "year on year",
-    "stale": "Latest available data: {period}",
     "chart": "Chart",
     "table": "Table",
     "download": "Download",
@@ -510,7 +444,9 @@
     "healthDetails": "Rating details, indicator by indicator ({count})",
     "stats": "{metrics} indicators · {themes} themes · {domains} areas",
     "exportAll": "Download everything",
-    "dashboardLink": "Summary and overall state: see the dashboard"
+    "dashboardLink": "Summary and overall state: see the dashboard",
+    "display": "Display",
+    "noValue": "No value"
   },
   "timeline": {
     "title": "History of the Internet in Benin",
@@ -614,14 +550,15 @@
     "operatorSubs": "{kind} Internet subscriptions",
     "operatorShare": "{share} of the market · {period}",
     "operatorNoData": "No published figures for this operator yet.",
-    "seeOperator": "See the indicators"
+    "seeOperator": "See the indicators",
+    "noInfo": "Unknown network"
   },
   "journey": {
     "title": "How far we've come",
     "subtitle": "Since the first connection in 1995: the share of Beninese people online and the highlights of the history of the Internet in Benin.",
     "latest": "Latest milestones",
     "seeHistory": "Full history",
-    "dataCatalog": "All the data"
+    "source": "Source: {source}"
   },
   "mapPage": {
     "title": "Internet quality map",
@@ -696,21 +633,23 @@
           ]
         ],
         "p1": "Location: you can allow your device position (most precise) or choose your municipality. Otherwise the measurement is placed from your IP address, which is often inaccurate (ISP city) and flagged as approximate.",
-        "p2": "Current limit: the speed test measures to an international server; a test server in Benin is planned for more representative values."
+        "p2": "Current limit: the speed test measures to the nearest Cloudflare location, which may be outside Benin; a test server in Benin is planned for more representative values."
       },
       "privacy": {
         "title": "Privacy",
         "items": [
-          "Your IP address is not stored: only an encrypted fingerprint is used to limit abuse (60 measurements per hour).",
+          "Your IP address is not kept with your measurements: only an encrypted fingerprint, renewed every month, is used to limit abuse (60 measurements per hour).",
           "Your position is rounded to about 1 km and never published.",
-          "No individual measurement is published: the map shows per-municipality medians, from 3 measurements.",
+          "No individual measurement is published: the map shows per-municipality medians, from 3 people.",
           "An anonymous identifier is kept in your browser to link your own tests; clear the site data to erase it.",
+          "A result is only shared if you create a link. The shared page expires and does not show your IP address.",
+          "To work, the site contacts external services from your browser, which therefore see your IP address: ipapi.co, icanhazip.com and ipify.org (operator and address), Cloudflare (speed, routing, DNS), Google (DNS) and ippacket.stream (DNSSEC test).",
           "Outlier measurements can be excluded from statistics by the team."
         ]
       },
       "map": {
         "title": "Reading the map",
-        "p1": "Each municipality is coloured by the median of the measurements over the chosen period (light to dark blue). Hatched municipalities have fewer than 3 measurements; grey ones have none. Tap a municipality to see details by operator.",
+        "p1": "Each municipality is coloured by the median of the measurements over the chosen period (light to dark blue). Hatched municipalities have measurements from fewer than 3 people; grey ones have none. Tap a municipality to see details by operator.",
         "p2": "Municipal boundaries: geoBoundaries (public domain), 77 municipalities and 12 departments."
       },
       "api": {
@@ -763,6 +702,61 @@
           ]
         ]
       }
+    }
+  },
+  "passwordReset": {
+    "title": "Forgot password",
+    "intro": "Enter your email address: you will receive a link to choose a new password.",
+    "send": "Send the link",
+    "sent": "If an account exists for this address, an email has just been sent. Remember to check your spam folder.",
+    "backToHome": "Back to home",
+    "newTitle": "New password",
+    "newPassword": "New password",
+    "save": "Save",
+    "changed": "Your password has been changed. You can now log in.",
+    "askAgain": "Ask for a new link"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This page does not exist or has been moved.",
+    "home": "Back to home"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "The page could not be displayed. Try again in a moment."
+  },
+  "meta": {
+    "home": {
+      "title": "Internet.bj: the state of the Internet in Benin",
+      "description": "Indicators, measurements and history of the Internet in Benin, by the Benin Chapter of the Internet Society."
+    },
+    "about": {
+      "title": "About",
+      "description": "The Internet.bj project, led by the Benin Chapter of the Internet Society, and its partners."
+    },
+    "analyses": {
+      "title": "Analyses",
+      "description": "Detailed dashboards on the Internet in Benin."
+    },
+    "map": {
+      "title": "Internet quality map",
+      "description": "Speed, IPv6, routing security and DNS, municipality by municipality, from visitors’ measurements."
+    },
+    "docs": {
+      "title": "Documentation",
+      "description": "How to read the indicators and the map, understand the measurements and reuse the open data."
+    },
+    "history": {
+      "title": "History of the Internet in Benin",
+      "description": "The milestones of the Internet in Benin since 1995, each with its source."
+    },
+    "indicators": {
+      "title": "Indicators",
+      "description": "Access, prices, infrastructure, security and market of the Internet in Benin: every series, to browse and download."
+    },
+    "measures": {
+      "title": "Test your connection",
+      "description": "Speed, IPv6, routing security and DNS tests from your connection in Benin."
     }
   }
 }

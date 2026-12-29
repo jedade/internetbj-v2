@@ -34,7 +34,7 @@ export function StatCard({
           <h3 className="text-sm sm:text-base font-primary text-text-primary mb-2 leading-tight">
             {title}
           </h3>
-          {!descriptionBeforeValue && <p className="text-2xl sm:text-3xl font-primary text-weight-bold text-text-secondary tracking-wide break-words">
+          {!descriptionBeforeValue && <p className="text-2xl sm:text-3xl font-primary font-bold text-text-secondary tracking-wide break-words">
             {value}
           </p>}
          
@@ -51,7 +51,7 @@ export function StatCard({
               <p className="text-xs sm:text-sm text-text-secondary dark:text-gray-400 mt-1">
               {description}
             </p>
-            <p className="text-2xl sm:text-3xl font-primary text-weight-bold text-text-secondary tracking-wide break-words">
+            <p className="text-2xl sm:text-3xl font-primary font-bold text-text-secondary tracking-wide break-words">
             {value}
           </p>
             </div>

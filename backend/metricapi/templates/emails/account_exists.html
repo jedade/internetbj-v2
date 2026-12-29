@@ -1,0 +1,27 @@
+{% block subject %}Vous avez déjà un compte {{ site_name }}{% endblock subject %}
+
+{% block text_body %}
+Bonjour {{ first_name }},
+
+Une inscription vient d'être demandée sur {{ site_title }} avec cette adresse e-mail, mais elle est déjà associée à un compte. Aucun nouveau compte n'a été créé.
+
+Si c'était vous, connectez-vous sur {{ protocol }}://{{ domain }}. En cas de mot de passe oublié : {{ protocol }}://{{ domain }}/password-reset
+
+Si ce n'était pas vous, ignorez ce message.
+
+Cordialement,
+L'équipe de {{ site_title }}.
+{% endblock text_body %}
+
+{% block html_body %}
+Bonjour {{ first_name }},
+<br><br>
+Une inscription vient d'être demandée sur {{ site_title }} avec cette adresse e-mail, mais elle est déjà associée à un compte. Aucun nouveau compte n'a été créé.
+<br><br>
+Si c'était vous, <a href="{{ protocol }}://{{ domain }}">connectez-vous</a>. Mot de passe oublié ? <a href="{{ protocol }}://{{ domain }}/password-reset">Choisissez-en un nouveau</a>.{# nosemgrep #}
+<br><br>
+Si ce n'était pas vous, ignorez ce message.
+<br><br>
+Cordialement,<br>
+L'équipe de {{ site_title }}.
+{% endblock html_body %}

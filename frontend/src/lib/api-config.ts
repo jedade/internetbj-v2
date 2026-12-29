@@ -1,170 +1,52 @@
-/**
- * Configuration de l'API pour les analyses
- */
+/** Adresse de l'API et petites fonctions d'appel communes. */
+export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '');
 
-import { SupersetGuestTokenResponse } from '@/types/analyses';
-
-// Configuration de base de l'API
-export const API_CONFIG = {
-  baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
-  timeout: 30000,
-  retries: 3,
-};
-
-// Endpoints de l'API
-export const API_ENDPOINTS = {
-  // Menu des analyses
-  menu: '/api/menu/',
-  menuToken: (dashboardUuid: string) => `/api/menu/get_token/?dashboard_uuid=${encodeURIComponent(dashboardUuid)}`,
-  
-  // Analyses (legacy - à supprimer si plus utilisé)
-  analyses: {
-    list: '/analyses',
-    detail: (id: string) => `/analyses/${id}`,
-    dashboard: (id: string) => `/analyses/${id}/dashboard`,
-  },
-  
-  // Superset
-  superset: {
-    // jeton invité délivré uniquement par le backend (API_ENDPOINTS.menuToken)
-    embed: (dashboardId: string) => `/superset/dashboard/${dashboardId}/embed`,
-  },
-  
-  // Mesures
-  measures: {
-    list: '/measures',
-    stats: '/measures/stats',
-  },
-  
-  // Authentification
-  auth: {
-    activation: '/auth/users/activation/',
-  },
-  
-  // Métriques
-  metrics: {
-    internetUsers: (frequency: string = 'month') => `/api/metricvalues/?frequency=${frequency}&metric=total_internet_users__fixe_mobile`,
-    domainCount: (frequency: string = 'year') => `/api/metricvalues/?frequency=${frequency}&metric=active_bj_domaine_name_growth`,
-    ipv4Count: (frequency: string = 'day') => `/api/metricvalues/?frequency=${frequency}&metric=ipv4_count`,
-    ipv6Count: (frequency: string = 'day') => `/api/metricvalues/?frequency=${frequency}&metric=ipv6_count`,
-    penetration: (frequency: string = 'year') => `/api/metricvalues/?frequency=${frequency}&metric=internet_penetration_contry_wide`,
-    mobileCost: (frequency: string = 'year') => `/api/metricvalues/?frequency=${frequency}&metric=cost_of_giga`,
-    speedtest: '/api/metricvalues/',
-  },
-} as const;
-
-/**
- * Fonction utilitaire pour construire les URLs complètes
- */
 export function buildApiUrl(endpoint: string): string {
-  return `${API_CONFIG.baseUrl}${endpoint}`;
+  return `${API_BASE_URL}${endpoint}`;
 }
 
-/**
- * Configuration par défaut pour les requêtes fetch
- */
-export const DEFAULT_FETCH_OPTIONS: RequestInit = {
-  headers: {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-  },
-};
-
-/**
- * Fonction utilitaire pour les appels API avec gestion d'erreurs
- */
-export async function apiCall<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> {
-  const url = buildApiUrl(endpoint);
-  const config = {
-    ...DEFAULT_FETCH_OPTIONS,
-    ...options,
-    headers: {
-      ...DEFAULT_FETCH_OPTIONS.headers,
-      ...options.headers,
-    },
-  };
-
-  try {
-    const response = await fetch(url, config);
-    
-    if (!response.ok) {
-      throw new Error(`API Error: ${response.status} ${response.statusText}`);
-    }
-    
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error(`API call failed for ${endpoint}:`, error);
-    throw error;
+/** Erreur d'appel : `status` vaut 0 si le serveur n'a pas répondu (réseau, délai dépassé). */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly fields: Record<string, string[]> | null = null,
+  ) {
+    super(status ? `HTTP ${status}` : 'network');
+    this.name = 'ApiError';
   }
 }
 
-/**
- * Configuration Superset
- */
-export const SUPERSET_CONFIG = {
-  baseUrl: process.env.NEXT_PUBLIC_SUPERSET_URL || 'https://superset.example.com',
-  guestTokenEndpoint: '/api/v1/security/guest_token/',
-  dashboardEmbedPath: '/superset/dashboard',
-  
-  // Paramètres d'embedding
-  embedParams: {
-    standalone: '3',
-    show_filters: '1',
-    expand_filters: '1',
-  },
-  
-  // Configuration du token invité
-  guestTokenConfig: {
-    user: {
-      username: 'guest',
-      first_name: 'Guest',
-      last_name: 'User',
-    },
-    resources: [
-      {
-        type: 'dashboard',
-        id: '*', // Accès à tous les dashboards (à restreindre en production)
-      },
-    ],
-    rls: [], // Row Level Security rules
-  },
-};
-
-/**
- * Fonction pour récupérer le token invité Superset
- */
-export async function getSupersetGuestToken(dashboardUuid: string): Promise<string> {
-  try {
-    const endpoint = API_ENDPOINTS.menuToken(dashboardUuid);
-    const response = await apiCall<SupersetGuestTokenResponse>(endpoint);
-    
-    if (!response.token) {
-      throw new Error('Token non trouvé dans la réponse de l\'API');
-    }
-    
-    return response.token;
-  } catch (error) {
-    console.error('Erreur lors de la récupération du token invité:', error);
-    // pas de jeton de secours dans le code public : seul le serveur délivre des jetons invités
-    throw new Error(`Impossible de récupérer le token invité: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
+/** Erreurs par champ (format Django REST Framework), sinon null. */
+function fieldErrors(body: unknown): Record<string, string[]> | null {
+  if (!body || typeof body !== 'object' || Array.isArray(body) || 'detail' in body) return null;
+  const out: Record<string, string[]> = {};
+  for (const [field, messages] of Object.entries(body)) {
+    const list = (Array.isArray(messages) ? messages : [messages]).filter((m): m is string => typeof m === 'string');
+    if (list.length) out[field] = list;
   }
+  return Object.keys(out).length ? out : null;
 }
 
-/**
- * Fonction pour générer l'URL d'embedding Superset
- */
-export function buildSupersetEmbedUrl(
-  dashboardId: string,
-  additionalParams: Record<string, string> = {}
-): string {
-  const params = new URLSearchParams({
-    ...SUPERSET_CONFIG.embedParams,
-    ...additionalParams,
-  });
-  
-  return `${SUPERSET_CONFIG.baseUrl}${SUPERSET_CONFIG.dashboardEmbedPath}/${dashboardId}/?${params.toString()}`;
+/** fetch JSON avec délai maximal ; toute erreur devient une ApiError. */
+export async function requestJson<T>(url: string, init: RequestInit = {}, timeoutMs = 20_000): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...init,
+      signal: init.signal ?? AbortSignal.timeout(timeoutMs),
+      headers: { Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...init.headers },
+    });
+  } catch {
+    throw new ApiError(0);
+  }
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new ApiError(response.status, response.status === 400 ? fieldErrors(body) : null);
+  }
+  if (response.status === 204) return undefined as T;
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new ApiError(0);
+  }
 }

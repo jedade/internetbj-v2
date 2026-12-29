@@ -3,7 +3,7 @@
  * Les réponses sont gardées en mémoire quelques minutes : naviguer entre les thèmes
  * ou revenir sur une année déjà vue ne refait pas d'appel réseau.
  */
-import { buildApiUrl } from '@/lib/api-config';
+import { buildApiUrl, requestJson } from '@/lib/api-config';
 import type {
   CatalogItem,
   HealthReport,
@@ -30,13 +30,10 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 async function get<T>(path: string): Promise<T> {
   const hit = cache.get(path);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.data as Promise<T>;
-  const data = fetch(buildApiUrl(`${BASE}${path}`), { headers: { Accept: 'application/json' } }).then(async (r) => {
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return r.json();
-  });
+  const data = requestJson<T>(buildApiUrl(`${BASE}${path}`));
   cache.set(path, { at: Date.now(), data });
   data.catch(() => cache.delete(path)); // ne pas garder une erreur en cache
-  return data as Promise<T>;
+  return data;
 }
 
 export const indicatorsApi = {

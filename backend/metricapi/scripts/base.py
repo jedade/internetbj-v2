@@ -3,7 +3,9 @@ from datetime import datetime
 from typing import Dict
 
 from django.core.cache import cache
+from django.utils import timezone
 
+from metricapi.importers import period_start
 from metricapi.models import Metric
 from metricapi.scripts import logger
 from metricapi.scripts.utils import get_frequency_cache_data, MetricDescription
@@ -30,7 +32,8 @@ class DataCollectionScriptBase(ABC):
         frequency = self.get_script_frequency()
         script_cache_name = self.get_cache_name()
 
-        current_freq_mapping_cache_data = get_frequency_cache_data(frequency)
+        # mois des données enregistrées (et non du jour d'exécution) : un rattrapage a sa propre clé
+        current_freq_mapping_cache_data = get_frequency_cache_data(frequency, self.context.get("save_date"))
         key_timeout = current_freq_mapping_cache_data.timeout
 
         for item in METRICS_SLUG_MAPPING.values():
@@ -52,7 +55,13 @@ class DataCollectionScriptBase(ABC):
                 continue
 
             cache.set(key_name, True, key_timeout)
-            result = getattr(self, filler)(metric)
+            try:
+                result = getattr(self, filler)(metric)
+            except Exception:
+                # sans cela, le mois resterait marqué « fait » et la valeur ne serait jamais collectée
+                cache.delete(key_name)
+                logger.exception(f"{metric_slug} : échec de la collecte")
+                continue
 
             if result:
                 logger.info(f"{metric.name} value saved")
@@ -90,7 +99,7 @@ class DataCollectionScriptBase(ABC):
 
     def get_script_save_date(self, save_date):
         if save_date is None:
-            save_date = datetime.utcnow()
+            save_date = timezone.now()
         else:
             try:
                 save_date = datetime.fromisoformat(save_date)
@@ -98,4 +107,7 @@ class DataCollectionScriptBase(ABC):
             except ValueError as e:
                 raise e
 
-        return save_date
+        if timezone.is_naive(save_date):
+            save_date = timezone.make_aware(save_date)
+        # collectes mensuelles : datées du 1er du mois, comme les imports
+        return period_start(self.get_script_frequency(), save_date)

@@ -1,6 +1,5 @@
 import json
 from collections import OrderedDict
-from datetime import datetime
 from typing import Dict
 
 import numpy as np
@@ -82,15 +81,7 @@ class SondeAtlasDataCollector(DataCollectionScriptBase):
         return True
 
     def collect_data(self, *args, **kwargs):
-        save_date = kwargs.get("save_date", None)
-        if save_date is None:
-            save_date = datetime.utcnow()
-        else:
-            try:
-                save_date = datetime.fromisoformat(save_date)
-                logger.info(f"Received {save_date.isoformat()} as save date")
-            except ValueError as e:
-                raise e
+        save_date = self.get_script_save_date(kwargs.get("save_date"))
 
         atlas_sonde = collect_atlas_sonde_data()
 
@@ -103,11 +94,18 @@ class SondeAtlasDataCollector(DataCollectionScriptBase):
 
 
 def collect_atlas_sonde_data():
-    response = requests.get("https://atlas.ripe.net/api/v2/probes/?country_code__in=BJ")
-
-    if response.status_code != 200:
-        logger.error("Unable to load remote url")
-
-    atlas_sonde_data = json.loads(response.content).get("results", {})
-
-    return atlas_sonde_data
+    """Toutes les sondes RIPE Atlas du Bénin (l'API répond page par page)."""
+    url = "https://atlas.ripe.net/api/v2/probes/?country_code__in=BJ&page_size=100"
+    probes = []
+    for _page in range(50):
+        response = requests.get(url, timeout=30)
+        if response.status_code != 200:
+            raise ValueError(f"RIPE Atlas : statut {response.status_code}")
+        data = json.loads(response.content)
+        probes += data.get("results") or []
+        url = data.get("next")
+        if not url:
+            break
+        if not url.startswith("https://atlas.ripe.net/"):
+            raise ValueError("RIPE Atlas : page suivante inattendue")
+    return probes

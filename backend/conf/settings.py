@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 import os
 from email.utils import formataddr
+from urllib.parse import urlsplit
 from datetime import timedelta
 
 from sentry_sdk.integrations.celery import CeleryIntegration
@@ -38,14 +39,22 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Ordre : variable d'environnement DJANGO_SECRET_KEY, sinon SECRET_KEY de local_settings.py.
 # (Elle sert aussi à saler l'empreinte des adresses IP des mesures : ne jamais la publier.)
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or SECRET_KEY  # noqa: F405
-# Production = derrière Traefik en HTTPS (HTTPS=True dans l'environnement)
-PRODUCTION = os.environ.get("HTTPS", "False").lower() in ("1", "true", "yes")
+# Production : HTTPS=True, ou tout ENVIRONMENT autre que dev/test. Les garde-fous sont donc actifs par
+# défaut dès que l'instance n'est pas explicitement une instance de développement.
+ENVIRONMENT = globals().get("ENVIRONMENT") or os.environ.get("ENVIRONMENT", "dev")
+_https = os.environ.get("HTTPS", "False").lower() in ("1", "true", "yes")
+PRODUCTION = _https or ENVIRONMENT.lower() not in ("dev", "development", "test", "ci")
 _weak_key = SECRET_KEY.startswith(("<", "django-insecure")) or len(SECRET_KEY) < 50
-if PRODUCTION and _weak_key:
+if PRODUCTION:
     from django.core.exceptions import ImproperlyConfigured
 
-    # elle signe les sessions, les jetons JWT et les liens de réinitialisation : une clé connue = comptes forgeables
-    raise ImproperlyConfigured("DJANGO_SECRET_KEY absente ou trop faible (50 caractères aléatoires minimum)")
+    if _weak_key:
+        # elle signe les sessions, les jetons JWT et les liens de réinitialisation : une clé connue = comptes forgeables
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY absente ou trop faible (50 caractères aléatoires minimum)")
+    if not _https:
+        raise ImproperlyConfigured("HTTPS=True est obligatoire hors développement (ENVIRONMENT différent de dev)")
+    if globals().get("DEBUG"):
+        raise ImproperlyConfigured("DEBUG=True est interdit en production")
 if _weak_key:
     print("ATTENTION : SECRET_KEY non configurée (DJANGO_SECRET_KEY ou local_settings.py)")
 
@@ -60,6 +69,16 @@ if not PRODUCTION:
     ALLOWED_HOSTS += ["api.dev.internet.bj", "api"]
     CORS_ORIGIN_WHITELIST += ["http://api", "https://front.dev.internet.bj"]
 CORS_ORIGIN_WHITELIST += ["https://internet.bj"]
+# cookie HttpOnly du jeton de rafraîchissement (metricapi/refresh_cookie.py), origines ci-dessus seulement
+CORS_ALLOW_CREDENTIALS = True
+if PRODUCTION and (globals().get("CORS_ORIGIN_ALLOW_ALL") or globals().get("CORS_ALLOW_ALL_ORIGINS")):
+    raise ImproperlyConfigured("CORS ouvert à toutes les origines : interdit en production")
+if PRODUCTION and "*" in ALLOWED_HOSTS:
+    raise ImproperlyConfigured('ALLOWED_HOSTS="*" est interdit en production')
+
+# Taille maximale des requêtes (conf.middleware), à garder cohérente avec Traefik (limit-body*)
+API_MAX_BODY_BYTES = 1024 * 1024
+ADMIN_MAX_BODY_BYTES = 12 * 1024 * 1024
 
 # Application definition
 
@@ -96,7 +115,13 @@ INSTALLED_APPS = LOCAL_INSTALLED_APPS + [
 ]
 SITE_TITLE = "Internet.bj"
 SITE_URL = os.environ.get("SITE_URL", "https://api.dev.internet.bj/")
-FRONTEND_SITE_URL = os.environ.get("SITE_URL", "front.dev.internet.bj")
+# Adresse publique du SITE (pas de l'API) : liens d'activation et de réinitialisation envoyés par e-mail
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "https://internet.bj" if PRODUCTION else "http://localhost:3000").rstrip("/")
+_front = urlsplit(FRONTEND_URL)
+if _front.scheme not in ("http", "https") or not _front.netloc:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured("FRONTEND_URL doit être une adresse complète, par exemple https://internet.bj")
 
 SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
@@ -106,13 +131,14 @@ SIMPLE_JWT = {
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
     "UPDATE_LAST_LOGIN": True,
+    # le jeton porte une empreinte du mot de passe : le changer invalide tous les jetons déjà émis
+    "CHECK_REVOKE_TOKEN": True,
 }
 
 REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.TokenAuthentication",
         "rest_framework_simplejwt.authentication.JWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
@@ -120,18 +146,33 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticatedOrReadOnly"],
     # un seul proxy (Traefik) devant l'API : l'IP du client est la dernière de X-Forwarded-For
     "NUM_PROXIES": 1,
+    # limite par IP sur toute vue qui n'en déclare pas d'autre
+    "DEFAULT_THROTTLE_CLASSES": ["conf.throttling.DefaultThrottle"],
 }
+
+# Jetons permanents (admin « Jetons d'API ») : ils contournent le code e-mail. Désactivés sauf besoin explicite.
+if os.environ.get("ALLOW_API_TOKENS", "False").lower() in ("1", "true", "yes"):
+    REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"].insert(0, "rest_framework.authentication.TokenAuthentication")
 
 SPECTACULAR_SETTINGS = {
     "TITLE": SITE_TITLE,
     "DESCRIPTION": "Internet.bj API",
     "VERSION": "1.0.0",
-    # OTHER SETTINGS
+    # versions figées : « @latest » exécuterait n'importe quelle future version sur le domaine de l'administration
+    "SWAGGER_UI_DIST": "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0",
+    "SWAGGER_UI_FAVICON_HREF": "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/favicon-32x32.png",
+    "REDOC_DIST": "https://cdn.jsdelivr.net/npm/redoc@3.4.2",
 }
+
+# django-import-export : sans ces réglages, tout compte d'équipe peut importer et exporter, quel que soit son rôle
+IMPORT_EXPORT_IMPORT_PERMISSION_CODE = "change"
+IMPORT_EXPORT_EXPORT_PERMISSION_CODE = "view"
+IMPORT_EXPORT_ESCAPE_FORMULAE_ON_EXPORT = True
 
 MIDDLEWARE = LOCAL_MIDDLEWARE.copy()
 
 MIDDLEWARE += [
+    "conf.middleware.BodySizeLimitMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -154,12 +195,13 @@ DJOSER = {
     "SEND_CONFIRMATION_EMAIL": True,
     "PASSWORD_RESET_CONFIRM_URL": "password-reset/{uid}/{token}",
     "ACTIVATION_URL": "activate-account/{uid}/{token}",
-    "DOMAIN": FRONTEND_SITE_URL,
-    "PROTOCOL": "https",
+    "EMAIL_FRONTEND_DOMAIN": _front.netloc,
+    "EMAIL_FRONTEND_PROTOCOL": _front.scheme,
     "EMAIL": {
         "activation": "metricapi.email.ActivationEmail",
         "confirmation": "metricapi.email.ConfirmationEmail",
         "password_reset": "metricapi.email.PasswordResetEmail",
+        "account_exists": "metricapi.email.AccountExistsEmail",
     },
 }
 
@@ -173,6 +215,7 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_PASSWORD", "")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True").lower() in ("1", "true", "yes")
 EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "False").lower() in ("1", "true", "yes")
+EMAIL_TIMEOUT = 10  # un serveur SMTP muet ne doit pas bloquer une requête
 if os.environ.get("EMAIL_BACKEND"):
     EMAIL_BACKEND = os.environ["EMAIL_BACKEND"]
 
@@ -287,7 +330,8 @@ if SENTRY_DSN:
         attach_stacktrace=True,
         # Sentry 3 : aucun corps de requête (mots de passe, codes de vérification, jetons) ni identité
         # de l'utilisateur dans les rapports d'erreur ; les en-têtes sensibles restent masqués par défaut
-        data_collection={"user_info": False, "http_bodies": []},
+        # variables locales exclues : elles peuvent contenir un code de connexion ou un mot de passe
+        data_collection={"user_info": False, "http_bodies": [], "stack_frame_variables": False},
     )
 
 
@@ -295,8 +339,6 @@ if SENTRY_DSN:
 if PRODUCTION:
     # Les codes de connexion partent par e-mail : sans vrai SMTP, plus personne ne peut se connecter.
     # Mailpit (boîte de test locale) et localhost sont refusés en production.
-    from django.core.exceptions import ImproperlyConfigured
-
     _smtp_missing = [v for v in ("EMAIL_SMTP", "EMAIL_USER", "EMAIL_PASSWORD", "EMAIL_FROM") if not os.environ.get(v)]
     if _smtp_missing:
         raise ImproperlyConfigured("SMTP de production non configuré, variables manquantes : " + ", ".join(_smtp_missing))
@@ -319,6 +361,7 @@ if PRODUCTION:
     SECURE_HSTS_PRELOAD = False
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_AGE = 8 * 3600  # session admin : une journée de travail
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 5000  # listes modifiables de l'administration
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
@@ -326,6 +369,20 @@ SECURE_REFERRER_POLICY = "same-origin"
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o] or globals().get(
     "CSRF_TRUSTED_ORIGINS", []
 )
+
+
+# --- Journaux : sortie standard ; « security » = connexions, codes, blocages (metricapi/security_log.py) ---
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "simple": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+    },
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "simple"}},
+    "loggers": {
+        "security": {"handlers": ["console"], "level": "INFO", "propagate": True},
+    },
+}
 
 
 # --- Administration : thème Unfold (https://unfoldadmin.com) ---
@@ -341,7 +398,7 @@ UNFOLD = {
     "SITE_TITLE": "Internet.bj",
     "SITE_HEADER": "Internet.bj",
     "SITE_SUBHEADER": "Administration de la plateforme",
-    "SITE_URL": os.environ.get("FRONTEND_URL", "https://internet.bj"),
+    "SITE_URL": FRONTEND_URL,
     "SITE_ICON": lambda request: static("metricapi/admin/icon.svg"),
     "SITE_FAVICONS": [
         {"rel": "icon", "sizes": "any", "type": "image/svg+xml", "href": lambda request: static("metricapi/admin/icon.svg")},

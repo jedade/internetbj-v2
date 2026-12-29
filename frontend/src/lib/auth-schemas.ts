@@ -1,47 +1,38 @@
 import { z } from 'zod';
 
-// Schéma pour la connexion
-export const loginSchema = z.object({
-  username: z
-    .string()
-    .min(1, 'Le nom d\'utilisateur est requis')
-    .min(3, 'Le nom d\'utilisateur doit contenir au moins 3 caractères'),
-  password: z
-    .string()
-    .min(1, 'Le mot de passe est requis')
-    .min(6, 'Le mot de passe doit contenir au moins 6 caractères'),
-});
+/** Traduction d'une clé de « auth.validation ». */
+type T = (key: string) => string;
 
-// Schéma pour l'inscription
-export const registerSchema = z.object({
-  email: z
-    .string()
-    .min(1, 'L\'email est requis')
-    .email('Format d\'email invalide'),
-  username: z
-    .string()
-    .min(1, 'Le nom d\'utilisateur est requis')
-    .min(3, 'Le nom d\'utilisateur doit contenir au moins 3 caractères'),
-  firstName: z
-    .string()
-    .min(1, 'Le prénom est requis')
-    .min(2, 'Le prénom doit contenir au moins 2 caractères'),
-  lastName: z
-    .string()
-    .min(1, 'Le nom est requis')
-    .min(2, 'Le nom doit contenir au moins 2 caractères'),
-  password: z
-    .string()
-    .min(1, 'Le mot de passe est requis')
-    .min(6, 'Le mot de passe doit contenir au moins 6 caractères'),
-  confirmPassword: z
-    .string()
-    .min(1, 'La confirmation du mot de passe est requise'),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: 'Les mots de passe ne correspondent pas',
-  path: ['confirmPassword'],
-});
+// règle du serveur (validateurs de mot de passe Django) : 8 caractères au moins
+export const PASSWORD_MIN = 8;
 
-// Types TypeScript dérivés des schémas
-export type LoginFormData = z.infer<typeof loginSchema>;
-export type RegisterFormData = z.infer<typeof registerSchema>;
+const username = (t: T) => z.string().trim().min(1, t('usernameRequired'));
+const email = (t: T) => z.string().trim().min(1, t('emailRequired')).pipe(z.email(t('emailInvalid')));
+const newPassword = (t: T) => z.string().min(PASSWORD_MIN, t('passwordMin'));
+const same = <S extends { password: string; confirmPassword: string }>(d: S) => d.password === d.confirmPassword;
+
+export const loginSchema = (t: T) => z.object({ username: username(t), password: z.string().min(1, t('passwordRequired')) });
+
+export const registerSchema = (t: T) =>
+  z
+    .object({
+      email: email(t),
+      username: username(t).pipe(z.string().min(3, t('usernameMin'))),
+      firstName: z.string().trim().min(1, t('firstNameRequired')),
+      lastName: z.string().trim().min(1, t('lastNameRequired')),
+      password: newPassword(t),
+      confirmPassword: z.string(),
+    })
+    .refine(same, { message: t('passwordMismatch'), path: ['confirmPassword'] });
+
+export const emailSchema = (t: T) => z.object({ email: email(t) });
+
+export const newPasswordSchema = (t: T) =>
+  z
+    .object({ password: newPassword(t), confirmPassword: z.string() })
+    .refine(same, { message: t('passwordMismatch'), path: ['confirmPassword'] });
+
+export type LoginFormData = z.infer<ReturnType<typeof loginSchema>>;
+export type RegisterFormData = z.infer<ReturnType<typeof registerSchema>>;
+export type EmailFormData = z.infer<ReturnType<typeof emailSchema>>;
+export type NewPasswordFormData = z.infer<ReturnType<typeof newPasswordSchema>>;

@@ -1,33 +1,44 @@
-/** Hooks de chargement des données d'indicateurs (API v2). */
-import { useEffect, useState } from 'react';
+'use client';
+
+/** Chargement des données d'indicateurs (API v2). */
+import { useCallback, useEffect, useState } from 'react';
 import { indicatorsApi } from '@/lib/indicators-api';
 import type { CatalogItem, HealthReport, IndicatorTheme, MilestonesResponse, Overview, Series, Snapshot } from '@/types/indicators';
 
 export interface AsyncState<T> {
   data: T | null;
   loading: boolean;
-  error: string | null;
+  /** vrai si le chargement a échoué */
+  error: boolean;
+  retry: () => void;
 }
 
-/** Exécute `load` à chaque changement de `key` ; ignore les réponses arrivées trop tard. */
+type Result<T> = { key: string; data: T | null; error: boolean };
+
+/**
+ * Exécute `load` à chaque changement de `key` ; ignore les réponses arrivées trop tard.
+ * Pendant un rechargement, `data` garde la réponse précédente : l'écran ne clignote pas.
+ */
 export function useAsync<T>(load: (() => Promise<T>) | null, key: string): AsyncState<T> {
-  const [state, setState] = useState<AsyncState<T>>({ data: null, loading: !!load, error: null });
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<Result<T>>({ key: '', data: null, error: false });
+  const run = `${key}#${attempt}`;
+  const enabled = !!load;
   useEffect(() => {
-    if (!load) {
-      setState({ data: null, loading: false, error: null });
-      return;
-    }
+    if (!load) return;
     let alive = true;
-    setState((s) => ({ ...s, loading: true, error: null }));
     load()
-      .then((data) => alive && setState({ data, loading: false, error: null }))
-      .catch((e: unknown) => alive && setState({ data: null, loading: false, error: e instanceof Error ? e.message : String(e) }));
+      .then((data) => alive && setResult({ key: run, data, error: false }))
+      .catch(() => alive && setResult({ key: run, data: null, error: true }));
     return () => {
       alive = false;
     };
+    // `load` change à chaque rendu : c'est `key` qui décide d'un nouveau chargement
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return state;
+  }, [run, enabled]);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  const settled = result.key === run;
+  return { data: enabled ? result.data : null, loading: enabled && !settled, error: enabled && settled && result.error, retry };
 }
 
 export const useThemes = () => useAsync<IndicatorTheme[]>(() => indicatorsApi.themes(), 'themes');

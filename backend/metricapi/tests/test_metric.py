@@ -25,6 +25,7 @@ class TestMetricAPI(BaseTestCase):
         self.assertEqual(r.status_code, 403)
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
         self.client.force_authenticate(self.user)
         r = self.client.post(reverse("metric-list"), data=payload)
@@ -52,6 +53,7 @@ class TestMetricAPI(BaseTestCase):
         self.assertEqual(r.status_code, 403)
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
         self.client.force_authenticate(self.user)
         r = self.client.patch(reverse("metric-detail", args=[m.pk]), data=payload)
@@ -89,6 +91,7 @@ class TestMetricAPI(BaseTestCase):
         self.assertEqual(r.status_code, 403)
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
         self.client.force_authenticate(self.user)
         r = self.client.delete(reverse("metric-detail", args=[m.pk]))

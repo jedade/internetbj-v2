@@ -54,8 +54,12 @@ verifie "HTTP redirigé vers HTTPS" 308 "$(code http://localhost:18080/)"
 verifie "hôte inconnu non servi" 000 "$(code --resolve pirate.test:18443:127.0.0.1 https://pirate.test:18443/)"
 verifie "écriture anonyme refusée" 401 "$(code -X POST -H 'Content-Type: application/json' -d '{}' $API/api/metricvalues/)"
 verifie "HSTS présent" 1 "$(c -I $SITE/fr | grep -ci '^strict-transport-security')"
-verifie "partage d'image (stockage S3)" 200 "$(code -X POST -H 'Content-Type: application/json' \
-  -d '{"imageBase64":"iVBORw0KGgo=","results":{"ping":1,"download":1,"upload":1}}' $SITE/api/speedtest/share/upload)"
+PARTAGE=$(c -X POST -H "Origin: $SITE" -H 'Content-Type: application/json' -d '{"ping":1,"jitter":1,"download":1,"upload":1,"server":"essai","isp":"","city":"","country":"BJ","timestamp":"2026-01-01T00:00:00Z"}' \
+  $SITE/api/speedtest/share | sed -n 's/.*"id":"\([0-9a-f-]*\)".*/\1/p')
+verifie "partage d'un résultat (stockage S3)" 200 "$(code "$SITE/fr/share/$PARTAGE")"
+verifie "partage demandé par un autre site refusé" 403 "$(code -X POST -H 'Origin: https://pirate.test' -H 'Content-Type: application/json' -d '{}' $SITE/api/speedtest/share)"
+verifie "connexion refusée sans compte" 401 "$(code -X POST -H 'Content-Type: application/json' -d '{"username":"x","password":"x"}' $API/auth/jwt/create/)"
+verifie "réglage des indicateurs" 0 "$(dc exec -T backend python manage.py configurer_indicateurs >/dev/null 2>&1; echo $?)"
 for s in backend worker beat frontend; do
   verifie "$s sans droits root" non "$([ "$(dc exec -T "$s" id -u | tr -d '\r')" = 0 ] && echo oui || echo non)"
 done

@@ -17,12 +17,13 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 
+from conf.throttling import IPRateThrottle, network_key
 from mesureapi import geo
 from mesureapi.constants import ACCESS_TYPES, LOCATION_SOURCES, MEASURE_KINDS, MIN_MEASURES_FOR_STATS
 from mesureapi.models import Commune, Measurement
+from metricapi.security_log import client_ip
 
 # Pour les mesures autres que le débit : part des mesures où ce résultat (booléen) est vrai
 KIND_FLAG = {
@@ -33,19 +34,23 @@ KIND_FLAG = {
     MEASURE_KINDS.ACCESS: "reachable",
 }
 MAP_CACHE_TTL = 120
+HOME_COUNTRY = "BJ"
 
 
-class MeasurementAnonThrottle(AnonRateThrottle):
-    scope = "measurements_anon"
+class MeasurementThrottle(IPRateThrottle):
+    """60 mesures par heure et par IP ; 240 pour un compte connecté."""
+
+    scope = "measurements"
     rate = "60/hour"
 
+    def allow_request(self, request, view):
+        if request.user and request.user.is_authenticated:
+            self.scope = "measurements_user"
+            self.num_requests, self.duration = self.parse_rate("240/hour")
+        return super().allow_request(request, view)
 
-class MeasurementUserThrottle(UserRateThrottle):
-    scope = "measurements_user"
-    rate = "240/hour"
 
-
-class MapThrottle(AnonRateThrottle):
+class MapThrottle(IPRateThrottle):
     scope = "measures_public"
     rate = "120/min"
 
@@ -62,17 +67,12 @@ OPERATOR_CHOICES = ["", "mtn", "moov", "celtiis", "isocel", "starlink", "gva", "
 MAP_DAYS = {7, 30, 90, 365, 0}
 
 
-def client_ip(request):
-    # Traefik (seul proxy) ajoute l'IP réelle EN DERNIER : les valeurs placées avant par le client sont ignorées
-    fwd = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    return (fwd.split(",")[-1].strip() if fwd else request.META.get("REMOTE_ADDR", "")) or ""
-
-
 def ip_fingerprint(ip):
     """Empreinte HMAC de l'IP, avec un sel qui change chaque mois : sert à repérer les abus récents
     sans permettre de suivre une adresse dans le temps (ni de la retrouver par force brute sans la clé)."""
     if not ip:
         return ""
+    ip = network_key(ip)  # IPv6 : réseau /64
     month = timezone.now().strftime("%Y-%m")
     return hmac.new(f"{settings.SECRET_KEY}:mesures:{month}".encode(), ip.encode(), hashlib.sha256).hexdigest()
 
@@ -135,6 +135,8 @@ class MeasurementInSerializer(serializers.Serializer):
     asn = serializers.CharField(required=False, allow_blank=True, max_length=20)
     operator = serializers.ChoiceField(choices=OPERATOR_CHOICES, required=False, allow_blank=True)
     access_type = serializers.ChoiceField(choices=ACCESS_TYPES, default=ACCESS_TYPES.UNKNOWN)
+    country = serializers.RegexField(r"^[A-Za-z]{2}$", required=False, allow_blank=True)
+    client_ref = serializers.UUIDField(required=False, allow_null=True)
     download_mbps = serializers.FloatField(required=False, allow_null=True, min_value=0, max_value=20000)
     upload_mbps = serializers.FloatField(required=False, allow_null=True, min_value=0, max_value=20000)
     ping_ms = serializers.FloatField(required=False, allow_null=True, min_value=0, max_value=60000)
@@ -146,6 +148,13 @@ class MeasurementInSerializer(serializers.Serializer):
     def validate(self, data):
         if data["kind"] == MEASURE_KINDS.SPEED and data.get("download_mbps") is None:
             raise serializers.ValidationError({"download_mbps": "obligatoire pour une mesure de débit"})
+        if data["kind"] == MEASURE_KINDS.SPEED and data["download_mbps"] <= 0:
+            # un débit nul est un test qui a échoué, pas une mesure : il fausserait les médianes
+            raise serializers.ValidationError({"download_mbps": "doit être supérieur à 0"})
+        for key in ("upload_mbps", "ping_ms"):
+            if data.get(key) == 0:
+                data[key] = None  # phase non aboutie : valeur inconnue
+        data["country"] = (data.get("country") or "").upper()
         if data["location_source"] == LOCATION_SOURCES.MANUAL and not data.get("commune"):
             raise serializers.ValidationError({"commune": "obligatoire quand la commune est choisie"})
         if data["location_source"] == LOCATION_SOURCES.GPS and (data.get("lat") is None or data.get("lon") is None):
@@ -176,6 +185,8 @@ def resolve_location(data):
             return None, None, None, source  # hors du Bénin : la mesure ne va pas sur la carte
         return c, geo.round_coord(lat), geo.round_coord(lon), source
     if source == LOCATION_SOURCES.IP:
+        if data.get("country") and data["country"] != HOME_COUNTRY:
+            return None, None, None, source  # connexion à l'étranger
         c = geo.commune_from_city(data.get("city", "")) or (geo.locate(lat, lon) if lat is not None else None)
         return c, geo.round_coord(lat), geo.round_coord(lon), source
     return None, None, None, LOCATION_SOURCES.NONE
@@ -185,7 +196,7 @@ class MeasurementCreateView(APIView):
     """Enregistre une mesure (anonyme ou connecté). Retourne la commune retenue."""
 
     permission_classes = [AllowAny]
-    throttle_classes = [MeasurementAnonThrottle, MeasurementUserThrottle]
+    throttle_classes = [MeasurementThrottle]
 
     @extend_schema(request=MeasurementInSerializer)
     def post(self, request):
@@ -193,12 +204,13 @@ class MeasurementCreateView(APIView):
         s.is_valid(raise_exception=True)
         d = s.validated_data
         commune, lat, lon, source = resolve_location(d)
-        m = Measurement.objects.create(
+        fields = dict(
             kind=d["kind"],
             measured_at=d.get("measured_at") or timezone.now(),
             commune=commune,
             lat=lat,
             lon=lon,
+            country=d["country"],
             location_source=source,
             accuracy_m=d.get("accuracy_m") if source == LOCATION_SOURCES.GPS else None,
             isp=d.get("isp", ""),
@@ -215,36 +227,70 @@ class MeasurementCreateView(APIView):
             ip_hash=ip_fingerprint(client_ip(request)),
             user=request.user if request.user.is_authenticated else None,
         )
+        ref = d.get("client_ref")
+        if ref:
+            # renvoi après une réponse perdue : la mesure déjà enregistrée est rendue telle quelle
+            m, created = Measurement.objects.get_or_create(client_ref=ref, defaults=fields)
+        else:
+            m, created = Measurement.objects.create(**fields), True
         return Response(
-            {"id": str(m.id), "commune": commune_json(commune), "location_source": source},
-            status=status.HTTP_201_CREATED,
+            {"id": str(m.id), "commune": commune_json(m.commune), "location_source": m.location_source},
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
 
 
 # ------------------------------------------------------------------ carte
-def _med(values):
-    values = [v for v in values if v is not None]
-    return round(median(values), 2) if values else None
+def _person(row):
+    """Auteur probable d'une mesure : navigateur, sinon empreinte d'IP, sinon la mesure elle-même."""
+    return row["client_id"] or row["ip_hash"] or f"mesure:{row['id']}"
+
+
+def _by_person(rows, value):
+    """Une valeur par personne (médiane de ses mesures) : refaire le test 50 fois ne pèse pas 50 fois."""
+    people = defaultdict(list)
+    for r in rows:
+        v = value(r)
+        if v is not None:
+            people[_person(r)].append(v)
+    return [median(vs) for vs in people.values()]
+
+
+def _med(rows, value):
+    """Médiane entre personnes, publiée seulement à partir de MIN_MEASURES_FOR_STATS personnes."""
+    values = _by_person(rows, value)
+    return round(median(values), 2) if len(values) >= MIN_MEASURES_FOR_STATS else None
 
 
 def _summary(rows, kind):
-    n = len(rows)
-    out = {"count": n}
-    if n < MIN_MEASURES_FOR_STATS:
+    out = {"count": len(rows)}
+    if len({_person(r) for r in rows}) < MIN_MEASURES_FOR_STATS:
         # sous le seuil, aucune information qui permettrait de dater une mesure individuelle
         return out
     out["last_at"] = max(r["measured_at"] for r in rows).date().isoformat()
     if kind == MEASURE_KINDS.SPEED:
         out.update(
-            download_median=_med([r["download_mbps"] for r in rows]),
-            upload_median=_med([r["upload_mbps"] for r in rows]),
-            ping_median=_med([r["ping_ms"] for r in rows]),
+            download_median=_med(rows, lambda r: r["download_mbps"]),
+            upload_median=_med(rows, lambda r: r["upload_mbps"]),
+            ping_median=_med(rows, lambda r: r["ping_ms"]),
         )
     else:
         flag = KIND_FLAG.get(kind)
-        known = [r["results"].get(flag) for r in rows if isinstance(r["results"], dict) and flag in r["results"]]
-        out["share_true"] = round(100 * sum(1 for v in known if v) / len(known), 1) if known else None
+
+        def known(r):
+            v = r["results"].get(flag) if isinstance(r["results"], dict) else None
+            return None if v is None else int(bool(v))
+
+        # part des personnes pour qui le résultat est vrai ; une mesure non concluante ne compte pas
+        values = _by_person(rows, known)
+        out["share_true"] = round(100 * sum(values) / len(values), 1) if len(values) >= MIN_MEASURES_FOR_STATS else None
     return out
+
+
+def _counts_for_benin(row):
+    """Mesure placée sur une commune, ou connexion identifiée au Bénin. Origine inconnue ou étrangère : exclue."""
+    if row["commune__code"]:
+        return True
+    return row["country"] == HOME_COUNTRY and row["location_source"] != LOCATION_SOURCES.GPS
 
 
 class MapView(_Public):
@@ -290,12 +336,10 @@ class MapView(_Public):
             qs = qs.filter(operator=operator)
         if access:
             qs = qs.filter(access_type=access)
-        rows = list(
-            qs.values(
-                "commune__code", "measured_at", "download_mbps", "upload_mbps", "ping_ms", "results",
-                "operator", "location_source",
-            )
-        )
+        columns = ["id", "client_id", "ip_hash", "commune__code", "measured_at", "operator", "location_source", "country"]
+        # le JSON « results » n'est lu que pour les types qui l'utilisent
+        columns += ["download_mbps", "upload_mbps", "ping_ms"] if kind == MEASURE_KINDS.SPEED else ["results"]
+        rows = [r for r in qs.values(*columns).iterator(chunk_size=5000) if _counts_for_benin(r)]
         by_commune, by_op = defaultdict(list), defaultdict(lambda: defaultdict(list))
         for r in rows:
             if r["commune__code"]:
@@ -314,8 +358,8 @@ class MapView(_Public):
             "kind": kind,
             "days": days,
             "min_measures": MIN_MEASURES_FOR_STATS,
-            # national : mesures placées sur une commune ou non localisées, jamais celles faites hors du Bénin
-            "national": _summary([r for r in rows if r["commune__code"] or r["location_source"] != "gps"], kind),
+            # national : mesures placées sur une commune, ou faites depuis une connexion béninoise
+            "national": _summary(rows, kind),
             "located": len(located),
             "location_sources": dict(sources),
             "communes": communes,

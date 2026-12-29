@@ -27,18 +27,27 @@ def build_rows(data, today):
 
     period = f"{today.year}-{today.month:02d}"
     active = [ix for ix in data["ix"] if ix.get("status", "ok") == "ok"]
-    rows = [
-        row(THEME, "pdb_ixp", "Points d'échange Internet déclarés (PeeringDB)", "IXP", period, len(active), SOURCE),
-        row(THEME, "pdb_networks", "Réseaux d'organisations béninoises déclarés (PeeringDB)", "réseaux", period, len(data["net"]), SOURCE),
-        row(THEME, "pdb_facilities", "Centres de données déclarés (PeeringDB)", "centres", period, len(data["fac"]), SOURCE),
-    ]
+    rows, problems = [], []
+    totals = (
+        ("ix", "pdb_ixp", "Points d'échange Internet déclarés (PeeringDB)", "IXP", len(active)),
+        ("net", "pdb_networks", "Réseaux d'organisations béninoises déclarés (PeeringDB)", "réseaux", len(data["net"])),
+        ("fac", "pdb_facilities", "Centres de données déclarés (PeeringDB)", "centres", len(data["fac"])),
+    )
+    for key, code, label, unit, count in totals:
+        if count:
+            rows.append(row(THEME, code, label, unit, period, count, SOURCE))
+        else:
+            # une liste vide est une réponse anormale (le Bénin y figure) : ne pas enregistrer un faux zéro
+            problems.append(f"PeeringDB : liste « {key} » vide, valeur {code} non mise à jour")
     for ix in active:
         m = data["members"].get(ix["name"], [])
+        if not m:
+            problems.append(f"PeeringDB : aucun membre reçu pour {ix['name']}, valeurs non mises à jour")
+            continue
         rows.append(row(THEME, "pdb_ixp_members", "Membres connectés par point d'échange (PeeringDB)", "membres", period,
                         len({x["asn"] for x in m}), SOURCE, dimension=ix["name"]))
         rows.append(row(THEME, "pdb_ixp_capacity", "Capacité des ports connectés par point d'échange (PeeringDB)", "Mbit/s",
                         period, sum(x.get("speed") or 0 for x in m), SOURCE, dimension=ix["name"]))
-    problems = [] if data["ix"] or data["net"] else ["PeeringDB : aucune donnée pour le Bénin (réponse vide)"]
     return rows, problems
 
 

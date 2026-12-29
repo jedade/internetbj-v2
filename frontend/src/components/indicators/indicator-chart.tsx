@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useTheme } from "next-themes";
 import {
   Area,
   AreaChart,
@@ -18,6 +17,7 @@ import {
   YAxis,
 } from "recharts";
 import { BarChart3, Table2 } from "lucide-react";
+import { useDark } from "@/hooks/use-theme-dark";
 import { cn } from "@/lib/utils";
 import { formatAxis, formatFull, formatPeriod } from "@/lib/indicators-format";
 import type { Series, SeriesPoint } from "@/types/indicators";
@@ -27,13 +27,6 @@ const SINGLE = "__valeur__";
 const MAX_BARS = 30;
 
 type Mode = "time" | "byDimension" | "kpi" | "table";
-
-export function useDark() {
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  return mounted && resolvedTheme === "dark";
-}
 
 export function IndicatorChart({ series, height = 340 }: { series: Series; height?: number }) {
   const t = useTranslations("indicators");
@@ -90,14 +83,14 @@ export function IndicatorChart({ series, height = 340 }: { series: Series; heigh
     <div>
       {mode !== "table" && mode !== "kpi" && (
         <div className="flex justify-end mb-2">
-          <div className="inline-flex rounded-lg bg-background p-1" role="tablist">
+          <div className="inline-flex rounded-lg bg-background p-1" role="group" aria-label={t("display")}>
             {(["chart", "table"] as const).map((v) => {
               const Icon = v === "chart" ? BarChart3 : Table2;
               return (
                 <button
                   key={v}
-                  role="tab"
-                  aria-selected={view === v}
+                  type="button"
+                  aria-pressed={view === v}
                   onClick={() => setView(v)}
                   className={cn(
                     "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors",
@@ -116,7 +109,7 @@ export function IndicatorChart({ series, height = 340 }: { series: Series; heigh
       {showTable ? (
         <DataTable series={series} points={model.points} />
       ) : mode === "kpi" ? (
-        <KpiView series={series} point={model.points[model.points.length - 1]} />
+        <KpiView series={series} point={headlinePoint(series, model.points)} />
       ) : mode === "byDimension" ? (
         <>
           {model.note && <p className="text-xs text-text-secondary mb-2">{t("tooMany", { count: model.dimCount })}</p>}
@@ -222,7 +215,7 @@ export function IndicatorChart({ series, height = 340 }: { series: Series; heigh
     const hasDims = dims.length > 1 || (dims.length === 1 && dims[0] !== "");
 
     // Beaucoup de composants, ou une seule période : barres horizontales de la dernière période
-    if (hasDims && (periods.length === 1 || dims.length > MAX_SERIES)) {
+    if (hasDims && (periods.length === 1 || dims.length > MAX_SERIES || s.chart_type === "pie")) {
       const latest = points.filter((p) => p.period === lastPeriod).sort((a, b) => b.value - a.value);
       const rows = latest.slice(0, MAX_BARS).map((p) => ({ label: p.dimension || s.name, [SINGLE]: p.value }));
       return { mode: "byDimension" as Mode, points, rows, keys: [SINGLE], lastPeriod, log: false, note: dims.length > MAX_SERIES, dimCount: dims.length, numericX: false };
@@ -242,6 +235,11 @@ export function IndicatorChart({ series, height = 340 }: { series: Series; heigh
     const numericX = (s.chart_type === "line" || s.chart_type === "area") && points.every((p) => p.frequency === "year");
     return { mode: "time" as Mode, points, rows: Array.from(byPeriod.values()), keys, lastPeriod, log, note: false, dimCount: dims.length, numericX };
   }
+}
+
+/** Chiffre à mettre en avant : la dernière valeur de la dimension principale, sinon la dernière tout court. */
+function headlinePoint(series: Series, points: SeriesPoint[]): SeriesPoint {
+  return points.findLast((p) => p.dimension === (series.headline_dimension || "")) ?? points[points.length - 1];
 }
 
 function KpiView({ series, point }: { series: Series; point: SeriesPoint }) {

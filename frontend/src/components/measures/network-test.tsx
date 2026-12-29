@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { CheckCircle2, CircleDashed, Loader2, XCircle } from "lucide-react";
 import { STATUS } from "@/components/indicators/palette";
 import { useAsync } from "@/hooks/use-indicators";
-import { useUserIP } from "@/hooks/use-user-ip";
 import { indicatorsApi } from "@/lib/indicators-api";
+import { getClientInfo } from "@/lib/client-info";
 import { submitMeasurement } from "@/lib/measure-client";
 import type { MeasureKind } from "@/lib/measures-api";
 
@@ -108,24 +108,25 @@ function Mark({ value }: { value: Tri }) {
 
 export function NetworkTest({ kind }: { kind: Extract<MeasureKind, "ipv6" | "rpki" | "dns"> }) {
   const t = useTranslations("measures.net");
-  const { ipInfo } = useUserIP();
+  const format = useFormatter();
   const national = useAsync(() => indicatorsApi.snapshot(null, ["pulse_ipv6"]), "net:pulse_ipv6");
   const [running, setRunning] = useState(false);
   const [out, setOut] = useState<Awaited<ReturnType<(typeof TESTS)["ipv6"]>> | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   const ipv6Pct = national.data?.items[0]?.latest?.value;
   const run = async () => {
     setRunning(true);
     setSent(null);
+    setFailed(false);
     try {
       const r = await TESTS[kind]((k) => t(k));
       setOut(r);
-      const saved = await submitMeasurement(
-        { kind, results: r.results },
-        { isp: ipInfo?.isp, org: ipInfo?.org, asn: ipInfo?.asn, city: ipInfo?.city, lat: ipInfo?.lat, lon: ipInfo?.lon },
-      ).catch(() => null);
-      if (saved) setSent(saved.commune ? t("sent", { commune: saved.commune.name }) : t("sentNoCommune"));
+      const saved = await submitMeasurement({ kind, results: r.results }, await getClientInfo());
+      setSent(saved.commune ? t("sent", { commune: saved.commune.name }) : t("sentNoCommune"));
+    } catch {
+      setFailed(true);
     } finally {
       setRunning(false);
     }
@@ -139,7 +140,7 @@ export function NetworkTest({ kind }: { kind: Extract<MeasureKind, "ipv6" | "rpk
         </h2>
         <p className="text-sm text-text-secondary dark:text-gray-400 max-w-2xl">
           {kind === "ipv6"
-            ? t("ipv6.explain", { pct: ipv6Pct != null ? `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(ipv6Pct)} %` : "—" })
+            ? t("ipv6.explain", { pct: ipv6Pct != null ? `${format.number(ipv6Pct, { maximumFractionDigits: 2 })} %` : "—" })
             : t(`${kind}.explain`)}
         </p>
       </div>
@@ -171,6 +172,7 @@ export function NetworkTest({ kind }: { kind: Extract<MeasureKind, "ipv6" | "rpk
               </li>
             ))}
           </ul>
+          {failed && <p className="text-xs text-text-secondary">{t("notSent")}</p>}
           {sent && <p className="text-xs text-text-secondary">{sent}</p>}
         </div>
       )}

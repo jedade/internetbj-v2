@@ -1,96 +1,29 @@
-# Dockerignore pour Internet BJ Front
-
-# Dependencies
-node_modules
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# Build outputs
-.next/
-out/
-dist/
-build/
-
-# Environment files (aucun secret dans l'image)
-.env
-.env*
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# IDE files
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Git
-.git/
+# Rien d'autre que le code utile à la construction ; aucun secret dans l'image.
+.git
+.github
 .gitignore
-
-# Docker
+.env*
+.next
+.pnpm-store
+node_modules
+cache
+coverage
+docs
+scripts
+tests
+*.md
+*.log
+*.tsbuildinfo
 Dockerfile*
 docker-compose*
 .dockerignore
+env.*
+vitest.config.mts
+.vscode
+.idea
 
-# Documentation
-README.md
-*.md
-docs/
-
-# Tests
-coverage/
-.nyc_output/
-jest.config.js
-**/*.test.js
-**/*.test.ts
-**/*.test.tsx
-**/*.spec.js
-**/*.spec.ts
-**/*.spec.tsx
-
-# Logs
-logs/
-*.log
-
-# Runtime data
-pids/
-*.pid
-*.seed
-*.pid.lock
-
-# Optional npm cache directory
-.npm
-
-# Optional eslint cache
-.eslintcache
-
-# Microbundle cache
-.rpt2_cache/
-.rts2_cache_cjs/
-.rts2_cache_es/
-.rts2_cache_umd/
-
-# Optional REPL history
-.node_repl_history
-
-# Output of 'npm pack'
-*.tgz
-
-# Yarn Integrity file
-.yarn-integrity
-
-# Stores VSCode versions used for testing VSCode extensions
-.vscode-test
-
-# Temporary folders
-tmp/
-temp/
+# images lourdes que le site n'utilise pas (32 Mo)
+public/banniere.svg
+public/login-picture.svg
+public/pop_banniere.svg
+public/internet-society.svg

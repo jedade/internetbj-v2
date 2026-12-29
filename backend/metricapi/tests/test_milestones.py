@@ -1,6 +1,7 @@
 """Tests des jalons de la page « Histoire » : modèle, import, API v2 et admin."""
 import pytest
 from django.core.management import call_command
+from django.db import connection
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -53,7 +54,7 @@ def test_seed_file_imports():
 
 
 @pytest.mark.django_db
-def test_api_filters_and_hides_unpublished():
+def test_api_filters_and_hides_unpublished(django_capture_on_commit_callbacks):
     import_rows(SAMPLE)
     import_milestones([
         row("1995-11", "Connexion", categorie="connectivite", temps_fort="oui", indicateur="wb_users"),
@@ -70,8 +71,9 @@ def test_api_filters_and_hides_unpublished():
     assert [i["title"] for i in api.get(url, {"category": "regulation"}).json()["items"]] == ["ARCEP"]
     assert [i["title"] for i in api.get(url, {"from": 2000}).json()["items"]] == ["ARCEP"]
     # le cache est invalidé à la modification
-    Milestone.objects.filter(title="ARCEP").first().save()
-    Milestone.objects.create(date="2022", title="ASIN", description="x", sources="s", category="regulation")
+    connection.run_on_commit.clear()
+    with django_capture_on_commit_callbacks(execute=True):
+        Milestone.objects.create(date="2022", title="ASIN", description="x", sources="s", category="regulation")
     assert len(api.get(url).json()["items"]) == 3
 
 

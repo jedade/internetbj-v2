@@ -3,6 +3,7 @@ import io
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
 from django.urls import reverse
 from openpyxl import Workbook, load_workbook
 from rest_framework.test import APIClient
@@ -156,11 +157,15 @@ def test_health(api, data):
 
 
 @pytest.mark.django_db
-def test_cache_is_invalidated_on_change(api, data):
+def test_cache_is_invalidated_on_change(api, data, django_capture_on_commit_callbacks):
     assert api.get(reverse("v2:snapshot"), {"year": 2024}).json()["items"][0]["latest"]["value"] == 33.984
     mv = MetricValue.objects.get(metric__slug="wb_users", frequency_value__year=2024)
     mv.data = {"value": 40}
-    mv.save()
+    connection.run_on_commit.clear()  # pendant un test, rien n'est validé : on oublie les invalidations en attente
+    with django_capture_on_commit_callbacks(execute=True) as callbacks:
+        mv.save()
+        mv.save()
+    assert len(callbacks) == 1  # une seule invalidation par transaction
     assert api.get(reverse("v2:snapshot"), {"year": 2024}).json()["items"][0]["latest"]["value"] == 40
 
 

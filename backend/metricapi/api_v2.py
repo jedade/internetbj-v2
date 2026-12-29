@@ -11,17 +11,21 @@ import io
 from collections import defaultdict
 
 from django.core.cache import cache
+from django.db import transaction
 from django.db.models import Count, Exists, F, Max, Min, OuterRef, Q
+from django.db.models.functions import ExtractYear
 from django.http import HttpResponse
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
+from conf.throttling import IPRateThrottle
 from metricapi.constants import FREQUENCIES, PILLARS, VISIBILITY
-from metricapi.importers import period_label
+from metricapi.importers import MAX_YEAR, MIN_YEAR, period_key, period_label
 from metricapi.models import Category, Metric, MetricValue, Milestone
+from metricapi.safe_export import safe_cell
 
 CACHE_TTL = 60 * 30
 VERSION_KEY = "metricapi:v2:data_version"
@@ -36,16 +40,30 @@ def bump_data_version(*args, **kwargs):
         cache.set(VERSION_KEY, 2, None)
 
 
-def _cached(key, builder):
+def bump_on_commit(*args, **kwargs):
+    """Signal de modification : le cache change de version APRÈS l'enregistrement effectif, une fois par transaction.
+
+    Avant le commit, une lecture simultanée remettrait l'ancien état en cache sous la nouvelle version.
+    Une transaction annulée (simulation d'import) ne vide rien.
+    """
+    connection = transaction.get_connection()
+    if any(entry[1] is bump_data_version for entry in connection.run_on_commit):
+        return
+    transaction.on_commit(bump_data_version)
+
+
+def _cached(key, builder, cacheable=None):
     """Cache versionné. La clé est l'empreinte des paramètres exacts (None ≠ « None ») :
-    un paramètre ne peut pas faire servir une réponse vide sous la clé d'une requête normale."""
+    un paramètre ne peut pas faire servir une réponse vide sous la clé d'une requête normale.
+    `cacheable(données)` faux : réponse non gardée (paramètres libres sans résultat, qui rempliraient Redis)."""
     version = cache.get(VERSION_KEY) or 1
     digest = hashlib.sha256(json.dumps(key, default=str, ensure_ascii=False).encode()).hexdigest()
     full = f"metricapi:v2:{version}:{digest}"
     data = cache.get(full)
     if data is None:
         data = builder()
-        cache.set(full, data, CACHE_TTL)
+        if cacheable is None or cacheable(data):
+            cache.set(full, data, CACHE_TTL)
     return data
 
 
@@ -73,6 +91,14 @@ def _int(v, default=None):
         return int(v)
     except (TypeError, ValueError):
         return default
+
+
+def year_param(request, name):
+    """Année facultative ; hors limites, erreur 400 explicite (et non une erreur 500 de date)."""
+    value = _int(request.query_params.get(name))
+    if value is not None and not MIN_YEAR <= value <= MAX_YEAR:
+        raise ValidationError({name: f"année attendue entre {MIN_YEAR} et {MAX_YEAR}"})
+    return value
 
 
 def explode(mv):
@@ -155,24 +181,24 @@ def _values_qs(metric_ids, year_from=None, year_to=None, frequency=None, dimensi
     return qs
 
 
-class PublicThrottle(AnonRateThrottle):
+class PublicThrottle(IPRateThrottle):
     scope = "v2_public"
     rate = "300/min"
 
 
-class ExportThrottle(AnonRateThrottle):
+class ExportThrottle(IPRateThrottle):
     scope = "v2_export"
     rate = "20/min"
 
 
-def slug_list(raw):
-    """Liste de codes d'indicateurs : dédoublonnée, plafonnée à MAX_SERIES."""
+def slug_list(raw, limit=MAX_SERIES):
+    """Liste de codes d'indicateurs : dédoublonnée et plafonnée."""
     out = []
     for s in (raw or "").split(","):
         s = s.strip()[:100]
         if s and s not in out:
             out.append(s)
-    return out[:MAX_SERIES]
+    return out[:limit]
 
 
 class _Public(APIView):
@@ -239,7 +265,9 @@ class CatalogView(_Public):
                 out.append(item)
             return out
 
-        return Response(_cached(["catalog", theme[:100], q, featured], build))
+        if q:
+            return Response(build())  # recherche libre : pas de mise en cache
+        return Response(_cached(["catalog", theme[:100], featured], build, cacheable=bool))
 
 
 class MetricDetailView(_Public):
@@ -273,7 +301,7 @@ class SeriesView(_Public):
         slugs = slug_list(request.query_params.get("metrics"))
         if not slugs:
             return Response({"detail": "Paramètre « metrics » obligatoire"}, status=400)
-        y1, y2 = _int(request.query_params.get("from")), _int(request.query_params.get("to"))
+        y1, y2 = year_param(request, "from"), year_param(request, "to")
         freq = request.query_params.get("frequency") or None
         if freq is not None and freq not in FREQUENCIES.values:
             return Response({"detail": "Paramètre « frequency » inconnu"}, status=400)
@@ -288,7 +316,9 @@ class SeriesView(_Public):
                     out[metrics[mv.metric_id].slug]["points"].append(point(mv, d, v))
             return {"series": [out[s] for s in slugs if s in out], "missing": [s for s in slugs if s not in out]}
 
-        return Response(_cached(["series", slugs, y1, y2, freq, dim], build))
+        return Response(
+            _cached(["series", slugs, y1, y2, freq, dim], build, cacheable=lambda d: any(s["points"] for s in d["series"]))
+        )
 
 
 class YearsView(_Public):
@@ -301,9 +331,18 @@ class YearsView(_Public):
             qs = MetricValue.objects.filter(metric__in=public_metrics())
             if slugs:
                 qs = qs.filter(metric__slug__in=slugs)
-            return sorted({d.year for d in qs.values_list("frequency_value", flat=True)})
+            return sorted(set(qs.annotate(_y=ExtractYear("frequency_value")).order_by().values_list("_y", flat=True).distinct()))
 
-        return Response(_cached(["years", slugs], build))
+        return Response(_cached(["years", slugs], build, cacheable=bool))
+
+
+def _one_year_earlier(current, other):
+    """`other` est-elle la même période que `current`, un an plus tôt ?"""
+    if other.frequency != current.frequency or other.frequency_value.year != current.frequency_value.year - 1:
+        return False
+    a = period_key(current.frequency, current.frequency_value)[1]
+    b = period_key(other.frequency, other.frequency_value)[1]
+    return a.month == b.month
 
 
 def _latest_values(metrics, year):
@@ -326,9 +365,7 @@ def _latest_values(metrics, year):
             (
                 (p, v)
                 for p, v in rows[1:]
-                if p.frequency == mv.frequency
-                and p.frequency_value.year == mv.frequency_value.year - 1
-                and p.frequency_value.month == mv.frequency_value.month
+                if _one_year_earlier(mv, p)
             ),
             None,
         )
@@ -351,7 +388,7 @@ class SnapshotView(_Public):
         ]
     )
     def get(self, request):
-        year = _int(request.query_params.get("year"))
+        year = year_param(request, "year")
         slugs = slug_list(request.query_params.get("metrics"))
 
         def build():
@@ -363,13 +400,13 @@ class SnapshotView(_Public):
                 "items": [{**metric_meta(m), "latest": latest.get(m.id)} for m in metrics],
             }
 
-        return Response(_cached(["snapshot", year, slugs], build))
+        return Response(_cached(["snapshot", year, slugs], build, cacheable=lambda d: bool(d["items"])))
 
 
 class HealthView(_Public):
     @extend_schema(parameters=[OpenApiParameter("year", int, description="année de référence")])
     def get(self, request):
-        year = _int(request.query_params.get("year"))
+        year = year_param(request, "year")
 
         def build():
             return _health(year)
@@ -406,7 +443,7 @@ class OverviewView(_Public):
 
     @extend_schema(parameters=[OpenApiParameter("year", int, description="année de référence")])
     def get(self, request):
-        year = _int(request.query_params.get("year"))
+        year = year_param(request, "year")
 
         def build():
             health = _health(year)
@@ -444,8 +481,8 @@ class OverviewView(_Public):
         return Response(_cached(f"overview:{year}", build))
 
 
-EXPORT_COLUMNS = ["theme", "code", "indicateur", "unite", "periode", "type_periode", "dimension", "valeur", "source", "note"]
-FREQ_LABEL = {"year": "année", "quater": "trimestre", "month": "mois", "day": "jour", "week": "semaine", "hour": "heure", "none": ""}
+EXPORT_COLUMNS = ["theme", "code", "indicateur", "unite", "periode", "type_periode", "dimension", "valeur", "source", "note", "description"]
+FREQ_LABEL = {"year": "année", "quater": "trimestre", "month": "mois", "day": "jour", "week": "semaine", "hour": "heure", "none": "none"}
 
 
 def export_rows(metrics, year_from=None, year_to=None):
@@ -462,26 +499,18 @@ def export_rows(metrics, year_from=None, year_to=None):
                     "code": m.slug,
                     "indicateur": m.name,
                     "unite": m.unit,
-                    "periode": period_label(mv.frequency, mv.frequency_value),
+                    "periode": mv.frequency_value.strftime("%Y-%m-%dT%H:%M")
+                    if mv.frequency == FREQUENCIES.HOUR
+                    else period_label(mv.frequency, mv.frequency_value),
                     "type_periode": FREQ_LABEL.get(mv.frequency, mv.frequency),
                     "dimension": d,
                     "valeur": v,
                     "source": m.source,
-                    "note": mv.note or m.comment or "",
+                    "note": mv.note or "",
+                    "description": m.comment or "",
                 }
             )
     return rows
-
-
-FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
-
-
-def safe_cell(value):
-    """Neutralise l'injection de formules dans Excel / LibreOffice : une cellule texte qui commence
-    par = + - @ (ex. « =HYPERLINK(…) » venu d'une source tierce) est préfixée d'une apostrophe."""
-    if isinstance(value, str) and value.startswith(FORMULA_START):
-        return "'" + value
-    return value
 
 
 def render_export(rows, fmt, filename="indicateurs_internet_bj"):
@@ -533,7 +562,7 @@ class ExportView(_Public):
         ]
     )
     def get(self, request):
-        slugs = [s for s in (request.query_params.get("metrics") or "").split(",") if s]
+        slugs = slug_list(request.query_params.get("metrics"), limit=300)
         theme = request.query_params.get("theme")
         fmt = (request.query_params.get("format") or "csv").lower()
         if fmt not in ("csv", "xlsx", "json"):
@@ -541,7 +570,7 @@ class ExportView(_Public):
         qs = public_metrics().filter(slug__in=slugs) if slugs else catalog_metrics()
         if theme:
             qs = qs.filter(category__slug=theme)
-        rows = export_rows(qs, _int(request.query_params.get("from")), _int(request.query_params.get("to")))
+        rows = export_rows(qs, year_param(request, "from"), year_param(request, "to"))
         return render_export(rows, fmt)
 
 
@@ -561,9 +590,11 @@ class MilestonesView(_Public):
     )
     def get(self, request):
         category = request.query_params.get("category", "")
+        if category and category not in dict(Milestone.CATEGORIES):
+            raise ValidationError({"category": "catégorie inconnue"})
         highlight = request.query_params.get("highlight") in ("1", "true")
-        y1 = _int(request.query_params.get("from"))
-        y2 = _int(request.query_params.get("to"))
+        y1 = year_param(request, "from")
+        y2 = year_param(request, "to")
 
         def build():
             qs = Milestone.objects.filter(is_published=True).select_related("metric__category")

@@ -35,6 +35,12 @@ def enabled():
     return getattr(settings, "MFA_ENABLED", True)
 
 
+def challenge_user_id(challenge: str, purpose: str):
+    """Compte visé par un défi en cours, ou None (défi absent, expiré ou d'un autre usage)."""
+    data = cache.get(PREFIX + (challenge or ""))
+    return data["user_id"] if data and data.get("purpose") == purpose else None
+
+
 def _digest(code: str) -> str:
     return hmac.new(settings.SECRET_KEY.encode(), code.encode(), hashlib.sha256).hexdigest()
 

@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext as _
 from ulid import ULID
@@ -221,6 +222,25 @@ class MetricValue(TimeStampMixin):
     #     # todo expand this logic to other frequencies
     #     if frequency == constants.FREQUENCIES.MONTH:
     #         return frequency_value.month == self.frequency_value.month
+
+    def clean(self):
+        """Saisie dans l'administration : date ramenée au début de la période, une seule valeur par période."""
+        from metricapi.importers import PERIODIC, period_key, period_start
+
+        super().clean()
+        if self.frequency not in PERIODIC or not self.frequency_value:
+            return
+        self.frequency_value = period_start(self.frequency, self.frequency_value)
+        if not self.metric_id:
+            return
+        key = period_key(self.frequency, self.frequency_value)
+        others = MetricValue.objects.filter(metric_id=self.metric_id, frequency=self.frequency, dimension=self.dimension,
+                                            frequency_value__year=self.frequency_value.year)
+        mine = others.filter(pk=self.pk).first() if self.pk else None
+        if mine and period_key(mine.frequency, mine.frequency_value) == key:
+            return  # période inchangée : un ancien doublon n'empêche pas d'enregistrer la fiche
+        if any(period_key(o.frequency, o.frequency_value) == key for o in others.exclude(pk=self.pk)):
+            raise ValidationError("Une valeur existe déjà pour cette période et cette dimension : modifiez-la.")
 
     class Meta:
         verbose_name = "Valeur"

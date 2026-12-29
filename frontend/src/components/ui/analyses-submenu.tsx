@@ -1,108 +1,64 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
-import { ChevronDown, ChevronRight, BarChart3, Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { fontClasses } from '@/lib/fonts';
-import { useAnalyses, useAnalysesSubmenu } from '@/hooks/use-analyses';
-import { CustomIcon } from './custom-icon';
+import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useAnalyses } from '@/hooks/use-analyses';
+import { Link, usePathname } from '@/i18n/routing';
+import { navItemClass } from '@/lib/navigation';
+import { cn } from '@/lib/utils';
+import { CustomIcon } from './custom-icon';
 
-interface AnalysesSubmenuProps {
-  isCollapsed?: boolean;
+/** Entrée « Analyses » du menu, qui déplie la liste des tableaux de bord publiés. */
+export function AnalysesSubmenu({ onNavigate }: { onNavigate?: () => void }) {
+  const t = useTranslations('analyses.submenu');
+  const pathname = usePathname();
+  const active = pathname.startsWith('/analyses');
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const open = toggled ?? active;
+  return (
+    <>
+      <button type="button" onClick={() => setToggled(!open)} aria-expanded={open} className={cn(navItemClass(active, false), 'w-full cursor-pointer')}>
+        <CustomIcon name="analyses" active={active} className="w-6 h-6 mr-3" size={24} />
+        <span className="flex-1 text-left">{t('title')}</span>
+        <ChevronDown className={cn('w-4 h-4 transition-transform', !open && '-rotate-90')} aria-hidden />
+      </button>
+      {open && <AnalysisLinks pathname={pathname} onNavigate={onNavigate} />}
+    </>
+  );
 }
 
-export function AnalysesSubmenu({ isCollapsed = false }: AnalysesSubmenuProps) {
-  const { analyses, loading, error, hasAnalyses } = useAnalyses();
-  const { isOpen, toggleSubmenu, setActiveAnalysis } = useAnalysesSubmenu();
+function AnalysisLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   const t = useTranslations('analyses.submenu');
-
-
-  return (
-    <div className={cn("space-y-1", !isCollapsed ? "pl-0" : "pl-5")}>
-      {/* Menu principal Analyses */}
-      <button
-        onClick={toggleSubmenu}
-        className={cn(
-          "flex items-center w-full px-4 py-3 rounded-lg transition-all duration-200",
-          fontClasses.navigation.primary,
-          isOpen
-            ? "bg-gradient-to-r from-[#1b76ff] to-[#245bc0] text-white shadow-md"
-            : "text-text-primary dark:text-text-on-navigation hover:bg-background",
-          isCollapsed && "justify-center",
-        )}
-      >
-        <CustomIcon 
-          name="analyses" 
-          active={isOpen}
-          className={cn("w-6 h-6", !isCollapsed && "mr-3")}
-          size={24}
-        />
-        {!isCollapsed && <span className="flex-1 text-left">{t('title')}</span>}
-        
-        {loading ? (
-          <Loader2 className="w-4 h-4 animate-spin" />
-        ) : (
-          <div className="transition-transform duration-200">
-            {isOpen ? (
-              <ChevronDown className="w-4 h-4" />
-            ) : (
-              <ChevronRight className="w-4 h-4" />
-            )}
-          </div>
-        )}
+  const { analyses, loading, error, retry } = useAnalyses();
+  const line = 'block px-4 py-2 text-sm';
+  if (loading && !analyses.length) return <p className={cn(line, 'ml-6')}>{t('loading')}</p>;
+  if (error) {
+    return (
+      <button type="button" onClick={retry} className={cn(line, 'ml-6 text-left text-error hover:underline cursor-pointer')}>
+        {t('error')}
       </button>
-
-      {/* Sous-menu déroulant */}
-      {isOpen && (
-        <div className="ml-6 space-y-1 animate-fade-in">
-          {loading && (
-            <div className="flex items-center px-4 py-2 text-sm text-text-secondary">
-              <Loader2 className="w-4 h-4 animate-spin mr-2" />
-              {t('loading')}
-            </div>
-          )}
-
-          {error && (
-            <div className="px-4 py-2 text-sm text-red-600 bg-red-50 rounded">
-              {t('error', { error })}
-            </div>
-          )}
-
-          {!loading && !error && !hasAnalyses && (
-            <div className="px-4 py-2 text-sm text-text-secondary">
-              {t('noAnalyses')}
-            </div>
-          )}
-
-          {!loading && !error && hasAnalyses && (
-            <>
-
-              {/* Liste des analyses dynamiques */}
-              {analyses.map((analysis) => (
-                <Link
-                  key={analysis.id}
-                  href={`/analyses/${analysis.id}`}
-                  className={cn(
-                    "flex items-center px-4 py-2 rounded text-sm transition-colors duration-200",
-                    fontClasses.navigation.secondary,
-                    "text-text-primary dark:text-text-on-navigation hover:bg-background/50",
-                    "hover:bg-background"
-                  )}
-                  onClick={() => setActiveAnalysis(analysis.id)}
-                  title={analysis.description}
-                >
-                  <div className="w-4 h-4 mr-2 flex items-center justify-center">
-                    <div className="w-2 h-2 bg-primary rounded-full"></div>
-                  </div>
-                  <span className="truncate">{analysis.label}</span>
-                </Link>
-              ))}
-            </>
-          )}
-        </div>
-      )}
-    </div>
+    );
+  }
+  return (
+    <ul className="ml-6 mt-1 space-y-1">
+      {analyses.map((a) => (
+        <li key={a.id}>
+          <Link
+            href={`/analyses/${a.id}`}
+            onClick={onNavigate}
+            aria-current={pathname === `/analyses/${a.id}` ? 'page' : undefined}
+            className={cn(line, 'rounded hover:bg-background dark:text-text-on-navigation aria-[current=page]:text-primary aria-[current=page]:font-medium')}
+          >
+            {a.label}
+          </Link>
+        </li>
+      ))}
+      <li>
+        <Link href="/analyses" onClick={onNavigate} className={cn(line, 'rounded text-text-secondary hover:bg-background')}>
+          {t(analyses.length ? 'all' : 'noAnalyses')}
+        </Link>
+      </li>
+    </ul>
   );
 }

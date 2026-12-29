@@ -1,7 +1,4 @@
-'use client';
-
-import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { cn } from '@/lib/utils';
 
 interface CustomIconProps {
   name: string;
@@ -10,77 +7,24 @@ interface CustomIconProps {
   size?: number;
 }
 
+// nom utilisé dans le code → fichier de public/icon
+const FILES: Record<string, string> = { analyses: 'analyse', 'a-propos': 'à propos' };
+// pas de version pleine pour histoire/documentation : contour clair sur le fond bleu actif
 const FILLED = new Set(['analyse', 'dashboard', 'domain_number_icon', 'internaut_number_icon', 'ip_number_icon', 'mesures', 'à propos']);
 
-export function CustomIcon({ name, active = false, className = "", size = 24 }: CustomIconProps) {
-  const { theme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  // S'assurer que le composant est monté côté client
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Mapping des noms d'icônes
-  const iconMapping: Record<string, string> = {
-    'dashboard': 'dashboard',
-    'mesures': 'mesures', 
-    'analyses': 'analyse',
-    'speedtest': 'mesures', // Utilise temporairement l'icône mesures
-    'a-propos': 'à propos',
-    'histoire': 'histoire',
-    'documentation': 'documentation',
-    'deconnexion': 'deconnexion',
-    'internaut_number_icon': 'internaut_number_icon',
-    'domain_number_icon': 'domain_number_icon',
-    'ip_number_icon': 'ip_number_icon'
-  };
-
-  const iconName = iconMapping[name] || name;
-  // Pas de version pleine pour histoire/documentation : contour clair sur le fond bleu actif
-  const activePath = FILLED.has(iconName) ? `/icon/Filled_icon/${iconName}.png` : `/icon/Outline_icon_black/${iconName}.png`;
-
-  // Déterminer le chemin de l'icône
-  const getIconPath = () => {
-    if (active) {
-      return activePath;
-    }
-    
-    // Utiliser un thème par défaut si pas encore monté ou thème indéfini
-    // Cela évite les erreurs d'hydratation
-    const currentTheme = mounted ? theme : 'light';
-    const outlineFolder = currentTheme === 'light' ? 'Outline_icon_white' : 'Outline_icon_black';
-    return `/icon/${outlineFolder}/${iconName}.png`;
-  };
-
-  // Afficher une icône par défaut pendant le chargement pour éviter l'hydratation mismatch
-  if (!mounted) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={active ? activePath : `/icon/Outline_icon_black/${iconName}.png`}
-        alt={`${name} icon`}
-        className={className}
-        style={{ 
-          width: size, 
-          height: size,
-          objectFit: 'contain'
-        }}
-      />
-    );
-  }
-
-  return (
+/** Icône de la maquette. Décorative : le texte voisin porte le sens. */
+export function CustomIcon({ name, active = false, className, size = 24 }: CustomIconProps) {
+  const file = FILES[name] ?? name;
+  const icon = (folder: string, extra?: string) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={getIconPath()}
-      alt={`${name} icon`}
-      className={className}
-      style={{ 
-        width: size, 
-        height: size,
-        objectFit: 'contain'
-      }}
-    />
+    <img src={encodeURI(`/icon/${folder}/${file}.png`)} alt="" width={size} height={size} className={cn('object-contain', className, extra)} />
+  );
+  if (active) return icon(FILLED.has(file) ? 'Filled_icon' : 'Outline_icon_black');
+  // les deux thèmes sont dans la page, le CSS choisit : pas de clignotement au chargement
+  return (
+    <>
+      {icon('Outline_icon_white', 'dark:hidden')}
+      {icon('Outline_icon_black', 'hidden dark:block')}
+    </>
   );
 }

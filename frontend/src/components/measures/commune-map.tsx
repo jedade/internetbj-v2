@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, MapPin } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
-import { useDark } from "@/components/indicators/indicator-chart";
+import { useDark } from "@/hooks/use-theme-dark";
 import { OPERATORS } from "@/lib/operators";
-import { measuresApi, type CommuneFeature, type CommunesGeo, type MapData, type MapStats, type MeasureKind } from "@/lib/measures-api";
+import { measuresApi, type CommuneFeature, type CommunesGeo, type MapStats, type MeasureKind } from "@/lib/measures-api";
 import { BrandSpinner } from "@/components/ui/brand-loader";
+import { ErrorNotice } from "@/components/ui/notice";
+import { useAsync } from "@/hooks/use-indicators";
 
 // Rampe séquentielle à une teinte (bleu de la marque), du plus faible au plus fort
 const RAMP = {
@@ -57,24 +59,17 @@ export function CommuneMap({ compact = false, onTestHere }: { compact?: boolean;
   const tTypes = useTranslations("measures.types.items");
   const locale = useLocale();
   const dark = useDark();
-  const [geo, setGeo] = useState<CommunesGeo | null>(null);
-  const [data, setData] = useState<MapData | null>(null);
   const [kind, setKind] = useState<MeasureKind>("speed");
   const [days, setDays] = useState(compact ? 365 : 90);
   const [operator, setOperator] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
 
-  useEffect(() => {
-    measuresApi.communes().then(setGeo).catch(() => setGeo(null));
-  }, []);
-  useEffect(() => {
-    let alive = true;
-    measuresApi.map({ kind, days, operator }).then((d) => alive && setData(d)).catch(() => alive && setData(null));
-    return () => {
-      alive = false;
-    };
-  }, [kind, days, operator]);
+  const shapes = useAsync(() => measuresApi.communes(), "communes");
+  const measures = useAsync(() => measuresApi.map({ kind, days, operator }), `map:${kind}:${days}:${operator}`);
+  const geo = shapes.data;
+  // la mesure change : les anciennes valeurs n'ont plus la même unité
+  const data = measures.loading ? null : measures.data;
 
   const proj = useProjection(geo);
   const ramp = dark ? RAMP.dark : RAMP.light;
@@ -156,15 +151,22 @@ export function CommuneMap({ compact = false, onTestHere }: { compact?: boolean;
       <div className={cn("grid gap-4 sm:gap-6", compact ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 lg:grid-cols-5")}>
         {/* Carte */}
         <div className={cn("bg-card rounded-xl shadow-card p-3 sm:p-4", !compact && "lg:col-span-3")}>
-          {!proj ? (
-            <div className="h-[520px] flex items-center justify-center">
+          {measures.error && (
+            <ErrorNotice className="mb-3" onRetry={measures.retry}>
+              {t("loadError")}
+            </ErrorNotice>
+          )}
+          {shapes.error ? (
+            <ErrorNotice onRetry={shapes.retry}>{t("loadError")}</ErrorNotice>
+          ) : !proj ? (
+            <div className="h-[520px] max-h-[60vh] flex items-center justify-center">
               <BrandSpinner size="md" />
             </div>
           ) : (
             <svg
               viewBox={`-2 -2 ${proj.width + 4} ${proj.height + 4}`}
               className={cn("w-full mx-auto", compact ? "max-h-[440px]" : "max-h-[720px]")}
-              role="img"
+              role="group"
               aria-label={t("title")}
             >
               <defs>
@@ -309,6 +311,40 @@ export function CommuneMap({ compact = false, onTestHere }: { compact?: boolean;
           <p className="text-[11px] text-text-secondary dark:text-gray-500">{t("source")}</p>
         </aside>
       </div>
+
+      {/* même contenu que la carte, lisible sans la voir ni la souris */}
+      {!compact && geo && data && (
+        <details className="bg-card rounded-xl shadow-card p-4 sm:p-5">
+          <summary className="cursor-pointer text-sm font-medium text-primary">{t("asTable")}</summary>
+          <div className="mt-3 max-h-96 overflow-auto">
+            <table className="w-full text-sm">
+              <caption className="sr-only">{t("title")}</caption>
+              <thead className="sticky top-0 bg-card text-left text-text-secondary">
+                <tr>
+                  <th scope="col" className="py-2 pr-3 font-semibold">{t("commune")}</th>
+                  <th scope="col" className="py-2 px-3 font-semibold text-right">{isSpeed ? t("legendSpeed") : t("legendShare")}</th>
+                  <th scope="col" className="py-2 pl-3 font-semibold text-right">{t("count")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {geo.features
+                  .filter((f) => data.communes[f.properties.code])
+                  .sort((a, b) => a.properties.name.localeCompare(b.properties.name, locale))
+                  .map((f) => {
+                    const s = data.communes[f.properties.code];
+                    return (
+                      <tr key={f.properties.code} className="border-t border-black/5 dark:border-white/10">
+                        <th scope="row" className="py-1.5 pr-3 font-normal text-left">{f.properties.name}</th>
+                        <td className="py-1.5 px-3 text-right tabular-nums">{valueOf(s) == null ? t("tooFew", { n: data.min_measures }) : valueLabel(s)}</td>
+                        <td className="py-1.5 pl-3 text-right tabular-nums">{s.count}</td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
     </section>
   );
 }

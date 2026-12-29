@@ -26,6 +26,7 @@ class TestMetricValueAPI(BaseTestCase):
 
         # only staff can create a metricvalue
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
         self._clear_user_permissions_cache()
 
@@ -60,6 +61,7 @@ class TestMetricValueAPI(BaseTestCase):
 
         # only staff can create a metricvalue
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
         self._clear_user_permissions_cache()
 
@@ -83,6 +85,7 @@ class TestMetricValueAPI(BaseTestCase):
         current_date = datetime.utcnow()
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
 
         payload = {
@@ -105,6 +108,7 @@ class TestMetricValueAPI(BaseTestCase):
         current_date = datetime.utcnow()
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
 
         payload = {
@@ -127,6 +131,7 @@ class TestMetricValueAPI(BaseTestCase):
         current_date = datetime.utcnow()
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
 
         payload = {
@@ -163,6 +168,7 @@ class TestMetricValueAPI(BaseTestCase):
         current_date = datetime.utcnow()
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
 
         payload = {
@@ -194,6 +200,7 @@ class TestMetricValueAPI(BaseTestCase):
         current_date = datetime.utcnow()
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
 
         payload = {
@@ -220,6 +227,7 @@ class TestMetricValueAPI(BaseTestCase):
         current_date = datetime.utcnow()
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
 
         payload = {
@@ -270,6 +278,7 @@ class TestMetricValueAPI(BaseTestCase):
 
         # only staff can create a metricvalue
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
         self._clear_user_permissions_cache()
 
@@ -296,6 +305,7 @@ class TestMetricValueAPI(BaseTestCase):
         current_date = datetime.utcnow()
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
 
         mv_data = {
@@ -344,6 +354,7 @@ class TestMetricValueAPI(BaseTestCase):
         current_date = datetime.utcnow()
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
 
         payload = {
@@ -392,6 +403,7 @@ class TestMetricValueAPI(BaseTestCase):
 
         # only staff can patch a metricvalue
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
         self._clear_user_permissions_cache()
 
@@ -427,6 +439,7 @@ class TestMetricValueAPI(BaseTestCase):
 
         # only staff can patch a metricvalue
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
         self._clear_user_permissions_cache()
         r = self.client.patch(
@@ -646,6 +659,7 @@ class TestMetricValueAPI(BaseTestCase):
         self.assertEqual(r.status_code, 403)
 
         self.user.is_staff = True
+        self.user.is_superuser = True  # tous les droits ; les rôles sont testés dans test_audit_2026_12.py
         self.user.save()
         r = self.client.get(reverse("metricvalue-list"))
         self.assertEqual(r.status_code, 200)

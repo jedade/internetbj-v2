@@ -15,7 +15,7 @@ git clone git@github.com:jedade/internetbj-v2.git && cd internetbj-v2
 sudo ./scripts/securiser-serveur.sh    # pare-feu, fail2ban, mises à jour automatiques
 ./install.sh                           # crée .env, construit et lance tout
 docker compose exec backend python manage.py createsuperuser
-./scripts/init-donnees.sh classeur.xlsx   # le classeur est facultatif
+./scripts/init-donnees.sh donnees/Indicateurs_Internet_Benin_1995-2026_v3.xlsx
 ```
 
 L'adresse de l'administration est aléatoire : `install.sh` l'affiche, elle est aussi dans `.env` (`DJANGO_ADMIN_URL`).
@@ -55,7 +55,7 @@ Documentation de l'API et des données : [backend/docs](backend/docs).
 | Dockerfiles, scripts, workflows | Trivy, ShellCheck, zizmor |
 | Failles connues des dépendances | pip-audit, pnpm audit |
 | Failles corrigibles dans les images | Trivy |
-| Tests, migrations, types, lint | pytest, Django, tsc, ESLint |
+| Tests, migrations, types, lint | pytest, Django, tsc, ESLint, Vitest |
 | Pile complète démarrée et vérifiée | [ci/essai-pile.sh](ci/essai-pile.sh) |
 
 Un seul contrôle rouge bloque le déploiement. Dependabot propose les mises à jour chaque semaine.

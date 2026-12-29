@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +12,7 @@ const SIZES = { xs: 20, sm: 40, md: 72, lg: 112, xl: 152 } as const;
  */
 export function BrandSpinner({ size = "md", className }: { size?: keyof typeof SIZES; className?: string }) {
   const px = SIZES[size];
-  const id = `ibj-grad-${size}`;
+  const id = useId();
   return (
     <span className={cn("relative inline-block shrink-0", className)} style={{ width: px, height: px }} aria-hidden>
       {size !== "xs" && <span className="absolute inset-[12%] rounded-full bg-primary/25 ibj-halo" />}
@@ -51,7 +52,7 @@ export function BrandSpinner({ size = "md", className }: { size?: keyof typeof S
   );
 }
 
-const stripDots = (s: string) => s.replace(/(...|…)s*$/, "");
+const stripDots = (s: string) => s.replace(/(\.{3}|…)\s*$/, "");
 
 function Dots() {
   return (

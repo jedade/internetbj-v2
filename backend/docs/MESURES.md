@@ -12,7 +12,7 @@ Les visiteurs testent leur connexion depuis la page Mesures du site. Chaque test
 | `dns` | Domaine mal signé (`dnssec-failed.org`) refusé ou non ; DNS chiffré Cloudflare/Google joignable | part de `results.dnssec = true` |
 | `web`, `access` | à venir (scan de domaine, accès aux sites, OONI) | `results.https`, `results.reachable` |
 
-Le type `speed` mesure aujourd'hui vers un serveur international : un serveur LibreSpeed au Bénin (Contabo) est prévu pour des valeurs représentatives.
+Le type `speed` mesure aujourd'hui vers le point de présence Cloudflare le plus proche, avec plusieurs connexions simultanées pendant une durée fixe. Un test sans débit descendant est un échec : il n'est ni gardé ni envoyé. Les mesures antérieures à fin décembre 2026 étaient sous-estimées : voir `python manage.py exclure_mesures`.
 
 ## Localisation
 
@@ -26,10 +26,11 @@ Les 77 communes et 12 départements viennent de geoBoundaries (domaine public), 
 
 ## Vie privée
 
-- L'adresse IP n'est **pas** stockée : `ip_hash` = SHA-256 de `SECRET_KEY:IP`, utile seulement pour repérer les abus.
+- L'adresse IP n'est **pas** stockée : `ip_hash` = HMAC-SHA-256 avec un sel qui change chaque mois, utile seulement pour repérer les abus.
 - Coordonnées arrondies à 0,01° (~1 km), jamais publiées ; la commune suffit à la carte.
 - `client_id` : identifiant aléatoire gardé dans le navigateur (aucune donnée personnelle).
-- La carte ne publie que des agrégats ; la médiane d'une commune n'apparaît qu'à partir de 3 mesures (`MIN_MEASURES_FOR_STATS`).
+- La carte ne publie que des agrégats ; la médiane d'une commune n'apparaît qu'à partir de 3 **personnes** différentes (`MIN_MEASURES_FOR_STATS`), et chaque personne compte une fois (`client_id`, sinon empreinte de l'adresse).
+- Le chiffre national ne retient que les mesures rattachées à une commune ou au pays `BJ`.
 - Envoi limité à 60 mesures par heure et par IP (anonyme), 240 pour un compte connecté.
 
 ## API
@@ -47,8 +48,11 @@ Exemple d'envoi :
 POST /api/v2/measurements/
 {"kind": "speed", "location_source": "manual", "commune": "parakou",
  "download_mbps": 18.4, "upload_mbps": 6.1, "ping_ms": 48,
- "operator": "mtn", "access_type": "mobile", "client_id": "…"}
+ "operator": "mtn", "access_type": "mobile", "client_id": "…",
+ "country": "BJ", "client_ref": "<UUID du test>"}
 ```
+
+`client_ref` rend l'envoi répétable : le même test renvoyé deux fois répond 200 sans créer de doublon.
 
 ## Administration
 

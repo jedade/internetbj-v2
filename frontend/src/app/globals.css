@@ -1,205 +1,74 @@
-/* Import des polices Google Fonts - doivent être en premier */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap');
-
-/* Import des polices personnalisées SF UI Display */
+/* Polices servies par le site (aucun appel à un service extérieur) */
 @import '../styles/fonts.css';
 
-@import "tailwindcss";
+@import 'tailwindcss';
 
-/* Mode sombre piloté par la classe .dark (next-themes), comme le prévoyait darkMode: "class".
-   Sans cette ligne, Tailwind v4 applique les classes dark: selon le thème du système. */
+/* Mode sombre piloté par la classe .dark (next-themes). Sans cette ligne, Tailwind v4 suit le thème du système. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-
+/* Couleurs de la maquette, thème clair */
 :root {
-  /* Couleurs exactes de la maquette Figma - Version corrigée */
-  --background: #A6A6A6;
-  --dark-background: #0D0F11;
+  color-scheme: light;
+  --background: #f5f6fa;
   --foreground: #3d3d3d;
   --card: #ffffff;
-  --card-foreground: #3d3d3d;
   --primary: #1b76ff;
   --primary-dark: #245bc0;
   --primary-light: #5c9cff;
-  --secondary: #686868;
-  --tertiary: #646464;
-  --muted: #718ebf;
+  --error: #c62828;
   --border: #b5b5b5;
   --border-light: #f3f3f5;
-  --border-muted: #dad8d8;
-  --text-page-title: #686868;
-
-  --dark-card-background: #191D23;
-  
-  /* Couleurs des graphiques */
-  --chart-yellow: #f8bd00;
-  --chart-orange: #ff8a58;
   --chart-blue: #499bff;
-  
-  /* Couleurs pour les textes */
+  --text-page-title: #686868;
   --text-primary: #3d3d3d;
   --text-secondary: #686868;
-  --text-tertiary: #646464;
-  --text-muted: #718ebf;
-  --text-on-primary: #f5ecec;
-  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  --shadow-card-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  
-  /* Polices SF UI Display */
+  /* assombri par rapport à la maquette (#718ebf) : contraste suffisant sur fond clair */
+  --text-muted: #56709f;
+  --text-on-navigation: #3d3d3d;
   --font-family-primary: 'SF UI Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-family-secondary: 'Inter', 'SF UI Display', system-ui, sans-serif;
-  --font-family-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
-  
-  /* Poids de police */
-  --font-weight-thin: 100;
-  --font-weight-ultralight: 200;
-  --font-weight-light: 300;
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-  --font-weight-heavy: 800;
-  --font-weight-black: 900;
-  
-  /* Tailles de police avec line-height */
-  --font-size-2xs: 10px;
-  --font-line-height-2xs: 12px;
-  --font-size-xs: 12px;
-  --font-line-height-xs: 14.32px;
-  --font-size-sm: 14px;
-  --font-line-height-sm: 16.71px;
-  --font-size-base: 16px;
-  --font-line-height-base: 19.2px;
-  --font-size-lg: 18px;
-  --font-line-height-lg: 27px;
-  --font-size-xl: 20px;
-  --font-line-height-xl: 24px;
-  --font-size-2xl: 24px;
-  --font-line-height-2xl: 36px;
-  --font-size-3xl: 28px;
-  --font-line-height-3xl: 33.6px;
-}
-
-@theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-secondary: var(--secondary);
-  --color-tertiary: var(--tertiary);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-border-light: var(--border-light);
-  --color-border-muted: var(--border-muted);
-  --color-chart-yellow: var(--chart-yellow);
-  --color-chart-orange: var(--chart-orange);
-  --color-chart-blue: var(--chart-blue);
-  --color-text-on-primary: var(--text-on-primary);
-  --color-text-primary: var(--text-primary);
-  --color-text-secondary: var(--text-secondary);
-  --color-text-tertiary: var(--text-tertiary);
-  --color-text-muted: var(--text-muted);
-  --color-shadow-card: var(--shadow-card);
-  --color-shadow-card-hover: var(--shadow-card-hover);
-  --color-primary: var(--primary);
-  --color-primary-dark: var(--primary-dark);
-  --color-primary-light: var(--primary-light);
-  --color-dark-background: var(--dark-background);
-  --color-dark-card: var(--dark-card);
-  --color-dark-text: var(--dark-text);
-  --color-text-page-title: var(--text-page-title);
-  
-  /* Variables de polices dans le thème */
-  --font-family-primary: var(--font-family-primary);
-  --font-family-secondary: var(--font-family-secondary);
-  --font-family-mono: var(--font-family-mono);
-  
-  /* Poids de police */
-  --font-weight-thin: var(--font-weight-thin);
-  --font-weight-ultralight: var(--font-weight-ultralight);
-  --font-weight-light: var(--font-weight-light);
-  --font-weight-regular: var(--font-weight-regular);
-  --font-weight-medium: var(--font-weight-medium);
-  --font-weight-semibold: var(--font-weight-semibold);
-  --font-weight-bold: var(--font-weight-bold);
-  --font-weight-heavy: var(--font-weight-heavy);
-  --font-weight-black: var(--font-weight-black);
-  
-  /* Tailles de police */
-  --font-size-2xs: var(--font-size-2xs);
-  --font-line-height-2xs: var(--font-line-height-2xs);
-  --font-size-xs: var(--font-size-xs);
-  --font-line-height-xs: var(--font-line-height-xs);
-  --font-size-sm: var(--font-size-sm);
-  --font-line-height-sm: var(--font-line-height-sm);
-  --font-size-base: var(--font-size-base);
-  --font-line-height-base: var(--font-line-height-base);
-  --font-size-lg: var(--font-size-lg);
-  --font-line-height-lg: var(--font-line-height-lg);
-  --font-size-xl: var(--font-size-xl);
-  --font-line-height-xl: var(--font-line-height-xl);
-  --font-size-2xl: var(--font-size-2xl);
-  --font-line-height-2xl: var(--font-line-height-2xl);
-  --font-size-3xl: var(--font-size-3xl);
-  --font-line-height-3xl: var(--font-line-height-3xl);
-}
-
-.light {
-  --background: #F5F6FA;
-  --foreground: var(--foreground);
-  --card: #ffffff;
-  --card-foreground: var(--card-foreground);
-  --secondary: var(--secondary);
-  --tertiary: var(--tertiary);
-  --muted: var(--muted);
-  --border: var(--border);
-  --border-light: var(--border-light);
-  --border-muted: var(--border-muted);
-  --text-page-title: #686868;
-  --text-primary: var(--text-primary);
-  --text-secondary: var(--text-secondary);
-  --text-tertiary: var(--text-tertiary);
-  --text-muted: var(--text-muted);
-  --text-on-primary: var(--text-on-primary);
-  --shadow-card: var(--shadow-card);
-  --shadow-card-hover: var(--shadow-card-hover);
 }
 
 .dark {
-  --background: var(--dark-background);
+  color-scheme: dark;
+  --background: #0d0f11;
   --foreground: #ffffff;
-  --card: var(--dark-card-background);
-  --card-foreground: #ffffff;
-  --secondary: #e5e5e5;
-  --tertiary: #cccccc;
-  --muted: #a3a3a3;
-  --border: #404040;
+  --card: #191d23;
+  --error: #f07576;
+  --border: #4a4f57;
   --border-light: #404040;
-  --border-muted: #525252;
-  
-  /* Couleurs des graphiques en mode sombre */
-  --chart-yellow: #f8bd00;
-  --chart-orange: #ff8a58;
-  --chart-blue: #499bff;
-  
-  /* Couleurs pour les textes en mode sombre */
-  --text-primary: #888F99;
-  --text-secondary: #E3E3E3;
-  --text-tertiary: #cccccc;
+  --text-page-title: #bfc6d1;
+  --text-primary: #9aa1ab;
+  --text-secondary: #e3e3e3;
   --text-muted: #a3a3a3;
-  --text-on-navigation: #B8C0CC;
-  --text-page-title: #BFC6D1;
+  --text-on-navigation: #b8c0cc;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-light: var(--primary-light);
+  --color-error: var(--error);
+  --color-border: var(--border);
+  --color-border-light: var(--border-light);
+  --color-chart-blue: var(--chart-blue);
+  --color-text-page-title: var(--text-page-title);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-on-navigation: var(--text-on-navigation);
+  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px 0 rgb(0 0 0 / 0.06);
+  --shadow-card-hover: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.06);
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
 }
 
 body {
   background: var(--background);
-  color: var(--foreground);
+  color: var(--text-primary);
   font-family: var(--font-family-primary);
-  font-weight: var(--font-weight-regular);
-  font-size: var(--font-size-base);
-  line-height: var(--font-line-height-base);
+  line-height: 1.2;
 }
 
 /* Styles pour les graphiques Recharts */
@@ -225,113 +94,14 @@ body {
   }
 }
 
-@keyframes slide-in {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
 .animate-fade-in {
   animation: fade-in 0.5s ease-out;
 }
 
-.animate-slide-in {
-  animation: slide-in 0.3s ease-out;
-}
-
-/* Classes utilitaires pour les polices avec variables CSS */
 .font-primary {
   font-family: var(--font-family-primary);
 }
 
-.font-secondary {
-  font-family: var(--font-family-secondary);
-}
-
-.font-mono {
-  font-family: var(--font-family-mono);
-}
-
-/* Classes pour les poids de police avec variables */
-.font-weight-thin {
-  font-weight: var(--font-weight-thin);
-}
-
-.font-weight-ultralight {
-  font-weight: var(--font-weight-ultralight);
-}
-
-.font-weight-light {
-  font-weight: var(--font-weight-light);
-}
-
-.font-weight-regular {
-  font-weight: var(--font-weight-regular);
-}
-
-.font-weight-medium {
-  font-weight: var(--font-weight-medium);
-}
-
-.font-weight-semibold {
-  font-weight: var(--font-weight-semibold);
-}
-
-.font-weight-bold {
-  font-weight: var(--font-weight-bold);
-}
-
-.font-weight-heavy {
-  font-weight: var(--font-weight-heavy);
-}
-
-.font-weight-black {
-  font-weight: var(--font-weight-black);
-}
-
-/* Classes pour les tailles avec variables */
-.text-size-2xs {
-  font-size: var(--font-size-2xs);
-  line-height: var(--font-line-height-2xs);
-}
-
-.text-size-xs {
-  font-size: var(--font-size-xs);
-  line-height: var(--font-line-height-xs);
-}
-
-.text-size-sm {
-  font-size: var(--font-size-sm);
-  line-height: var(--font-line-height-sm);
-}
-
-.text-size-base {
-  font-size: var(--font-size-base);
-  line-height: var(--font-line-height-base);
-}
-
-.text-size-lg {
-  font-size: var(--font-size-lg);
-  line-height: var(--font-line-height-lg);
-}
-
-.text-size-xl {
-  font-size: var(--font-size-xl);
-  line-height: var(--font-line-height-xl);
-}
-
-.text-size-2xl {
-  font-size: var(--font-size-2xl);
-  line-height: var(--font-line-height-2xl);
-}
-
-.text-size-3xl {
-  font-size: var(--font-size-3xl);
-  line-height: var(--font-line-height-3xl);
-}
 /* ------------------------------------------------------------------
    Chargement Internet.bj : globe du logo, arcs en orbite, halo, squelettes
    (les animations s'arrêtent si l'utilisateur réduit les mouvements)
@@ -375,5 +145,5 @@ body {
   animation: ibj-topbar 1.2s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ibj-orbit, .ibj-orbit-rev, .ibj-halo, .ibj-breathe, .ibj-dot, .ibj-skeleton, .ibj-topbar { animation: none; }
+  .ibj-orbit, .ibj-orbit-rev, .ibj-halo, .ibj-breathe, .ibj-dot, .ibj-skeleton, .ibj-topbar, .animate-fade-in, .ibj-fade-in { animation: none; }
 }

@@ -60,7 +60,7 @@ def test_code_dies_after_too_many_attempts(user):
 @pytest.mark.django_db
 def test_wrong_password_sends_nothing(user):
     r = APIClient().post("/auth/jwt/create/", {"username": "alice", "password": "faux"}, format="json")
-    assert r.status_code in (401, 403) and not mail.outbox
+    assert r.status_code == 401 and not mail.outbox
 
 
 @pytest.mark.django_db

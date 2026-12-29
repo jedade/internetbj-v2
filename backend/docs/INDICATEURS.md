@@ -5,18 +5,23 @@
 ```bash
 python manage.py migrate
 python manage.py import_indicateurs Indicateurs_Internet_Benin_1995-2026_v3.xlsx   # classeur de référence
-python manage.py configurer_indicateurs                                         # thèmes, chiffres clés, santé
 python manage.py synchroniser_sources                                           # sources automatiques
+python manage.py configurer_indicateurs                                         # thèmes, chiffres clés, santé
+python manage.py importer_jalons                                                # page Histoire
 ```
+
+L'ordre compte : `configurer_indicateurs` ne règle que les indicateurs déjà en base. Le relancer après chaque import du classeur.
 
 Chaque commande accepte `--dry-run` (simulation, rien n'est enregistré) et peut être relancée sans créer de doublons.
 
 ## Ajouter ou mettre à jour un indicateur
 
-**Depuis l'admin** (`/admin/metricapi/metric/`) :
+**Depuis l'admin** (`<DJANGO_ADMIN_URL>/metricapi/metric/`, rôle « Éditeurs de données ») :
 - *Importer des valeurs (Excel / CSV)* : fichier au format long, prévisualisation puis confirmation.
   Colonnes : `theme, code, indicateur, unite, periode, type_periode, valeur, source, note`
-  (+ facultatif `dimension`, `source_url`). Périodes : `2024`, `2025-T3`, `2026-07`.
+  (+ facultatif `dimension`, `source_url`, `description`). Périodes : `2024`, `2025-T3`, `2026-07`, `2026-07-15`,
+  ou une date Excel. La `note` reste attachée à la valeur ; `description` renseigne l'indicateur.
+  Une ligne dont la dimension est ambiguë est rejetée avec une explication, sans créer de série parallèle.
 - Ou saisie directe sous l'indicateur (tableau des valeurs).
 - Réglages d'affichage : unité, source, graphique suggéré, chiffre clé (+ rang), seuils de santé.
 
@@ -38,7 +43,7 @@ graphiques, seuils) et `metricapi/config/complements_indicateurs.csv` (valeurs p
 
 - Horaires modifiables dans l'admin : *Periodic tasks* (django-celery-beat).
 - Chaque passage est tracé dans *Journal des imports* (`auto:<source>`), avec les extractions en échec.
-- En cas d'échec réseau, la tâche réessaie 3 fois (délai croissant) ; les autres sources ne sont pas affectées.
+- En cas d'échec réseau, la tâche réessaie 3 fois (après 10, 20 puis 40 minutes) et l'échec est journalisé ; les autres sources ne sont pas affectées.
 - Les données ARCEP (PDF trimestriels) restent importées à la main via le classeur.
 
 ## API v2 (lecture publique, en cache)
@@ -51,7 +56,7 @@ graphiques, seuils) et `metricapi/config/complements_indicateurs.csv` (valeurs p
 
 Un compte doit avoir le *statut équipe* pour entrer dans l'admin, puis appartenir à un groupe :
 - **Éditeurs de données** : thèmes, indicateurs, valeurs, imports/exports ;
-- **Administrateurs plateforme** : idem + comptes, groupes, menu, tests d'URL.
+- **Administrateurs plateforme** : idem + comptes des visiteurs, mesures, menu, tests d'URL. Groupes et comptes d'équipe : super-administrateurs seulement.
 
 ## Page « Histoire » : les jalons
 

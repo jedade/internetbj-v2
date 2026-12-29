@@ -11,6 +11,7 @@ from ipwhois import IPWhois
 
 from metricapi.constants import FREQUENCIES
 
+HTTP_TIMEOUT = 30
 MetricDescription = namedtuple("MetricDescription", ["slug", "filler"])
 KeyDateValueWithTimeout = namedtuple("KeyDateValueWithTimeout", ["date", "timeout"])
 
@@ -20,7 +21,7 @@ def get_asn_ripe(ip_addr: str):
 
     try:
         ripe_url = f"https://stat.ripe.net/data/network-info/data.json?sourceapp=afrinic-internship-research&resource={ip_addr}"
-        get_request = requests.get(ripe_url).content
+        get_request = requests.get(ripe_url, timeout=HTTP_TIMEOUT).content
         get_req = json.loads(get_request)
         if get_req["data"]["asns"]:
             result = get_req["data"]["asns"][0]
@@ -60,7 +61,7 @@ def check_blacklist(ip_list: List[str]) -> List[str]:
 def get_asn_net_name(num_asn: str):
     try:
         ripe_url = "https://stat.ripe.net/data/whois/data.json?sourceapp=afrinic-internship-research&resource=AS"
-        get_request = requests.get(ripe_url + str(num_asn)).content
+        get_request = requests.get(ripe_url + str(num_asn), timeout=HTTP_TIMEOUT).content
         get_req = json.loads(get_request)
         result = "Unknown"
         if get_req["data"]["records"]:
@@ -77,7 +78,7 @@ def get_prefix(ip, iprange):
 
     try:
         startip = ipaddress.IPv4Address(str(ip))
-        endip = startip + int(iprange)
+        endip = startip + int(iprange) - 1  # AFRINIC donne un NOMBRE d'adresses, la dernière est incluse
         iprange = [
             ipaddr for ipaddr in ipaddress.summarize_address_range(startip, endip)
         ]
@@ -109,8 +110,9 @@ def gen_data_objects(data):
     # Final Dataframe
     ipall = pd.concat([ipv4, ipv6], ignore_index=True)
     ipall_details = pd.merge(
-        ipall, asn_init, left_on="asn", right_on="Start", how="outer"
+        ipall, asn_init, left_on="asn", right_on="Start", how="left"
     )
+    # « left » : un bloc annoncé par un ASN étranger est gardé, un ASN sans bloc n'ajoute pas de ligne vide
     ipall_details.columns = [
         "ipaddr",
         "cidr",
@@ -122,6 +124,8 @@ def gen_data_objects(data):
         "asn_status",
         "Owner",
     ]
+    # ASN qui annonce réellement le bloc, même s'il n'est pas béninois (sinon RPKI toujours « faux »)
+    ipall_details["asn_num"] = ipall_details["asn_num"].fillna(ipall_details["asn"])
     ip_all_detail_df = ipall_details[
         [
             "ipaddr",
@@ -133,14 +137,14 @@ def gen_data_objects(data):
             "asn_status",
             "Owner",
         ]
-    ]
-    ip_all_detail_df.fillna("Unknown", inplace=True)
+    ].fillna("Unknown")
     return asn_dict, ipv4, ipv6, ip_all_detail_df
 
 
 def check_ro(ip_addr: str):
+    """Le préfixe est-il annoncé sur Internet (au moins une origine visible par RIPEstat) ?"""
     ripe_url = f"https://stat.ripe.net/data/routing-status/data.json?resource={ip_addr}"
-    get_request = requests.get(ripe_url).content
+    get_request = requests.get(ripe_url, timeout=HTTP_TIMEOUT).content
     get_req = json.loads(get_request)
     if get_req.get("data", {}).get("origins", None):
         ro_status = True
@@ -152,13 +156,10 @@ def check_ro(ip_addr: str):
 
 def check_rpki(asn: int, ip_addr: str):
     ripe_url = f"https://stat.ripe.net/data/rpki-validation/data.json?resource={asn}&prefix={ip_addr}"
-    get_request = requests.get(ripe_url).content
+    get_request = requests.get(ripe_url, timeout=HTTP_TIMEOUT).content
     get_req = json.loads(get_request)
-    if get_req.get("data", {}).get("validating_roas", None):
-        rpki_status = True
-    else:
-        rpki_status = False
-    return rpki_status
+    # « validating_roas » est aussi rempli quand le statut est invalide : seul le statut fait foi
+    return get_req.get("data", {}).get("status") == "valid"
 
 
 def collect_routing_sec(all_ip_df) -> List[Dict[str, str]]:
@@ -182,18 +183,10 @@ def collect_routing_sec(all_ip_df) -> List[Dict[str, str]]:
     return metric_data
 
 
-def key_timeout_for_frequency() -> Dict[str, KeyDateValueWithTimeout]:
-    current_day = datetime.utcnow()
-    return {
-        FREQUENCIES.MONTH: KeyDateValueWithTimeout(
-            current_day.strftime("%B-%Y"),
-            2 * 31 * 24 * 60 * 60,  # 2 months
-        )
-    }
-
-
-def get_frequency_cache_data(freq) -> KeyDateValueWithTimeout:
-    return key_timeout_for_frequency().get(freq)
+def get_frequency_cache_data(freq, when=None) -> KeyDateValueWithTimeout:
+    if freq != FREQUENCIES.MONTH:
+        return None
+    return KeyDateValueWithTimeout((when or datetime.now()).strftime("%Y-%m"), 2 * 31 * 24 * 60 * 60)  # 2 mois
 
 
 def get_cache_key(slug, script_cache_name, frequency, current_freq_values) -> str:

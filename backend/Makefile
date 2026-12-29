@@ -16,13 +16,13 @@ install_poetry:
 	pip install poetry
 
 install:
-	apt-get install masscan
+	apt-get install -y masscan
 	@$(MAKE) install_poetry
-	poetry install --no-dev
+	poetry install --only main
 
 install_dev:
 	@$(MAKE) install_poetry
-	sudo apt-get install masscan
+	sudo apt-get update && sudo apt-get install -y masscan libpq-dev
 	poetry install
 	cp -n conf/local_settings_template.py conf/local_settings.py
 
@@ -31,8 +31,11 @@ run:
 	poetry run python manage.py runserver
 
 codestyle:
-	poetry run flake8 conf metricapi
-	poetry run black --check conf metricapi
+	# erreurs réelles seulement (syntaxe, noms inconnus, redéfinitions) ; « make format » pour la mise en forme
+	poetry run flake8 --select=E9,F63,F7,F82,F821,F811 conf metricapi mesureapi
+
+format:
+	poetry run black conf metricapi mesureapi
 
 clean:
 	@find . -name '*.pyc' -exec rm -rf {} \;

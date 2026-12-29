@@ -11,7 +11,8 @@ from django.urls import reverse
 from rest_framework.test import APIClient
 
 from metricapi import mfa
-from metricapi.api_v2 import _cached, safe_cell, slug_list, MAX_SERIES
+from metricapi.api_v2 import _cached, slug_list, MAX_SERIES
+from metricapi.safe_export import safe_cell
 
 PWD = "Un-mot-de-passe-solide-42"
 
@@ -87,7 +88,9 @@ def test_email_cannot_be_changed_through_api(user):
 @pytest.mark.django_db
 def test_health_is_private_ping_is_public(client):
     assert client.get("/api/ping/").status_code == 200
-    assert client.get("/api/health/").status_code == 302  # redirection vers la connexion admin
+    r = client.get("/api/health/")
+    # ni accès, ni redirection : l'en-tête Location révélerait l'adresse de l'administration
+    assert r.status_code == 404 and "Location" not in r
 
 
 # --- administration ---

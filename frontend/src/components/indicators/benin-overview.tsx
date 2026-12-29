@@ -11,6 +11,7 @@ import type { Overview, OverviewPillar, PillarSlug, SnapshotItem } from "@/types
 import { HealthBadge } from "./health-badge";
 import { STATUS } from "./palette";
 import { BrandSpinner } from "@/components/ui/brand-loader";
+import { ErrorNotice } from "@/components/ui/notice";
 
 const ICONS: Record<PillarSlug, typeof Users> = {
   acces: Users,
@@ -28,7 +29,7 @@ const UNIT_IN_TEXT = new Set(["%", "Mbit/s", "Gbit/s", "/ 100"]);
  */
 export function BeninOverview({ year, className }: { year?: number | null; className?: string }) {
   const t = useTranslations("overview");
-  const { data, loading, error } = useOverview(year);
+  const { data, loading, retry } = useOverview(year);
 
   return (
     <section aria-labelledby="overview-title" className={cn("space-y-3", className)}>
@@ -42,7 +43,9 @@ export function BeninOverview({ year, className }: { year?: number | null; class
         <div className="bg-card rounded-xl shadow-card flex justify-center py-12">
           <BrandSpinner size="md" />
         </div>
-      ) : error || !data ? null : (
+      ) : !data ? (
+        <ErrorNotice onRetry={retry} />
+      ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
           <GlobalTile data={data} />
           {data.pillars.map((p) => (

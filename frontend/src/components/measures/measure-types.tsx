@@ -7,7 +7,7 @@ import { IllustratedTile } from "@/components/ui/illustrated-tile";
 
 /**
  * Catalogue des mesures proposées. Pour en activer une : passer `available` à true
- * et afficher son test sur la page Mesures (le débit est le seul disponible aujourd'hui).
+ * et afficher son test sur la page Mesures.
  */
 const TYPES = [
   { key: "speed", Icon: Gauge, available: true },
@@ -34,10 +34,11 @@ export function MeasureTypes({ current = "speed", onSelect }: { current?: Measur
         {TYPES.map(({ key, Icon, available }) => {
           const active = key === current;
           return (
-            <li key={key} aria-current={active ? "true" : undefined} className="flex">
+            <li key={key} className="flex">
               <button
                 type="button"
                 disabled={!available}
+                aria-pressed={available ? active : undefined}
                 onClick={() => onSelect?.(key)}
                 className={cn("flex w-full text-left rounded-xl", available ? "cursor-pointer" : "cursor-not-allowed")}
               >

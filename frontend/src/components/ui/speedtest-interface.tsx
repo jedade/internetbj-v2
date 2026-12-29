@@ -1,382 +1,133 @@
-/**
- * Interface complète Speedtest.net
- * Reproduction fidèle du design et de l'expérience utilisateur
- */
+'use client';
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  ShareIcon, 
-  ArrowPathIcon,
-  MapPinIcon,
-  ServerIcon,
-  GlobeAltIcon,
-  WifiIcon
-} from '@heroicons/react/24/outline';
-import { SpeedTestGauge, SpeedTestIndicators, SpeedTestProgressBar } from './speedtest-gauge';
-import { SpeedTestDualGauge, SpeedTestDualIndicators } from './speedtest-dual-gauge';
-import { SpeedTestShare } from './speedtest-share';
-import { useSpeedTestNet, SpeedTestResults } from '@/lib/speedtest-net-service';
-import { useSpeedTestHistory } from '@/lib/speed-test-history';
-import { useSpeedtestSync } from '@/hooks/use-speedtest-sync';
-import { fontClasses } from '@/lib/fonts';
-import { useTheme } from 'next-themes';
-import { useTranslations } from 'next-intl';
-import { BrandSpinner } from "@/components/ui/brand-loader";
+import { useCallback, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { Globe, MapPin, RotateCcw, Server, Share2, Wifi } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { BrandSpinner } from '@/components/ui/brand-loader';
+import { Button } from '@/components/ui/button';
+import { ErrorNotice } from '@/components/ui/notice';
+import { ResultTiles } from '@/components/ui/result-tiles';
+import { SpeedTestShare } from '@/components/ui/speedtest-share';
+import { placeLabel } from '@/lib/client-info';
+import { placeOf } from '@/lib/measure-client';
+import { saveTest } from '@/lib/speed-test-history';
+import { useSpeedTestNet, type SpeedTestResults } from '@/lib/speedtest-net-service';
+import { syncPendingTests } from '@/lib/speedtest-sync';
+import { cn } from '@/lib/utils';
 
-interface SpeedTestInterfaceProps {
-  className?: string;
-}
+// bibliothèque de cadrans chargée à part : le reste de la page s'affiche sans l'attendre
+const SpeedTestDualGauge = dynamic(() => import('./speedtest-dual-gauge').then((m) => m.SpeedTestDualGauge), {
+  ssr: false,
+  loading: () => (
+    <div className="h-64 flex items-center justify-center">
+      <BrandSpinner size="md" />
+    </div>
+  ),
+});
 
-/**
- * Interface principale Speedtest.net
- */
-export const SpeedTestInterface: React.FC<SpeedTestInterfaceProps> = ({
-  className = ''
-}) => {
-  const { theme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+const STEPS = ['ping', 'download', 'upload'] as const;
+
+export function SpeedTestInterface() {
   const t = useTranslations('measures.speedTest');
-  const tMessages = useTranslations('measures.speedTest.messages');
-  
-  const { 
-    isRunning, 
-    progress, 
-    results, 
-    error, 
-    currentSpeed,
-    startTest, 
-    stopTest, 
-    resetTest 
-  } = useSpeedTestNet();
-  
-  const { saveTest } = useSpeedTestHistory();
-  const { syncTest } = useSpeedtestSync();
-  const [showResults, setShowResults] = useState(false);
-  const [showShareModal, setShowShareModal] = useState(false);
+  const tCommon = useTranslations('common');
+  const locale = useLocale();
+  const [sharing, setSharing] = useState(false);
 
-  // Éviter les problèmes d'hydratation
-  useEffect(() => {
-    setMounted(true);
+  // le lieu est figé maintenant : la personne peut le changer avant l'envoi
+  const keep = useCallback((r: SpeedTestResults) => {
+    saveTest(r, placeOf(r.client));
+    void syncPendingTests();
   }, []);
-
-  // Afficher les résultats quand le test est terminé
-  useEffect(() => {
-    if (results && progress.phase === 'complete') {
-      setShowResults(true);
-    }
-  }, [results, progress.phase]);
-
-  // Sauvegarder automatiquement les résultats et synchroniser vers le backend
-  useEffect(() => {
-    if (results && progress.phase === 'complete') {
-      // Utiliser directement les résultats Speedtest.net
-      const savedItem = saveTest(results);
-      // Synchroniser immédiatement vers le backend
-      if (savedItem) {
-        syncTest(savedItem.id).catch(error => {
-          console.error('Erreur lors de la synchronisation du test:', error);
-        });
-      }
-    }
-  }, [results, progress.phase, saveTest, syncTest]);
-
-  const handleStartTest = () => {
-    setShowResults(false);
-    startTest();
-  };
-
-  const handleShare = () => {
-    if (results) {
-      setShowShareModal(true);
-    }
-  };
-
-  // Fonction pour traduire les messages de progression
-  const translateProgressMessage = (message: string): string => {
-    // Patterns de messages connus du service
-    if (message.includes('Prêt à tester')) return tMessages('ready');
-    if (message.includes('Initialisation')) return tMessages('initializing');
-    if (message.includes('Sélection du serveur optimal')) return tMessages('serverSelection');
-    if (message.includes('Test serveur')) {
-      const match = message.match(/Test serveur (.+?)\.\.\. \((\d+)ms\)/);
-      if (match) {
-        return tMessages('testingServer', { name: match[1], ping: match[2] });
-      }
-    }
-    if (message.includes('Serveur sélectionné:')) {
-      const match = message.match(/Serveur sélectionné: (.+?) \((\d+)ms\)/);
-      if (match) {
-        return tMessages('serverSelected', { name: match[1], ping: match[2] });
-      }
-    }
-    if (message.includes('Test de latence vers')) {
-      const match = message.match(/Test de latence vers (.+?)\.\.\./);
-      if (match) {
-        return tMessages('latencyTest', { name: match[1] });
-      }
-    }
-    if (message.includes('Test de latence...')) {
-      const match = message.match(/Test de latence\.\.\. (\d+)\/(\d+) \((\d+)ms\)/);
-      if (match) {
-        return tMessages('latencyProgress', { current: match[1], total: match[2], ping: match[3] });
-      }
-    }
-    if (message.includes('Test de téléchargement...')) return tMessages('downloadTest');
-    if (message.includes('Téléchargement')) {
-      const match = message.match(/Téléchargement (.+?)\.\.\. ([\d.]+) Mbps/);
-      if (match) {
-        return tMessages('downloadProgress', { label: match[1], speed: match[2] });
-      }
-    }
-    if (message.includes('Test de téléversement...')) return tMessages('uploadTest');
-    if (message.includes('Téléversement')) {
-      const match = message.match(/Téléversement (.+?)\.\.\. ([\d.]+) Mbps/);
-      if (match) {
-        return tMessages('uploadProgress', { label: match[1], speed: match[2] });
-      }
-    }
-    if (message.includes('Test terminé')) return tMessages('complete');
-    if (message.includes('Test annulé')) return tMessages('cancelled');
-    if (message.includes('Erreur:')) {
-      const errorMsg = message.replace('Erreur: ', '');
-      return tMessages('error', { message: errorMsg });
-    }
-    
-    // Si aucun pattern ne correspond, retourner le message original
-    return message;
-  };
-
-  // Ne pas rendre avant hydratation pour éviter les problèmes de thème
-  if (!mounted) {
-    return (
-      <div className={`relative rounded-3xl p-8 shadow-2xl ${className} flex items-center justify-center h-96`}>
-        <BrandSpinner size="md" />
-      </div>
-    );
-  }
-
-  const isDark = theme === 'dark';
+  const { isRunning, progress, results, error, currentSpeed, start, reset } = useSpeedTestNet(keep);
+  const { phase } = progress;
+  // dernier débit descendant affiché, gardé pendant l'envoi
+  const [lastDownload, setLastDownload] = useState(0);
+  if (phase === 'download' && currentSpeed > 0 && currentSpeed !== lastDownload) setLastDownload(currentSpeed);
+  if (phase === 'idle' && lastDownload) setLastDownload(0);
 
   return (
-    <div className={`relative rounded-3xl p-8 shadow-2xl ${className} bg-card
-    }`}>
-      {/* Header avec logo et partage */}
-      <div className="flex justify-between items-center mb-8">
-        <div className="flex items-center space-x-3">
-          <WifiIcon className={`h-8 w-8 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
-          <h1 className={`text-2xl font-bold ${fontClasses.heading.h2} ${
-            isDark ? 'text-white' : 'text-gray-900'
-          }`}>
-            {t('interfaceTitle')}
-          </h1>
-        </div>
-        
-        <div className="flex space-x-2">
-          {results && (
-            <motion.button
-              onClick={handleShare}
-              className={`p-2 rounded-full transition-colors ${
-                isDark 
-                  ? 'bg-blue-600 hover:bg-blue-700' 
-                  : 'bg-blue-500 hover:bg-blue-600'
-              }`}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <ShareIcon className="h-5 w-5 text-white" />
-            </motion.button>
-          )}
-          
-          <motion.button
-            onClick={resetTest}
-            className={`p-2 rounded-full transition-colors ${
-              isDark 
-                ? 'bg-gray-700 hover:bg-gray-600' 
-                : 'bg-gray-300 hover:bg-gray-400'
-            }`}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <ArrowPathIcon className={`h-5 w-5 ${isDark ? 'text-white' : 'text-gray-700'}`} />
-          </motion.button>
-        </div>
+    <section className="w-full rounded-3xl p-5 sm:p-8 shadow-card bg-card space-y-6" aria-labelledby="speedtest-title">
+      <div className="flex justify-between items-center gap-3">
+        <h2 id="speedtest-title" className="flex items-center gap-3 text-xl sm:text-2xl font-semibold text-text-secondary">
+          <Wifi className="h-7 w-7 text-primary" aria-hidden />
+          {t('interfaceTitle')}
+        </h2>
+        {results && (
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setSharing(true)} aria-label={t('shareResults')} title={t('shareResults')} className="p-2.5 rounded-full bg-primary hover:bg-primary-dark text-white cursor-pointer">
+              <Share2 className="h-5 w-5" aria-hidden />
+            </button>
+            <button type="button" onClick={reset} aria-label={t('reset')} title={t('reset')} className="p-2.5 rounded-full bg-background text-text-secondary cursor-pointer">
+              <RotateCcw className="h-5 w-5" aria-hidden />
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Informations serveur et client */}
-      <div className="flex justify-between items-center mb-6">
-        <div className={`flex items-center space-x-2 text-sm ${
-          isDark ? 'text-gray-400' : 'text-gray-600'
-        }`}>
-          <ServerIcon className="h-4 w-4" />
-          <span>
-            {results?.server ? 
-              `${results.server.name} - ${results.server.city}` : 
-              t('serverSelection')
-            }
-          </span>
-        </div>
-        
-        <div className={`flex items-center space-x-2 text-sm ${
-          isDark ? 'text-gray-400' : 'text-gray-600'
-        }`}>
-          <MapPinIcon className="h-4 w-4" />
-          <span>
-            {results?.client ? 
-              `${results.client.city}, ${results.client.country}` : 
-              t('location')
-            }
-          </span>
-        </div>
-      </div>
-      
-
-      {/* Indicateurs compacts pour les deux jauges */}
-      <SpeedTestDualIndicators
-        ping={results?.ping || progress.currentSpeed || 0}
-        jitter={results?.jitter || 0}
-        downloadSpeed={progress.phase === 'download' ? currentSpeed : (results?.download || 0)}
-        uploadSpeed={progress.phase === 'upload' ? currentSpeed : (results?.upload || 0)}
-        serverName={results?.server?.name}
-        serverLocation={results?.server?.city}
-        phase={progress.phase}
+      <ResultTiles
+        ping={progress.ping}
+        jitter={progress.jitter}
+        download={results?.download ?? (lastDownload || undefined)}
+        upload={results ? results.upload : phase === 'upload' && currentSpeed > 0 ? currentSpeed : undefined}
       />
 
-      {/* Double Jauge (Download + Upload) avec rotation 180° */}
-      {!results && (
-        <div className="flex justify-center my-8">
-          <SpeedTestDualGauge
-            downloadSpeed={progress.phase === 'download' ? currentSpeed : 0}
-            uploadSpeed={progress.phase === 'upload' ? currentSpeed : 0}
-            maxSpeed={200}
-            isActive={isRunning}
-            phase={progress.phase}
-          />
-        </div>
+      {results ? (
+        <ul className="flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm">
+          <Info icon={Server}>{results.server}</Info>
+          <Info icon={Globe} detail={results.client.ip}>
+            {results.client.isp || tCommon('unknown')}
+          </Info>
+          <Info icon={MapPin}>{placeLabel(results.client.city, results.client.country, locale) || tCommon('unknown')}</Info>
+        </ul>
+      ) : (
+        <SpeedTestDualGauge phase={phase} speed={currentSpeed} download={lastDownload} />
       )}
+      {results?.upload === null && <p className="text-center text-sm">{t('uploadFailed')}</p>}
 
-      {/* Informations FAI en bas */}
-      {results && (
-        <div className="flex justify-center items-center mt-6 space-x-8 text-sm text-gray-400 gap-4">
-          <div className="flex items-center space-x-2">
-            <GlobeAltIcon className="h-4 w-4" />
-            <div>
-              <div className="font-semibold text-text-primary">{results.client.isp}</div>
-              <div className="text-xs font-mono">{results.client.ip}</div>
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-2">
-            <MapPinIcon className="h-4 w-4" />
-            <div>
-              <div className="font-semibold text-text-primary">{results.client.city}</div>
-              <div className="text-xs">{results.client.country}</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Barre de progression */}
       {isRunning && (
-        <SpeedTestProgressBar
-          phase={progress.phase}
-          progress={progress.progress}
-          phaseProgress={progress.phaseProgress}
-          className="mb-6"
-        />
+        <div>
+          <div className="flex justify-between mb-2 text-xs uppercase tracking-wide">
+            {STEPS.map((s) => (
+              <span key={s} className={cn(phase === s && 'font-semibold text-text-secondary')}>
+                {t(s)}
+              </span>
+            ))}
+          </div>
+          <div className="h-2 rounded-full bg-background overflow-hidden" role="progressbar" aria-label={t('progress')} aria-valuenow={Math.round(progress.progress)} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-full bg-gradient-to-r from-green-500 via-blue-500 to-orange-500 transition-[width] duration-300" style={{ width: `${progress.progress}%` }} />
+          </div>
+        </div>
       )}
 
-      {/* Message de statut */}
-      <div className="text-center mb-6">
-        <motion.div
-          key={progress.message}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={`text-lg text-text-primary font-family-primary ${fontClasses.body.large} ${
-            error ? (isDark ? 'text-red-400' : 'text-red-600') : 
-            progress.phase === 'complete' ? (isDark ? 'text-green-400' : 'text-green-600') : 
-            (isDark ? 'text-gray-300' : 'text-gray-700')
-          }`}
-        >
-          {error ? t('messages.error', { message: error }) : translateProgressMessage(progress.message)}
-        </motion.div>
-      </div>
-
-      {/* Bouton principal GO */}
-      <div className="flex justify-center mb-8">
-        <motion.button
-          onClick={isRunning ? stopTest : handleStartTest}
-          disabled={progress.phase === 'complete' && !showResults}
-          className={`
-            relative w-78 h-16 rounded-2xl text-text-on-primary font-semibold transition-all duration-300
-            ${isRunning ? 
-              'bg-error hover:bg-error-dark text-white' : 
-              'bg-primary hover:bg-primary-dark text-white shadow-lg hover:shadow-xl' 
-            }
-            disabled:opacity-50 disabled:cursor-not-allowed
-          `}
-          whileHover={{ scale: isRunning ? 1 : 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          <AnimatePresence mode="wait">
-            {isRunning ? (
-              <motion.span
-                key="stop"
-                initial={{ opacity: 0, rotate: -180 }}
-                animate={{ opacity: 1, rotate: 0 }}
-                exit={{ opacity: 0, rotate: 180 }}
-              >
-                <span className={fontClasses.body.large}>
-                  {t('stopButton')}
-                </span>
-              </motion.span>
-            ) : (
-              <motion.span
-                key="go"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-              >
-                <span className={fontClasses.body.large}>
-                  {t('startButton')}
-                </span>
-              </motion.span>
-            )}
-          </AnimatePresence>
-
-          {/* Effet de pulsation pendant le test */}
-          {isRunning && (
-            <motion.div
-              className="absolute inset-0 rounded-full border-4 border-white opacity-30"
-              animate={{
-                scale: [1, 1.3, 1],
-                opacity: [0.3, 0, 0.3]
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
-            />
-          )}
-        </motion.button>
-      </div>
-
-     
-
-      {/* Effet de fond animé */}
-      <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
-        <div className="absolute -top-1/2 -left-1/2 w-full h-full bg-gradient-to-br from-blue-500/10 to-transparent rounded-full animate-pulse" />
-        <div className="absolute -bottom-1/2 -right-1/2 w-full h-full bg-gradient-to-tl from-green-500/10 to-transparent rounded-full animate-pulse" style={{ animationDelay: '1s' }} />
-      </div>
-
-      {/* Modal de partage */}
-      {showShareModal && results && (
-        <SpeedTestShare
-          results={results}
-          onClose={() => setShowShareModal(false)}
-        />
+      {error ? (
+        <ErrorNotice>{t(`messages.${error}`)}</ErrorNotice>
+      ) : (
+        <p role="status" className="text-center text-lg">
+          {t(`messages.${phase}`)}
+        </p>
       )}
-    </div>
+
+      <div className="flex flex-col items-center gap-3">
+        <Button onClick={isRunning ? reset : start} className={cn('w-full max-w-xs py-4 text-lg rounded-2xl', isRunning && 'bg-red-700 hover:bg-red-800')}>
+          {t(isRunning ? 'stopButton' : results ? 'againButton' : 'startButton')}
+        </Button>
+        {!isRunning && <p className="text-xs text-center">{t('dataUse')}</p>}
+      </div>
+
+      {results && sharing && <SpeedTestShare results={results} onClose={() => setSharing(false)} />}
+    </section>
   );
-};
+}
+
+function Info({ icon: Icon, detail, children }: { icon: typeof Server; detail?: string; children: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-2">
+      <Icon className="h-4 w-4 shrink-0" aria-hidden />
+      <span>
+        <span className="block font-semibold text-text-secondary">{children}</span>
+        {detail && <span className="block text-xs font-mono">{detail}</span>}
+      </span>
+    </li>
+  );
+}

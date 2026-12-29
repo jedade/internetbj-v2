@@ -1,124 +1,51 @@
 'use client';
 
-import React, { ReactNode, useState } from 'react';
-import { useAuth } from '@/contexts/auth-context';
-import AuthModal from '@/components/auth/auth-modal';
+import { useState, type ReactNode } from 'react';
 import { Lock, User } from 'lucide-react';
-import { fontClasses } from '@/lib/fonts';
 import { useTranslations } from 'next-intl';
-import { BrandSpinner } from "@/components/ui/brand-loader";
+import AuthModal from '@/components/auth/auth-modal';
+import { InlineLoader } from '@/components/ui/brand-loader';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/auth-context';
 
-interface ProtectedRouteProps {
-  children: ReactNode;
-  fallback?: ReactNode;
-  requireAuth?: boolean;
-}
-
-export function ProtectedRoute({ 
-  children, 
-  fallback,
-  requireAuth = true 
-}: ProtectedRouteProps) {
-  const { isAuthenticated, isLoading, user } = useAuth();
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
+/**
+ * Contenu réservé aux comptes connectés. C'est l'API qui protège les données (jeton Superset) :
+ * cet écran évite seulement d'afficher une page vide.
+ */
+export function ProtectedRoute({ children }: { children: ReactNode }) {
+  const { isAuthenticated, isInitializing } = useAuth();
+  const [modal, setModal] = useState<'login' | 'register' | null>(null);
   const t = useTranslations('protected');
 
-  // Si l'authentification n'est pas requise, afficher le contenu
-  if (!requireAuth) {
-    return <>{children}</>;
-  }
+  if (isInitializing) return <InlineLoader label={t('verifying')} height={400} />;
+  if (isAuthenticated) return children;
 
-  // Affichage du loader pendant la vérification de l'authentification
-  if (isLoading) {
-    return (
-      fallback || (
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center space-y-4">
-            <BrandSpinner size="lg" className="mx-auto block" />
-            <p className={`${fontClasses.body.base} text-text-muted`}>
-              {t('verifying')}
-            </p>
-          </div>
-        </div>
-      )
-    );
-  }
-
-  // Si l'utilisateur est authentifié, afficher le contenu
-  if (isAuthenticated && user) {
-    return <>{children}</>;
-  }
-
-  // Si l'utilisateur n'est pas authentifié, afficher l'écran de connexion
   return (
-    <>
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="max-w-md w-full mx-4 text-center space-y-6">
-          {/* Icône de verrouillage */}
-          <div className="flex justify-center">
-            <div className="bg-primary/10 dark:bg-primary/20 p-4 rounded-full">
-              <Lock className="w-8 h-8 text-primary" />
-            </div>
-          </div>
-
-          {/* Titre et description */}
-          <div className="space-y-2">
-            <h1 className={`${fontClasses.heading.h1} text-text-primary dark:text-dark-text`}>
-              {t('restricted')}
-            </h1>
-            <p className={`${fontClasses.body.base} text-text-muted dark:text-dark-text-muted`}>
-              {t('mustLogin')}
-            </p>
-          </div>
-
-          {/* Bouton de connexion */}
-          <div className="space-y-3">
-            <button
-              onClick={() => {
-                setAuthModalMode('login');
-                setShowAuthModal(true);
-              }}
-              className="w-full bg-primary hover:bg-primary-dark text-white font-medium py-3 px-6 rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2 cursor-pointer"
-            >
-              <User className="w-5 h-5" />
-              <span>{t('login')}</span>
-            </button>
-            
-            <p className={`${fontClasses.body.small} text-text-muted dark:text-dark-text-muted`}>
-              {t('noAccount')}{' '}
-              <button
-                onClick={() => {
-                  setAuthModalMode('register');
-                  setShowAuthModal(true);
-                }}
-                className="text-primary hover:text-primary-dark font-medium transition-colors cursor-pointer"
-              >
-                {t('createAccount')}
-              </button>
-            </p>
-          </div>
-
-          {/* Informations sur la section */}
-          <div className="mt-8 p-4 bg-card dark:bg-dark-card rounded-lg border border-border-light dark:border-dark-border">
-            <h3 className={`${fontClasses.heading.h6} text-text-primary dark:text-dark-text mb-2`}>
-              {t('sectionAnalyses')}
-            </h3>
-            <p className={`${fontClasses.body.small} text-text-muted dark:text-dark-text-muted`}>
-              {t('sectionDescription')}
-            </p>
-          </div>
+    <div className="flex justify-center py-12">
+      <div className="max-w-md w-full text-center space-y-6">
+        <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+          <Lock className="w-8 h-8 text-primary" aria-hidden />
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-2xl font-semibold text-text-secondary">{t('restricted')}</h2>
+          <p>{t('mustLogin')}</p>
+        </div>
+        <Button className="w-full" onClick={() => setModal('login')}>
+          <User className="w-5 h-5" aria-hidden />
+          {t('login')}
+        </Button>
+        <p className="text-sm">
+          {t('noAccount')}{' '}
+          <button type="button" onClick={() => setModal('register')} className="text-primary hover:underline font-medium cursor-pointer">
+            {t('createAccount')}
+          </button>
+        </p>
+        <div className="p-4 bg-card rounded-lg shadow-card text-sm">
+          <h3 className="font-medium text-text-secondary mb-2">{t('sectionAnalyses')}</h3>
+          <p>{t('sectionDescription')}</p>
         </div>
       </div>
-
-      {/* Modal d'authentification */}
-      <AuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        initialMode={authModalMode}
-      />
-    </>
+      <AuthModal isOpen={modal !== null} onClose={() => setModal(null)} initialMode={modal ?? 'login'} />
+    </div>
   );
 }
-
-export default ProtectedRoute;

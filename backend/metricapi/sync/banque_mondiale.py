@@ -15,9 +15,19 @@ FIRST_YEAR = 1990
 
 
 def fetch():
+    import requests
+
     from metricapi.sync import http_get
 
-    return {code: http_get(API.format(code=code), params={"format": "json", "per_page": 200}).json() for code in SERIES}
+    out = {}
+    for code in SERIES:
+        try:
+            out[code] = http_get(API.format(code=code), params={"format": "json", "per_page": 200}).json()
+        except (requests.RequestException, ValueError):
+            out[code] = None  # signalée par build_rows ; les autres séries sont quand même mises à jour
+    if not any(out.values()):
+        raise RuntimeError("Banque mondiale : aucune série disponible")
+    return out
 
 
 def build_rows(payloads, today):

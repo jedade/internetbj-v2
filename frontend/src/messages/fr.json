@@ -8,14 +8,24 @@
     "documentation": "Documentation",
     "logout": "Déconnexion",
     "indicators": "Indicateurs",
-    "map": "Carte"
+    "map": "Carte",
+    "skip": "Aller au contenu",
+    "label": "Navigation principale",
+    "open": "Ouvrir le menu",
+    "expand": "Déplier le menu",
+    "collapse": "Replier le menu",
+    "footer": "© {year} Internet.bj · ISOC Bénin",
+    "footerShort": "© {year}"
   },
   "header": {
     "login": "Connexion",
     "language": {
       "french": "Français",
-      "english": "English"
-    }
+      "english": "English",
+      "label": "Langue"
+    },
+    "lightTheme": "Passer au thème clair",
+    "darkTheme": "Passer au thème sombre"
   },
   "auth": {
     "login": "Connexion",
@@ -31,29 +41,44 @@
     "hasAccount": "Déjà un compte ?",
     "registerHere": "S'inscrire ici",
     "loginHere": "Se connecter ici",
-    "registrationSuccess": "Inscription réussie !",
     "accountCreated": "Compte créé avec succès !",
     "verificationEmailSent": "Un email de vérification a été envoyé à votre adresse email. Veuillez cliquer sur le lien dans l'email pour activer votre compte.",
     "onceActivated": "Une fois votre compte activé, vous pourrez vous connecter avec vos identifiants.",
     "goToLogin": "Aller à la connexion",
-    "close": "Fermer",
     "submit": "Se connecter",
     "submitRegister": "S'inscrire",
-    "loading": "Chargement...",
     "errors": {
-      "invalidCredentials": "Identifiants invalides",
-      "registrationFailed": "Échec de l'inscription",
-      "networkError": "Erreur de connexion"
+      "invalidCredentials": "Nom d'utilisateur ou mot de passe incorrect.",
+      "invalidCode": "Code incorrect ou expiré.",
+      "sessionExpired": "Votre session a expiré. Reconnectez-vous.",
+      "invalidLink": "Ce lien est invalide ou a expiré.",
+      "tooManyAttempts": "Trop de tentatives. Réessayez dans quelques minutes.",
+      "networkError": "Connexion au serveur impossible. Vérifiez votre accès à Internet.",
+      "unexpected": "Une erreur est survenue. Réessayez dans un instant."
     },
     "mfa": {
       "title": "Vérification de connexion",
       "sent": "Un code à 6 chiffres vient d'être envoyé à {email}. Il est valable {minutes} minutes.",
       "label": "Code reçu par e-mail",
       "submit": "Valider",
-      "invalid": "Code incorrect ou expiré.",
       "resend": "Renvoyer un code",
       "resent": "Un nouveau code a été envoyé.",
       "back": "Retour"
+    },
+    "dialog": "Connexion ou inscription",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "validation": {
+      "usernameRequired": "Indiquez votre nom d'utilisateur.",
+      "emailRequired": "Indiquez votre adresse e-mail.",
+      "emailInvalid": "Cette adresse e-mail n'est pas valide.",
+      "passwordMin": "Le mot de passe doit contenir au moins 8 caractères.",
+      "passwordRequired": "Indiquez votre mot de passe.",
+      "usernameMin": "Le nom d'utilisateur doit contenir au moins 3 caractères.",
+      "firstNameRequired": "Indiquez votre prénom.",
+      "lastNameRequired": "Indiquez votre nom.",
+      "passwordMismatch": "Les deux mots de passe sont différents.",
+      "refused": "Cette valeur n'est pas acceptée."
     }
   },
   "dashboard": {
@@ -61,35 +86,21 @@
     "loading": "Chargement des métriques...",
     "error": "Erreur lors du chargement des métriques",
     "internetUsers": {
-      "title": "Nombre d'internautes au Benin",
-      "description": "14,4 millions d'habitants"
+      "title": "Nombre d'internautes au Bénin"
     },
     "domains": {
-      "title": "Nombre de domaine actif en .Bj",
+      "title": "Nombre de domaines .bj actifs",
       "since": "Depuis"
     },
     "ipAddresses": {
       "title": "Adresses IP",
       "ipv4": "IPv4",
-      "ipv6": "IPv6",
       "yourIpv4": "Votre adresse IPv4",
-      "copyIp": "Copier l'adresse IP"
-    },
-    "penetration": {
-      "title": "Pénétration d'internet",
-      "rate": "Taux de pénétration d'internet au Bénin",
-      "fixed": "Internet fixe",
-      "mobile": "Internet mobile"
-    },
-    "mobileCost": {
-      "title": "Coût du gigaoctet de données mobiles"
-    },
-    "mobileSpeed": {
-      "title": "Vitesse moyennes de connexion mobile"
+      "copyIp": "Copier l'adresse IP",
+      "copied": "Adresse copiée"
     },
     "populationShare": "{pct} de la population · {period}",
     "ipv6Blocks": "IPv6 (blocs /32)",
-    "source": "Source : {source}",
     "allIndicators": "Voir tous les indicateurs"
   },
   "measures": {
@@ -104,7 +115,6 @@
     "history": {
       "title": "Historique des tests de performance",
       "clearHistory": "Vider l'historique",
-      "loading": "Chargement de l'historique...",
       "noTests": "Aucun test effectué pour le moment",
       "startFirstTest": "Lancez votre premier test de vitesse pour voir l'historique ici",
       "tableHeaders": {
@@ -114,62 +124,45 @@
         "upload": "Téléversement",
         "location": "Localisation",
         "operator": "Opérateur",
-        "actions": "Actions"
+        "actions": "Actions",
+        "sending": "Envoi"
       },
       "deleteTest": "Supprimer ce test",
       "deleteTestConfirm": "Supprimer ce test ?",
       "clearHistoryConfirm": "Êtes-vous sûr de vouloir supprimer tout l'historique ?",
-      "showingRecent": "Affichage des 10 tests les plus récents sur {count} au total"
+      "showingRecent": "Affichage des 10 tests les plus récents sur {count} au total",
+      "sync": {
+        "pending": "En attente d'envoi",
+        "sent": "Envoyé",
+        "rejected": "Refusé",
+        "local": "Sur cet appareil"
+      }
     },
     "speedTest": {
-      "title": "Test de vitesse",
-      "interfaceTitle": "Test de Vitesse",
-      "start": "Démarrer le test",
+      "interfaceTitle": "Test de vitesse",
       "startButton": "Tester votre vitesse de connexion",
+      "againButton": "Refaire le test",
       "stopButton": "Arrêter le test",
-      "download": "Download",
-      "upload": "Upload",
+      "reset": "Effacer le résultat",
+      "progress": "Avancement du test",
+      "dataUse": "Le test consomme jusqu'à 210 Mo de données, moins si votre connexion est lente.",
+      "download": "Téléchargement",
+      "upload": "Téléversement",
       "ping": "Ping",
-      "jitter": "Jitter",
-      "server": "Serveur",
-      "serverSelection": "Sélection automatique du serveur...",
-      "location": "Localisation...",
-      "share": "Partager",
+      "jitter": "Gigue",
       "shareResults": "Partager les résultats",
-      "copyLink": "Copier le lien",
-      "shareOn": "Partager sur",
-      "facebook": "Facebook",
-      "twitter": "Twitter",
-      "whatsapp": "WhatsApp",
-      "linkCopied": "Lien copié !",
-      "generating": "Génération en cours...",
-      "shareableLink": "Lien partageable",
-      "expiresOn": "Expire le",
+      "uploadFailed": "Le débit montant n'a pas pu être mesuré. Les autres valeurs sont valables.",
       "messages": {
-        "ready": "Prêt à tester",
-        "initializing": "Initialisation...",
-        "serverSelection": "Sélection du serveur optimal...",
-        "testingServer": "Test serveur {name}... ({ping}ms)",
-        "serverSelected": "Serveur sélectionné: {name} ({ping}ms)",
-        "latencyTest": "Test de latence vers {name}...",
-        "latencyProgress": "Test de latence... {current}/{total} ({ping}ms)",
-        "downloadTest": "Test de téléchargement...",
-        "downloadProgress": "Téléchargement {label}... {speed} Mbps",
-        "uploadTest": "Test de téléversement...",
-        "uploadProgress": "Téléversement {label}... {speed} Mbps",
-        "complete": "Test terminé !",
-        "cancelled": "Test annulé",
-        "error": "Erreur: {message}",
-        "unknownError": "Erreur inconnue"
+        "idle": "Prêt à tester",
+        "ping": "Mesure de la latence…",
+        "download": "Mesure du téléchargement…",
+        "upload": "Mesure du téléversement…",
+        "complete": "Test terminé",
+        "offline": "Vous êtes hors ligne.",
+        "failed": "Le test n'a pas abouti. Vérifiez votre connexion et réessayez."
       },
       "phases": {
-        "download": "TÉLÉCHARGEMENT",
-        "upload": "TÉLÉVERSEMENT",
-        "ping": "LATENCE",
-        "server": "SERVEUR",
-        "serverSelection": "Serveur",
-        "testInProgress": "Test en cours...",
-        "phaseProgress": "{progress}% - Phase {phase}"
+        "testInProgress": "Test en cours…"
       }
     },
     "types": {
@@ -238,10 +231,10 @@
       "legendSpeed": "Débit descendant médian",
       "legendShare": "Part de réponses positives",
       "noData": "Pas de mesure",
-      "tooFew": "Moins de {n} mesures",
+      "tooFew": "Moins de {n} personnes",
       "national": "Bénin",
       "measures": "{count, plural, =0 {aucune mesure} one {# mesure} other {# mesures}}",
-      "located": "{located} mesures localisées · {gps} % par position précise",
+      "located": "{located, plural, one {# mesure localisée} other {# mesures localisées}} · {gps} % par position précise",
       "download": "Descendant",
       "upload": "Montant",
       "ping": "Latence",
@@ -253,7 +246,11 @@
       "hint": "Les communes en gris n'ont pas encore assez de mesures. Chaque test compte !",
       "source": "Limites communales : geoBoundaries (domaine public).",
       "department": "Département : {name}",
-      "openFull": "Voir la carte complète"
+      "openFull": "Voir la carte complète",
+      "loadError": "Les mesures n'ont pas pu être chargées.",
+      "asTable": "Voir en tableau",
+      "commune": "Commune",
+      "count": "Mesures"
     },
     "net": {
       "run": "Lancer le test",
@@ -289,8 +286,10 @@
         "reachable": "joignable",
         "blocked": "injoignable",
         "explain": "DNSSEC protège contre les réponses DNS falsifiées. Le test tente de joindre un domaine volontairement mal signé : un résolveur qui valide le refuse."
-      }
-    }
+      },
+      "notSent": "Le résultat n'a pas pu être envoyé."
+    },
+    "publicNotice": "À la fin d'un test, le résultat est envoyé à Internet.bj avec votre opérateur et votre commune, sans votre adresse IP, pour alimenter la carte."
   },
   "about": {
     "title": "À propos",
@@ -309,130 +308,76 @@
       "internetSocietyFoundation": "Internet Society Foundation",
       "afrinic": "AFRINIC",
       "icann": "ICANN"
-    },
-    "banner": "Bannière Internet.bj"
+    }
   },
   "analyses": {
     "title": "Analyses",
-    "loading": "Chargement des analyses...",
-    "error": "Erreur lors du chargement des analyses",
     "page": {
-      "title": "Analyses et Tableaux de Bord",
       "subtitle": "Explorez les données et visualisations de l'Internet au Bénin",
-      "loading": "Chargement des analyses...",
-      "loadError": "Erreur de chargement",
-      "loadErrorDescription": "Impossible de charger les analyses. Veuillez réessayer plus tard.",
-      "available": "Analyses disponibles",
-      "status": "Statut des données",
-      "visualizations": "Visualisations",
-      "defaultDescription": "Analyse des données Internet au Bénin",
+      "loading": "Chargement des analyses…",
+      "loadError": "Les analyses n'ont pas pu être chargées.",
       "viewAnalysis": "Voir l'analyse",
       "noAnalyses": "Aucune analyse disponible",
-      "comingSoon": "Les analyses seront bientôt disponibles.",
-      "idLabel": "ID: {id}"
+      "comingSoon": "Les analyses seront bientôt disponibles."
     },
     "detail": {
-      "loading": "Chargement...",
-      "loadingAnalysis": "Chargement de l'analyse...",
+      "loadingAnalysis": "Chargement de l'analyse…",
       "notFound": "Analyse introuvable",
       "notFoundDescription": "L'analyse demandée n'existe pas ou n'est plus disponible.",
-      "backToAnalyses": "Retour aux analyses",
-      "defaultTitle": "Analyse"
+      "backToAnalyses": "Retour aux analyses"
     },
     "submenu": {
       "title": "Analyses",
-      "loading": "Chargement des analyses...",
-      "error": "Erreur: {error}",
+      "loading": "Chargement…",
+      "error": "Chargement impossible",
+      "all": "Toutes les analyses",
       "noAnalyses": "Aucune analyse disponible"
     }
   },
   "share": {
-    "title": "Résultats de Test de Vitesse",
-    "subtitle": "Partage InternetBJ",
+    "title": "Résultat du test de vitesse",
+    "subtitle": "Partagé depuis Internet.bj",
+    "description": "Téléchargement {download} Mbps, téléversement {upload} Mbps, ping {ping} ms.",
+    "expired": "Ce partage a expiré",
+    "expiredHint": "Les résultats partagés ne sont gardés que quelques semaines.",
+    "unavailable": "Partage momentanément indisponible",
+    "unavailableHint": "Réessayez dans quelques minutes.",
+    "runTest": "Tester ma connexion",
+    "expiresOn": "Ce lien est valable jusqu'au {date}.",
     "modal": {
       "title": "Partager mes résultats",
-      "generatingImage": "Génération de l'image...",
-      "creatingLink": "Création du lien partageable...",
-      "shareableLink": "Lien partageable :",
+      "notice": "Un lien public va être créé : toute personne qui le reçoit verra ces résultats, votre opérateur et votre ville. Votre adresse IP n’y figure pas.",
+      "createLink": "Créer le lien",
+      "uploadError": "Le lien n'a pas pu être créé. Réessayez.",
+      "tooMany": "Trop de partages en peu de temps. Réessayez plus tard.",
+      "shareableLink": "Lien à partager",
       "copyLink": "Copier le lien",
-      "linkGenerating": "Le lien partageable est en cours de génération. Veuillez patienter quelques instants.",
-      "linkCopied": "Lien copié !",
-      "uploadError": "Erreur lors de la création du lien",
-      "captureNotReady": "L'élément de capture n'est pas prêt. Veuillez patienter un instant.",
-      "imageGenerationError": "Une erreur est survenue lors de la génération de l'image. Veuillez réessayer.",
-      "copyError": "Erreur lors de la copie du lien",
-      "server": "Serveur:",
-      "shareText": "Mon test de vitesse Internet 🚀\n📥 Download: {download} Mbps\n📤 Upload: {upload} Mbps\n📡 Ping: {ping}ms\n\nTesté avec InternetBJ"
-    },
-    "expired": "Partage expiré",
-    "notFound": "Partage introuvable",
-    "error": "Erreur",
-    "loading": "Chargement des résultats...",
-    "backToHome": "Retour à l'accueil",
-    "expiresOn": "Expire le",
-    "invalidId": "ID de partage invalide",
-    "shareExpired": "Ce partage a expiré",
-    "shareNotFound": "Partage introuvable",
-    "loadError": "Erreur lors du chargement",
-    "connectionError": "Erreur de connexion",
-    "server": "Serveur:"
+      "linkCopied": "Lien copié",
+      "shareOn": "Partager sur {network}",
+      "shareText": "Mon test de vitesse Internet 🚀\n📥 Téléchargement : {download} Mbps\n📤 Téléversement : {upload} Mbps\n📡 Ping : {ping} ms\n\nTesté avec Internet.bj"
+    }
   },
   "activation": {
-    "loading": "Activation en cours...",
-    "pleaseWait": "Veuillez patienter pendant que nous activons votre compte.",
-    "success": "Compte activé !",
-    "successMessage": "Votre compte a été activé avec succès ! Vous pouvez maintenant vous connecter.",
-    "error": "Erreur d'activation",
-    "invalidLink": "Lien d'activation invalide. Les paramètres requis sont manquants.",
-    "linkExpired": "Le lien d'activation est invalide ou a expiré. Veuillez demander un nouveau lien.",
-    "linkNotFound": "Le lien d'activation est introuvable. Veuillez vérifier votre email.",
-    "alreadyActivated": "Ce compte est déjà activé. Vous pouvez vous connecter directement.",
-    "unknownError": "Une erreur est survenue lors de l'activation de votre compte.",
+    "title": "Activation du compte",
+    "intro": "Cliquez sur le bouton pour activer votre compte.",
+    "activate": "Activer mon compte",
+    "successMessage": "Votre compte est activé. Vous pouvez vous connecter.",
+    "alreadyActivated": "Ce compte est déjà activé. Vous pouvez vous connecter.",
     "goToLogin": "Aller à la connexion",
-    "backToHome": "Retour à l'accueil",
-    "supportMessage": "Si le problème persiste, veuillez contacter le support ou demander un nouveau lien d'activation.",
-    "logoAlt": "Internet.bj Logo"
+    "resendIntro": "Indiquez votre adresse e-mail pour recevoir un nouveau lien d'activation.",
+    "resend": "Envoyer un nouveau lien",
+    "resent": "Si un compte à activer existe avec cette adresse, un e-mail vient d'être envoyé."
   },
   "welcome": {
     "title": "Bienvenue sur internet.bj",
     "description": "Un projet porté par le <strong>Chapitre Bénin d'Internet Society.</strong>",
     "subtitle": "Testez la performance de votre connexion internet...",
-    "launchTest": "Lancer le test",
-    "bannerAlt": "Bannière Internet.bj"
+    "launchTest": "Lancer le test"
   },
   "superset": {
-    "dashboard": "Dashboard Superset",
-    "placeholder": {
-      "title": "Dashboard Superset",
-      "dashboardLabel": "Dashboard {id}",
-      "configRequired": "Configuration requise:",
-      "supersetUrl": "URL Superset: {url}",
-      "dashboardId": "Dashboard ID: {id}",
-      "authTokenRequired": "Token d'authentification requis",
-      "corsRequired": "Configuration CORS nécessaire",
-      "openInSuperset": "Ouvrir dans Superset"
-    },
-    "error": {
-      "title": "Erreur Superset",
-      "loadError": "Erreur lors du chargement du dashboard Superset",
-      "checks": "Vérifications à effectuer :",
-      "check1": "Le dashboard doit être publié et configuré pour l'embedding dans Superset",
-      "check2": "Le token invité doit avoir les permissions pour accéder au dashboard",
-      "check3": "Le rôle \"Public\" dans Superset doit avoir les permissions nécessaires",
-      "check4": "Le dashboard ID doit être correct",
-      "retry": "Réessayer",
-      "openInSuperset": "Ouvrir dans Superset"
-    }
-  },
-  "charts": {
-    "loading": "Chargement des données...",
-    "noData": "Aucune donnée disponible",
-    "simulatedData": "Données simulées",
-    "chartOf": "Graphique de {title}",
-    "mobileCost": {
-      "title": "Coût d'un gb internet mobile",
-      "currency": "FCFA"
-    }
+    "notConfigured": "Ce tableau de bord n'est pas encore disponible.",
+    "loading": "Chargement du tableau de bord…",
+    "loadError": "Le tableau de bord n'a pas pu être chargé."
   },
   "protected": {
     "verifying": "Vérification de l'authentification...",
@@ -445,20 +390,11 @@
     "sectionDescription": "Accédez aux tableaux de bord détaillés et aux analyses avancées des données internet au Bénin."
   },
   "common": {
-    "loading": "Chargement...",
-    "error": "Erreur",
+    "loading": "Chargement…",
+    "loadError": "Le chargement a échoué.",
     "retry": "Réessayer",
-    "cancel": "Annuler",
-    "save": "Enregistrer",
-    "delete": "Supprimer",
-    "edit": "Modifier",
     "close": "Fermer",
-    "back": "Retour",
-    "next": "Suivant",
-    "previous": "Précédent",
-    "search": "Rechercher",
-    "filter": "Filtrer",
-    "noData": "Aucune donnée disponible"
+    "unknown": "Inconnu"
   },
   "indicators": {
     "title": "Indicateurs",
@@ -467,7 +403,6 @@
     "year": "Année",
     "yearHint": "Valeurs connues au 31 décembre de l’année choisie",
     "keyFigures": "Chiffres clés",
-    "explore": "Explorer tous les indicateurs",
     "exploreShort": "Explorer",
     "themes": "Thèmes",
     "indicatorsCount": "{count, plural, =0 {aucun indicateur} one {# indicateur} other {# indicateurs}}",
@@ -482,7 +417,6 @@
     "unit": "Unité",
     "lastValue": "Dernière valeur",
     "vsPrevious": "sur un an",
-    "stale": "Dernière donnée disponible : {period}",
     "chart": "Graphique",
     "table": "Tableau",
     "download": "Télécharger",
@@ -510,7 +444,9 @@
     "healthDetails": "Détail de l'évaluation, indicateur par indicateur ({count})",
     "stats": "{metrics} indicateurs · {themes} thèmes · {domains} domaines",
     "exportAll": "Tout télécharger",
-    "dashboardLink": "Synthèse et état global : voir le tableau de bord"
+    "dashboardLink": "Synthèse et état global : voir le tableau de bord",
+    "display": "Affichage",
+    "noValue": "Aucune valeur"
   },
   "timeline": {
     "title": "Histoire d'Internet au Bénin",
@@ -614,14 +550,15 @@
     "operatorSubs": "abonnements Internet {kind}",
     "operatorShare": "{share} du marché · {period}",
     "operatorNoData": "Pas encore de chiffres publiés pour cet opérateur.",
-    "seeOperator": "Voir les indicateurs"
+    "seeOperator": "Voir les indicateurs",
+    "noInfo": "Réseau non reconnu"
   },
   "journey": {
     "title": "Le chemin parcouru",
     "subtitle": "Depuis la première connexion de 1995 : la part de Béninois en ligne et les temps forts de l'histoire d'Internet au Bénin.",
     "latest": "Derniers jalons",
     "seeHistory": "Toute l'histoire",
-    "dataCatalog": "Toutes les données"
+    "source": "Source : {source}"
   },
   "mapPage": {
     "title": "Carte de la qualité d'Internet",
@@ -696,21 +633,23 @@
           ]
         ],
         "p1": "Localisation : vous pouvez autoriser la position de votre appareil (la plus précise) ou choisir votre commune. Sans choix, la mesure est placée d'après votre adresse IP, ce qui est souvent imprécis (ville du fournisseur d'accès) et signalé comme approximatif.",
-        "p2": "Limite actuelle : le test de débit mesure vers un serveur international ; un serveur de test au Bénin est prévu pour des valeurs plus représentatives."
+        "p2": "Limite actuelle : le test de débit mesure vers le point Cloudflare le plus proche, qui peut être hors du Bénin ; un serveur de test au Bénin est prévu pour des valeurs plus représentatives."
       },
       "privacy": {
         "title": "Vie privée",
         "items": [
-          "Votre adresse IP n'est pas enregistrée : seule une empreinte chiffrée sert à limiter les abus (60 mesures par heure).",
+          "Votre adresse IP n'est pas gardée avec vos mesures : seule une empreinte chiffrée, renouvelée chaque mois, sert à limiter les abus (60 mesures par heure).",
           "Votre position est arrondie à environ 1 km ; elle n'est jamais publiée.",
-          "Aucune mesure individuelle n'est publiée : la carte montre des médianes par commune, à partir de 3 mesures.",
+          "Aucune mesure individuelle n'est publiée : la carte montre des médianes par commune, à partir de 3 personnes.",
           "Un identifiant anonyme est gardé dans votre navigateur pour relier vos propres tests ; vous pouvez l'effacer en vidant les données du site.",
+          "Un résultat n'est partagé que si vous créez un lien. La page partagée expire et ne montre pas votre adresse IP.",
+          "Pour fonctionner, le site contacte depuis votre navigateur des services extérieurs, qui voient donc votre adresse IP : ipapi.co, icanhazip.com et ipify.org (opérateur et adresse), Cloudflare (débit, routage, DNS), Google (DNS) et ippacket.stream (test DNSSEC).",
           "Les mesures aberrantes peuvent être exclues des statistiques par l'équipe."
         ]
       },
       "map": {
         "title": "Lire la carte",
-        "p1": "Chaque commune est colorée selon la médiane des mesures de la période choisie (du bleu clair au bleu foncé). Les communes hachurées ont moins de 3 mesures ; les communes grises n'en ont aucune. Touchez une commune pour voir le détail par opérateur.",
+        "p1": "Chaque commune est colorée selon la médiane des mesures de la période choisie (du bleu clair au bleu foncé). Les communes hachurées ont des mesures venant de moins de 3 personnes ; les communes grises n'en ont aucune. Touchez une commune pour voir le détail par opérateur.",
         "p2": "Limites communales : geoBoundaries (domaine public), 77 communes et 12 départements."
       },
       "api": {
@@ -763,6 +702,61 @@
           ]
         ]
       }
+    }
+  },
+  "passwordReset": {
+    "title": "Mot de passe oublié",
+    "intro": "Indiquez votre adresse e-mail : vous recevrez un lien pour choisir un nouveau mot de passe.",
+    "send": "Envoyer le lien",
+    "sent": "Si un compte existe avec cette adresse, un e-mail vient d'être envoyé. Pensez à regarder dans les courriers indésirables.",
+    "backToHome": "Retour à l'accueil",
+    "newTitle": "Nouveau mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "save": "Enregistrer",
+    "changed": "Votre mot de passe a été changé. Vous pouvez vous connecter.",
+    "askAgain": "Demander un nouveau lien"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "description": "Cette page n'existe pas ou a été déplacée.",
+    "home": "Retour à l'accueil"
+  },
+  "errorPage": {
+    "title": "Une erreur est survenue",
+    "description": "La page n'a pas pu s'afficher. Réessayez dans un instant."
+  },
+  "meta": {
+    "home": {
+      "title": "Internet.bj : l'état de l'Internet au Bénin",
+      "description": "Indicateurs, mesures et histoire de l'Internet au Bénin, par le chapitre béninois de l'Internet Society."
+    },
+    "about": {
+      "title": "À propos",
+      "description": "Le projet Internet.bj, porté par le chapitre béninois de l'Internet Society, et ses partenaires."
+    },
+    "analyses": {
+      "title": "Analyses",
+      "description": "Tableaux de bord détaillés sur l'Internet au Bénin."
+    },
+    "map": {
+      "title": "Carte de la qualité d'Internet",
+      "description": "Débit, IPv6, sécurité du routage et DNS, commune par commune, d'après les mesures des visiteurs."
+    },
+    "docs": {
+      "title": "Documentation",
+      "description": "Lire les indicateurs et la carte, comprendre les mesures, réutiliser les données ouvertes."
+    },
+    "history": {
+      "title": "Histoire de l'Internet au Bénin",
+      "description": "Les grandes étapes de l'Internet au Bénin depuis 1995, chacune avec sa source."
+    },
+    "indicators": {
+      "title": "Indicateurs",
+      "description": "Accès, prix, infrastructures, sécurité et marché de l'Internet au Bénin : toutes les séries, à consulter et à télécharger."
+    },
+    "measures": {
+      "title": "Tester sa connexion",
+      "description": "Test de vitesse, IPv6, sécurité du routage et DNS depuis votre connexion au Bénin."
     }
   }
 }

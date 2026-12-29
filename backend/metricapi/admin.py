@@ -1,6 +1,8 @@
 import os
 import tempfile
+import time
 from datetime import timedelta
+from pathlib import Path
 
 from django import forms
 from django.contrib import admin, messages
@@ -30,6 +32,7 @@ IMPORT_MAX_BYTES = 10 * 1024 * 1024  # fichier d'import : 10 Mo au plus
 IMPORT_MAX_ROWS = 50000
 from metricapi.importers import import_rows, log_import, period_label, read_rows
 from metricapi.models import Category, ImportLog, Menu, Metric, MetricValue, Milestone
+from metricapi.safe_export import SafeExportMixin
 
 admin.site.site_header = "Internet.bj — administration"
 admin.site.site_title = "Internet.bj"
@@ -37,14 +40,16 @@ admin.site.index_title = "Gestion de la plateforme"
 
 User = get_user_model()
 
-# Délai au-delà duquel un indicateur est signalé « à mettre à jour », selon sa fréquence
+# Délai au-delà duquel un indicateur est signalé « à mettre à jour », selon sa fréquence.
+# Une valeur est datée du DÉBUT de sa période : le délai couvre la période elle-même, la suivante
+# (en cours) et le temps de publication. Ex. : la valeur 2025 (01/01/2025) reste à jour jusqu'à mi-2027.
 FRESHNESS = {
     constants.FREQUENCIES.HOUR: timedelta(days=2),
     constants.FREQUENCIES.DAY: timedelta(days=7),
     constants.FREQUENCIES.WEEK: timedelta(days=21),
-    constants.FREQUENCIES.MONTH: timedelta(days=75),
-    constants.FREQUENCIES.QUATER: timedelta(days=200),
-    constants.FREQUENCIES.YEAR: timedelta(days=550),
+    constants.FREQUENCIES.MONTH: timedelta(days=100),
+    constants.FREQUENCIES.QUATER: timedelta(days=270),
+    constants.FREQUENCIES.YEAR: timedelta(days=900),
 }
 
 
@@ -127,6 +132,18 @@ class MetricValueInline(TabularInline):
     fields = ("frequency", "frequency_value", "dimension", "data", "note")
     ordering = ("-frequency_value", "dimension")
     show_change_link = True
+    RECENT = 40
+    verbose_name_plural = f"Valeurs ({RECENT} plus récentes ; toutes les valeurs : menu « Valeurs »)"
+
+    def get_queryset(self, request):
+        """Affiche les valeurs récentes seulement : un indicateur peut en avoir des centaines."""
+        qs = super().get_queryset(request)
+        object_id = request.resolver_match.kwargs.get("object_id") if request.resolver_match else None
+        if request.method != "GET" or not object_id:
+            return qs  # à l'enregistrement, chaque ligne envoyée doit être retrouvée
+        recent = MetricValue.objects.filter(metric_id=object_id).order_by("-frequency_value", "dimension")
+        return qs.filter(pk__in=list(recent.values_list("pk", flat=True)[: self.RECENT]))
+
     formfield_overrides = {
         models.JSONField: {"widget": forms.Textarea(attrs={"rows": 1, "cols": 34})},
         models.TextField: {"widget": forms.Textarea(attrs={"rows": 1, "cols": 30})},
@@ -153,9 +170,20 @@ def _is_stale(m):
     last = getattr(m, "_last", None)
     if not last:
         return False
-    # une valeur est datée du début de sa période : chaque seuil de FRESHNESS inclut la durée
-    # de la période (ex. trimestre : 90 j + délai de publication), ce qui revient à partir de la fin de période
     return timezone.now() - last > FRESHNESS.get(m.min_frequency, timedelta(days=400))
+
+
+IMPORT_PREFIX = "ibj_import_"
+
+
+def _purge_old_uploads(max_age=24 * 3600):
+    """Supprime les fichiers d'import laissés sans confirmation depuis plus d'un jour."""
+    for path_ in Path(tempfile.gettempdir()).glob(f"{IMPORT_PREFIX}*"):
+        try:
+            if time.time() - path_.stat().st_mtime > max_age:
+                path_.unlink()
+        except OSError:
+            pass
 
 
 class ImportFileForm(forms.Form):
@@ -239,7 +267,7 @@ class MetricAdmin(UnfoldImportExport, ImportExportModelAdmin, SimpleHistoryAdmin
     def export_values_json(self, request, queryset):
         return self._export(request, queryset, "json")
 
-    @admin.action(description="Archiver (désactiver sans supprimer)")
+    @admin.action(description="Archiver (désactiver sans supprimer)", permissions=["change"])
     def archive(self, request, queryset):
         n = queryset.update(is_active=False)
         bump_data_version()  # .update() ne déclenche pas les signaux : on vide le cache de l'API nous-mêmes
@@ -260,6 +288,9 @@ class MetricAdmin(UnfoldImportExport, ImportExportModelAdmin, SimpleHistoryAdmin
 
         if request.method == "POST" and request.POST.get("confirm") and request.session.get("import_tmp"):
             tmp, name = request.session.pop("import_tmp"), request.session.pop("import_name", "fichier")
+            if not os.path.exists(tmp):
+                messages.error(request, "Le fichier n'est plus disponible : importez-le à nouveau.")
+                return HttpResponseRedirect(reverse("admin:metricapi_metric_import_values"))
             try:
                 with open(tmp, "rb") as fh:
                     report = import_rows(read_rows(fh, name), dry_run=False, user=request.user)
@@ -279,15 +310,14 @@ class MetricAdmin(UnfoldImportExport, ImportExportModelAdmin, SimpleHistoryAdmin
             elif up.size > IMPORT_MAX_BYTES:
                 messages.error(request, "Fichier trop volumineux (10 Mo au plus).")
             else:
-                fd, tmp = tempfile.mkstemp(suffix=suffix, prefix="ibj_import_")
+                _purge_old_uploads()
+                fd, tmp = tempfile.mkstemp(suffix=suffix, prefix=IMPORT_PREFIX)
                 try:
                     with os.fdopen(fd, "wb") as out:
                         for chunk in up.chunks():
                             out.write(chunk)
                     with open(tmp, "rb") as fh:
-                        rows = read_rows(fh, up.name)
-                    if len(rows) > IMPORT_MAX_ROWS:
-                        raise ValueError(f"trop de lignes ({len(rows)}, {IMPORT_MAX_ROWS} au plus)")
+                        rows = read_rows(fh, up.name, max_rows=IMPORT_MAX_ROWS)
                     report = import_rows(rows, dry_run=True, user=request.user)
                 except Exception as exc:  # fichier illisible, mal encodé ou trop gros : pas d'erreur 500
                     if os.path.exists(tmp):
@@ -337,7 +367,7 @@ class ImportLogAdmin(UnfoldModelAdmin):
 
 
 # ---------------------------------------------------------------- Utilisateurs
-class UserResource(resources.ModelResource):
+class UserResource(SafeExportMixin, resources.ModelResource):
     groupes = fields.Field(column_name="groupes")
 
     class Meta:
@@ -391,14 +421,20 @@ class UserAdmin(ExportActionMixin, DjangoUserAdmin, UnfoldModelAdmin):
             return False
         return super().has_delete_permission(request, obj)
 
-    @admin.action(description="Activer les comptes sélectionnés")
-    def activate(self, request, queryset):
-        self.message_user(request, f"{queryset.update(is_active=True)} compte(s) activé(s).")
+    def _manageable(self, request, queryset):
+        """Comptes que le demandeur peut modifier : jamais le sien, ni ceux de l'équipe sans être super-administrateur."""
+        queryset = queryset.exclude(pk=request.user.pk)
+        return queryset if request.user.is_superuser else queryset.filter(is_staff=False, is_superuser=False)
 
-    @admin.action(description="Désactiver les comptes sélectionnés")
+    @admin.action(description="Activer les comptes sélectionnés", permissions=["change"])
+    def activate(self, request, queryset):
+        n = self._manageable(request, queryset).update(is_active=True)
+        self.message_user(request, f"{n} compte(s) activé(s) (les comptes d'équipe sont réservés aux super-administrateurs).")
+
+    @admin.action(description="Désactiver les comptes sélectionnés", permissions=["change"])
     def deactivate(self, request, queryset):
-        n = queryset.exclude(pk=request.user.pk).exclude(is_superuser=True).update(is_active=False)
-        self.message_user(request, f"{n} compte(s) désactivé(s) (votre compte et les super-utilisateurs sont ignorés).")
+        n = self._manageable(request, queryset).exclude(is_superuser=True).update(is_active=False)
+        self.message_user(request, f"{n} compte(s) désactivé(s) (votre compte et les comptes d'équipe protégés sont ignorés).")
 
 
 # --- Page « Histoire » : jalons de la frise chronologique ---

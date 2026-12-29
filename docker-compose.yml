@@ -165,7 +165,7 @@ services:
       retries: 20
     networks: [donnees]
 
-  # stockage S3 des images de partage ; utilisé par le site seul, console désactivée
+  # stockage S3 des partages de tests de débit ; utilisé par le site seul, console désactivée
   s3:
     <<: *commun
     image: rustfs/rustfs:1.1.0

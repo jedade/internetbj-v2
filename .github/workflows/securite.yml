@@ -97,7 +97,7 @@ jobs:
           pipx run pip-audit==2.10.1 --no-deps --disable-pip -r /tmp/deps.txt
 
   frontend:
-    name: Frontend (types, lint, dépendances)
+    name: Frontend (types, lint, tests, dépendances)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -111,6 +111,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec next typegen && pnpm exec tsc --noEmit
       - run: pnpm lint
+      - run: pnpm test
       - name: Failles connues des dépendances
         run: pnpm audit --prod --audit-level high
 

@@ -28,6 +28,8 @@ def build_rows(text, today):
     if not res:
         return [], ["AFRINIC : aucune ressource « BJ » trouvée (fichier vide ou format changé)"]
     rows = []
+    # Le fichier ne contient que les ressources ACTUELLES : le cumul des années passées exclut donc les
+    # blocs rendus depuis. Le journal des imports signale les valeurs d'années passées qui changent.
     first_year = int(res[0]["date"][:4])
     for year in range(first_year, today.year + 1):
         upto = [r for r in res if int(r["date"][:4]) <= year]

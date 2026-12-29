@@ -1,3 +1,5 @@
+> **Archive.** Ce document décrit une ancienne version du site : ne pas suivre ses instructions. Voir le [README](../README.md).
+
 # Résumé des Fonctionnalités Actuelles
 
 Voici un aperçu concis des fonctionnalités actuellement implémentées dans l'application.
