@@ -1,5 +1,5 @@
 # Backend Internet.bj (Django, gunicorn, Celery) : image de production
-FROM python:3.13-slim-bookworm AS builder
+FROM python:3.15-slim-bookworm AS builder
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential libpq-dev libffi-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir poetry==2.5.2
@@ -10,7 +10,7 @@ WORKDIR /app
 COPY pyproject.toml poetry.lock ./
 RUN poetry install --only main --no-root --no-interaction --no-cache
 
-FROM python:3.13-slim-bookworm
+FROM python:3.15-slim-bookworm
 # chromium : lecture du coût des coupures (Playwright).
 # masscan est volontairement absent : le balayage de ports de réseaux tiers ne doit pas partir de ce serveur.
 RUN apt-get update && apt-get install -y --no-install-recommends libpq5 chromium ca-certificates \
