@@ -1,6 +1,6 @@
 # Dockerfile pour Internet BJ Front - Production
 # Node 24 LTS (Node 20 ne reçoit plus de correctifs de sécurité)
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 
 # Installer les dépendances nécessaires
 RUN apk add --no-cache libc6-compat
@@ -43,7 +43,7 @@ ENV PNPM_APPROVE_BUILDS=1
 RUN pnpm build
 
 # Stage 3: Runner - Image de production
-FROM node:24-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 # npm, yarn et corepack ne servent plus ici, et ils embarquent leurs propres bibliothèques, parfois vulnérables
 RUN apk upgrade --no-cache && apk add --no-cache libc6-compat \
